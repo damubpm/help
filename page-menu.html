@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Меню на странице (page_menuview): page_menu и page_menu_role</title>
+<style>
+:root { --primary:#002762; --border:#dee2e6; --muted:#6b7280; --bg:#f6f7f9; --card:#fff; --code:#f1f3f6; }
+* { box-sizing:border-box; }
+body { margin:0; font:15px/1.6 -apple-system,"Segoe UI",Roboto,Arial,sans-serif; color:#1f2937; background:var(--bg); }
+.top { position:sticky; top:0; z-index:2; background:var(--primary); color:#fff; padding:.6rem 1.25rem; display:flex; align-items:center; gap:1rem; }
+.top a { color:#fff; text-decoration:none; font-weight:600; display:inline-flex; align-items:center; gap:.4rem; padding:.3rem .75rem; border:1px solid rgba(255,255,255,.35); border-radius:999px; }
+.top a:hover { background:rgba(255,255,255,.12); }
+.top span { opacity:.8; font-size:.9rem; }
+main { max-width:1080px; margin:1.5rem auto 3rem; padding:2rem 2.25rem; background:var(--card); border:1px solid var(--border); border-radius:14px; box-shadow:0 .35rem 1.35rem rgba(15,23,42,.06); }
+h1 { margin:0 0 .25rem; font-size:1.6rem; line-height:1.3; color:var(--primary); }
+h2 { margin:2.2rem 0 .8rem; padding-bottom:.4rem; border-bottom:2px solid var(--border); font-size:1.25rem; color:var(--primary); }
+h3 { margin:1.6rem 0 .6rem; font-size:1.05rem; }
+p, li { margin:.35rem 0; }
+table { width:100%; border-collapse:collapse; margin:.8rem 0 1.2rem; font-size:.92rem; }
+th, td { border:1px solid var(--border); padding:.45rem .6rem; vertical-align:top; text-align:left; }
+th { background:#eef1f6; }
+tr:nth-child(even) td { background:#fafbfc; }
+code { font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace; font-size:.86em; background:var(--code); padding:.08rem .3rem; border-radius:4px; }
+pre { background:#0f172a; color:#e2e8f0; padding:1rem; border-radius:10px; overflow:auto; }
+pre code { background:none; padding:0; color:inherit; font-size:.85rem; white-space:pre-wrap; word-break:break-all; }
+strong { color:#111827; }
+.meta { color:var(--muted); margin-bottom:1.25rem; }
+@media (max-width:700px) { main { margin:0; border-radius:0; padding:1.25rem; } table { display:block; overflow-x:auto; } }
+</style>
+</head>
+<body>
+<header class="top"><a href="index.html">&larr; На главную</a><span>DamuBPM · документация</span></header>
+<main>
+<h1>Меню на странице (page_menuview): page_menu и page_menu_role</h1>
+<h2>1. Страница page_menuview</h2>
+<table>
+<thead>
+<tr>
+<th>Что</th>
+<th>Значение</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Страница</td>
+<td><code>pages</code> id 12197, code <code>page_menuview</code>, <code>is_auto = 0</code>, url <code>/settings/page_menuview/{id}</code>, сущность <code>page_menu</code></td>
+</tr>
+<tr>
+<td>Разметка и логика</td>
+<td>блок <code>pages_ui_blocks</code> 3280 (ссылка на него видна admin в правом верхнем углу страницы)</td>
+</tr>
+<tr>
+<td>Как открывается</td>
+<td>пункт бокового меню <code>angular_menu</code> с <code>url = page_menuview/code=&lt;angular_menu.code&gt;</code></td>
+</tr>
+<tr>
+<td>Данные</td>
+<td><code>ngOnInit</code> разбирает <code>param1</code> вида <code>code=&lt;angular_menu.code&gt;</code> и вызывает query <code>page_menu_by_angular_menu_code&amp;preparam1=&lt;code&gt;&amp;orderBy=nn&amp;page=1&amp;perpage=1000</code></td>
+</tr>
+</tbody>
+</table>
+<p>Query <code>page_menu_by_angular_menu_code</code> (id 18391) возвращает разделы этой страницы (<code>angular_menu_id</code> = id пункта бокового меню с этим кодом) и их пункты (<code>parent_id</code> — один из этих разделов). Сортировка — по <code>nn</code>, пустые значения в конце. Ссылка пункта вычисляется так: <code>coalesce('its_kb_pageview/' || its_kb_page_id, pages.code, url)</code>. Код процесса берётся из <code>bp_process_id$code</code>, иконка — <code>coalesce(svg_url, icon_value)</code>.</p>
+<h3>Что выводится</h3>
+<ul>
+<li><strong>Два уровня.</strong> Раздел — запись без <code>parent_id</code>: карточка с заголовком и svg-иконкой (<code>svg_url</code>). Внутри — пункты, у которых <code>parent_id</code> указывает на раздел. Пункты третьего уровня не выводятся.</li>
+<li><strong>Плитка-ссылка</strong> (если после coalesce есть url): <code>routerLink = '/' + url</code>. Картинка — <code>icon_value</code>, то есть <code>svg_url</code>, если он задан. CSS-класс <code>icon</code> у таких плиток не выводится (в шаблоне закомментирован).</li>
+<li><strong>Плитка-процесс</strong> (есть <code>bp_process_id</code>): по клику вызывается <code>appComponent.bpRun(code, {})</code>. Иконка — <code>svg_url</code>, иначе <code>icon_value</code>, иначе класс <code>icon</code> (по умолчанию <code>dm dm-doc</code>).</li>
+<li>Пункт без ссылки и без процесса не выводится. Если заданы и ссылка, и процесс, выводятся две плитки.</li>
+<li><strong>Для admin</strong> есть кнопки «Добавить раздел» и «+» у раздела. Метод <code>addMenuItem</code> открывает <code>/page_menudetails/0</code> с параметрами <code>df_nn</code> (максимальный nn соседей + 10), <code>df_parent_id</code> или <code>df_angular_menu_id</code>.</li>
+</ul>
+<h2>2. Сущности</h2>
+<h3>page_menu (id 3225, «Меню на странице»)</h3>
+<table>
+<thead>
+<tr>
+<th>Колонка</th>
+<th>Тип</th>
+<th>Назначение</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>id</td>
+<td>serial</td>
+<td></td>
+</tr>
+<tr>
+<td>code</td>
+<td>varchar</td>
+<td>ключ переноса (<code>is_object = 1</code>), уникальный индекс <code>page_menu_code_uindex</code> по <code>lower(code)</code>. В существующих данных code = id</td>
+</tr>
+<tr>
+<td>title</td>
+<td>varchar</td>
+<td>наименование (переводится через <code>translate</code>)</td>
+</tr>
+<tr>
+<td>nn</td>
+<td>integer</td>
+<td>порядок</td>
+</tr>
+<tr>
+<td>parent_id</td>
+<td>→ page_menu</td>
+<td>раздел, в который входит пункт</td>
+</tr>
+<tr>
+<td>angular_menu_id</td>
+<td>→ angular_menu</td>
+<td>страница-меню, к которой относится раздел</td>
+</tr>
+<tr>
+<td>page_id</td>
+<td>→ pages</td>
+<td>цель: страница (ссылка <code>/&lt;pages.code&gt;</code>)</td>
+</tr>
+<tr>
+<td>url</td>
+<td>varchar</td>
+<td>цель: url внутри приложения без ведущего <code>/</code></td>
+</tr>
+<tr>
+<td>bp_process_id</td>
+<td>→ bp_processes</td>
+<td>цель: запуск бизнес-процесса</td>
+</tr>
+<tr>
+<td>its_kb_page_id</td>
+<td>→ its_kb_page</td>
+<td>цель: страница базы знаний (<code>/its_kb_pageview/&lt;id&gt;</code>)</td>
+</tr>
+<tr>
+<td>svg_url</td>
+<td>varchar</td>
+<td>svg-иконка, обычно <code>../restapi/getfile?code=CUST-…</code>. Это файлы <code>page-menu-&lt;id&gt;.svg</code> в папке <code>CUST</code> («Custom Files»)</td>
+</tr>
+<tr>
+<td>icon / icon_value</td>
+<td>varchar</td>
+<td>CSS-класс иконки / url картинки</td>
+</tr>
+<tr>
+<td>roles</td>
+<td>longtext</td>
+<td>вычисляется только в query списка (<code>string_agg</code> ролей); колонки в таблице нет</td>
+</tr>
+<tr>
+<td>created_by, created_at, updated_at</td>
+<td></td>
+<td>триггеры <code>page_menu$updated_at</code>, <code>page_menu_trg$log_rows</code></td>
+</tr>
+</tbody>
+</table>
+<p>Правила заполнения:
+- <strong>Раздел:</strong> без <code>parent_id</code>, с <code>angular_menu_id</code>, без цели.
+- <strong>Пункт:</strong> <code>parent_id</code> указывает на раздел, ровно одна цель (<code>page_id</code>, <code>url</code>, <code>bp_process_id</code> или <code>its_kb_page_id</code>).</p>
+<h3>page_menu_role (id 3367, «Меню доступно следующим ролям»)</h3>
+<table>
+<thead>
+<tr>
+<th>Колонка</th>
+<th>Тип</th>
+<th>Назначение</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>id</td>
+<td>serial</td>
+<td></td>
+</tr>
+<tr>
+<td>page_menu_id</td>
+<td>→ page_menu</td>
+<td>пункт или раздел (<code>rule_id = 2</code>, каскад)</td>
+</tr>
+<tr>
+<td>role_id</td>
+<td>→ roles</td>
+<td>роль, обязательный</td>
+</tr>
+<tr>
+<td>code</td>
+<td>varchar(250)</td>
+<td>ключ переноса (attr 44298, <code>is_object = 1</code>, <code>uq = 1</code>)</td>
+</tr>
+</tbody>
+</table>
+<p>Это табличная часть <code>page_menu_role</code> (id 806) сущности page_menu. <code>is_child_obj</code> у неё не включён.</p>
+<p><code>code</code> добавлен 02.12.2026:
+- в существующих строках заполнен значением <code>id</code>;
+- триггер <code>page_menu_role$code_default</code> (функция <code>page_menu_role_code_default</code>, срабатывает before insert и update of code) записывает <code>code = id</code>, если код пустой;
+- уникальный индекс <code>page_menu_role_code_uindex</code> по <code>lower(code)</code>.</p>
+<h2>3. Доступ по ролям</h2>
+<ul>
+<li>Ограничение просмотра <code>entity_view_limits</code> 4267 «Доступные пункты меню»: <code>exists (select 1 from page_menu_role mr join user_roles ur on ur.role_id = mr.role_id where mr.page_menu_id = main.id and ur.user_id = :user_id)</code>.</li>
+<li>Ограничение действует только через <code>entity_grants</code> роли на page_menu с <code>is_list_view = 1</code> и <code>view_limit_id = 4267</code>. Роль с грантом без ограничения видит все пункты. admin видит всё.</li>
+<li><strong>Если у page_menu нет ни одного гранта, страницы-меню видит только admin:</strong> у остальных пользователей query возвращает 0 строк.</li>
+<li>Пункт выводится, только если пользователь видит и пункт, и его раздел. Поэтому роль пункта должна быть назначена и разделу.</li>
+</ul>
+</main>
+</body>
+</html>
