@@ -442,7 +442,7 @@
         <div>
           <div class="eyebrow">DamuBPM Help</div>
           <h1>Документация для разработчиков</h1>
-          <p>API, Lua-модули, REST-сервисы, мобильные приложения Flutter, WebSocket, бизнес-процессы и маршруты согласования, бухгалтерский учёт и проводки, печатные формы, электронная подпись (ЭЦП), полномочия на сущности, MCP-методы для ИИ-клиентов, JIT-интерфейсы и табличные части, системные настройки, перенос объектов через GitLab CI/CD и разбор неочевидных ошибок DamuBPM — в одном месте.</p>
+          <p>API, Lua-модули, модель данных (сущности CORE и BPMS), REST-сервисы, мобильные приложения Flutter, WebSocket, бизнес-процессы и маршруты согласования, бухгалтерский учёт и проводки, печатные формы, электронная подпись (ЭЦП), полномочия на сущности, MCP-методы для ИИ-клиентов, JIT-интерфейсы и табличные части, системные настройки, перенос объектов через GitLab CI/CD и разбор неочевидных ошибок DamuBPM — в одном месте.</p>
         </div>
 
         <div class="search-wrap">
@@ -453,8 +453,9 @@
             <span class="key-hint">/</span>
           </div>
           <div class="summary-row">
-            <span>33 материала</span>
+            <span>34 материала</span>
             <span>Lua</span>
+            <span>Сущности</span>
             <span>YAML</span>
             <span>CI/CD</span>
             <span>REST</span>
@@ -679,6 +680,27 @@
             <div class="doc-content">
               <div class="doc-title">REST API для Flutter и Mobile <span class="tag">Mobile</span></div>
               <p class="doc-description">Lua REST, BPM REST, UserTask, update_v_1_1, Flutter-клиент, коды ошибок и проверенные практики.</p>
+            </div>
+            <div class="doc-arrow">→</div>
+          </a>
+        </div>
+      </section>
+
+      <section class="section docs-section" data-section="datamodel">
+        <div class="section-head">
+          <div>
+            <h2 class="section-title">Модель данных</h2>
+            <p class="section-description">Системные таблицы платформы: поля, типы, ссылки, табличные части и связи между сущностями.</p>
+          </div>
+          <div class="section-count">1 материал</div>
+        </div>
+
+        <div class="docs-grid">
+          <a class="doc-card" href="damubpm_core_bpms_entities.html" data-search="сущности сущность таблицы таблица модель данных схема база данных бд database schema er связи связь поля поле колонки колонка атрибуты атрибут типы данных справочник метаданные core bpms ядро entities entity_attrs entity_types data_types table_parts pages pages_ui_blocks pages_ui_blocks_n users roles user_roles users_companies companies deps persons entity_grants entity_view_limits bp_processes bp_points bp_process_vars bp_sequence_flows bp_point_vars bp_point_sfs bp_point_datamaps bp_instances bp_tasks bp_task_actors tasks task_hst task_approve_t task_approve_t_s files dirs exp_templates patch_out patch_in queries details detail_queries filter_sets params crontab rest_services sys$uuid in$trash entity_pk reference bigint smallint формула формулы is_object is_formula foreign key fk полиморфные">
+            <div class="doc-icon">ER</div>
+            <div class="doc-content">
+              <div class="doc-title">Сущности CORE и BPMS <span class="tag">Schema</span></div>
+              <p class="doc-description">508 таблиц ядра и бизнес-процессов: поля и типы PostgreSQL, ссылки и обратные связи, табличные части, системные колонки, полиморфные ключи и типичные ошибки.</p>
             </div>
             <div class="doc-arrow">→</div>
           </a>
