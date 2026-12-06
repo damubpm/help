@@ -1,0 +1,965 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ход выполнения бизнес-процессов: процент и статус по WebSocket · DamuBPM</title>
+<style>
+:root{--bg:#f6f8fb;--surface:#fff;--text:#152033;--muted:#5b6678;--border:#e3e8ef;--primary:#0b4a8b;--primary-2:#083b70;--code-bg:#0f1726;--code-text:#e6edf6;--accent:#e8f0fa;--ok:#12b76a;--err:#f04438;--warn:#f79009;--radius:14px}
+@media (prefers-color-scheme:dark){:root{--bg:#0e131c;--surface:#151c28;--text:#e6e9ef;--muted:#9aa4b5;--border:#253045;--primary:#6ea8ff;--primary-2:#9cc3ff;--code-bg:#0a0f18;--accent:#16233a}}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:16px}
+body{margin:0;background:var(--bg);color:var(--text);font:15px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;-webkit-font-smoothing:antialiased}
+a{color:var(--primary)}
+a:hover{color:var(--primary-2)}
+.top{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:12px;padding:10px 20px;background:color-mix(in srgb,var(--surface) 92%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--border)}
+.top a.home{display:inline-flex;white-space:nowrap;align-items:center;gap:6px;font-weight:600;text-decoration:none}
+.top .sp{flex:1}
+.top input{width:min(320px,45vw);padding:7px 11px;border:1px solid var(--border);border-radius:10px;background:var(--surface);color:var(--text);font:inherit;font-size:14px}
+.top button{padding:7px 12px;border:1px solid var(--border);border-radius:10px;background:var(--surface);color:var(--text);font:inherit;font-size:14px;cursor:pointer}
+.top button:hover{border-color:var(--primary)}
+.wrap{display:grid;grid-template-columns:260px minmax(0,1fr);gap:32px;max-width:1240px;margin:0 auto;padding:28px 20px 80px}
+nav.toc{position:sticky;top:72px;align-self:start;max-height:calc(100vh - 96px);overflow:auto;font-size:14px}
+nav.toc h2{margin:0 0 8px;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+nav.toc ol{list-style:none;margin:0;padding:0}
+nav.toc a{display:block;padding:5px 10px;border-radius:8px;color:var(--text);text-decoration:none;border-left:2px solid transparent}
+nav.toc a:hover{background:var(--accent)}
+nav.toc a.on{border-left-color:var(--primary);background:var(--accent);color:var(--primary);font-weight:600}
+main{min-width:0}
+header.hero{padding:28px 30px;margin-bottom:22px;border-radius:var(--radius);background:linear-gradient(135deg,#0b4a8b,#0e2d55);color:#fff}
+header.hero h1{margin:0 0 6px;font-size:clamp(24px,3vw,32px);line-height:1.2;color:#fff}
+header.hero p{margin:0;opacity:.85}
+header.hero .links{margin-top:14px;display:flex;gap:14px;flex-wrap:wrap}
+header.hero .links a{color:#fff;font-weight:600}
+.sec{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:8px 28px 22px;margin-bottom:18px}
+.intro{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:6px 28px 14px;margin-bottom:18px}
+h2{font-size:22px;margin:20px 0 10px;line-height:1.3}
+h3{font-size:17px;margin:22px 0 8px}
+p,li{max-width:78ch}
+blockquote{margin:14px 0;padding:12px 16px;border-left:4px solid var(--primary);background:var(--accent);border-radius:0 10px 10px 0}
+blockquote p{margin:0}
+code{font:13px/1.5 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;background:var(--accent);padding:1px 5px;border-radius:5px}
+pre{position:relative;margin:12px 0 16px;padding:14px 16px;background:var(--code-bg);color:var(--code-text);border-radius:12px;overflow:auto;max-width:100%}
+pre code{background:none;padding:0;color:inherit;font-size:13px}
+pre::before{content:attr(data-lang);position:absolute;top:6px;right:62px;font:11px ui-monospace,monospace;color:#7d8aa0;text-transform:uppercase}
+pre .copy{position:absolute;top:6px;right:8px;padding:2px 8px;border:1px solid #2c3a52;border-radius:6px;background:#17223a;color:#cfd8e6;font:12px system-ui,sans-serif;cursor:pointer}
+pre .copy:hover{border-color:#6ea8ff}
+.tbl{overflow-x:auto;margin:12px 0 16px;border:1px solid var(--border);border-radius:10px}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:8px 12px;border-bottom:1px solid var(--border);text-align:left;vertical-align:top}
+th{background:var(--accent);font-weight:600;white-space:nowrap}
+tr:last-child td{border-bottom:0}
+.sec.hide{display:none}
+mark{background:#fde68a;color:#111;border-radius:3px}
+.empty{display:none;padding:18px;color:var(--muted)}
+.mock{margin:14px 0 18px;display:flex;flex-direction:column;align-items:flex-start;gap:8px}
+.mock figcaption{font-size:13px;color:var(--muted)}
+.bpp{width:360px;max-width:100%;background:#fff;color:#152033;border:1px solid #e6ebf2;border-radius:14px;box-shadow:0 18px 40px rgba(16,24,40,.16),0 2px 6px rgba(16,24,40,.08);font-size:13px;line-height:1.35;overflow:hidden}
+.bpp__head{display:flex;align-items:center;gap:8px;padding:10px 12px;border-bottom:1px solid #e6ebf2}
+.bpp__head b{flex:1}
+.bpp__x{font-size:11px;color:#98a2b3}
+.bpp__spin{width:14px;height:14px;border:2px solid #e4e7ec;border-top-color:#0b4a8b;border-radius:50%;animation:spin .8s linear infinite}
+.bpp__item{padding:10px 12px 11px;border-top:1px solid #e6ebf2}
+.bpp__item:first-of-type{border-top:0}
+.bpp__row{display:flex;align-items:center;gap:8px}
+.bpp__row b{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bpp__ico{width:18px;text-align:center;font-weight:700;color:#0b4a8b}
+.is-error .bpp__ico{color:#f04438}
+.bpp__pct{color:#667085;font-weight:600}
+.bpp__close{color:#98a2b3;font-size:16px}
+.bpp__bar{height:6px;margin:8px 0 6px;border-radius:999px;background:#eef1f5;overflow:hidden}
+.bpp__bar span{display:block;height:100%;background:#0b4a8b;border-radius:inherit}
+.is-error .bpp__bar span{background:#f04438}
+.is-error .bpp__st{color:#d92d20}
+.bpp__meta{display:flex;gap:12px;margin-top:4px;font-size:12px;color:#667085}
+.bpp__act{margin-top:8px}
+.bpp__btn{display:inline-block;padding:5px 12px;border:1px solid #d0d5dd;border-radius:8px;font-size:12px;font-weight:600}
+@keyframes spin{to{transform:rotate(360deg)}}
+footer{margin-top:24px;color:var(--muted);font-size:14px;display:flex;gap:16px;flex-wrap:wrap}
+@media (max-width:900px){.wrap{grid-template-columns:1fr}nav.toc{position:static;max-height:none}.sec,.intro{padding:6px 18px 16px}}
+@media print{.top,nav.toc,pre .copy{display:none}.wrap{display:block;padding:0}.sec,.intro{border:0;padding:0}header.hero{background:none;color:#000;padding:0}header.hero h1,header.hero .links a{color:#000}pre{white-space:pre-wrap;background:#f4f4f4;color:#000}}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}.bpp__spin{animation:none}}
+</style>
+</head>
+<body>
+<div class="top">
+  <a class="home" href="index.html">← Главная</a>
+  <span class="sp"></span>
+  <input id="q" type="search" placeholder="Поиск по разделам" aria-label="Поиск по разделам">
+  <button id="print" type="button">Печать</button>
+</div>
+<div class="wrap">
+  <nav class="toc" aria-label="Содержание">
+    <h2>Содержание</h2>
+    <ol>
+<li><a href="#s01">01. Быстрый старт</a></li>
+<li><a href="#s02">02. Как это устроено</a></li>
+<li><a href="#s03">03. Объекты</a></li>
+<li><a href="#s04">04. Lua API pkg/bp_progress</a></li>
+<li><a href="#s05">05. Примеры</a></li>
+<li><a href="#s06">06. Кому уходит сообщение</a></li>
+<li><a href="#s07">07. Формат сообщения</a></li>
+<li><a href="#s08">08. Таблица bpms_progress</a></li>
+<li><a href="#s09">09. REST bp_progress</a></li>
+<li><a href="#s10">10. Виджет damubpm_design</a></li>
+<li><a href="#s11">11. Своя страница: событие damu-bp-progress</a></li>
+<li><a href="#s12">12. Частота и нагрузка</a></li>
+<li><a href="#s13">13. Безопасность</a></li>
+<li><a href="#s14">14. Диагностика</a></li>
+<li><a href="#s15">15. Проверено и ограничения</a></li>
+<li><a href="#s16">16. Перенос</a></li>
+    </ol>
+  </nav>
+  <main>
+    <header class="hero">
+      <h1>Ход выполнения бизнес-процессов: процент и статус по WebSocket</h1>
+      <p>Руководство разработчика · Backend Lua + JIT-виджет damubpm_design · 6 декабря 2026</p>
+      <div class="links"><a href="index.html">← Главная</a><a href="damubpm_bp_progress_guide.md">Markdown-версия</a></div>
+    </header>
+    <div class="intro"><p><strong>Задача.</strong> Когда scriptTask бизнес-процесса работает долго (импорт, пересчёт, массовое проведение, формирование пакета документов), пользователь, который запустил процесс, должен видеть процент выполнения и текущий статус, а не только загрузчик. Механизм <code>pkg/bp_progress</code> отправляет состояние из Lua по WebSocket, а главный виджет <code>damubpm_design</code> показывает его в плавающей панели «Ход выполнения процессов».</p>
+<blockquote>
+<p><strong>Коротко.</strong> В scriptTask: <code>local p = dbrequire("pkg/bp_progress").start({sys = sys, title = "…", total = n})</code>, в цикле <code>p:step(i, "…")</code>, в конце <code>p:done()</code> или <code>p:fail(err)</code>. Больше ничего настраивать не нужно: получатель, ключ, частота отправки, хранение и отображение берутся на себя модулем и виджетом.</p>
+</blockquote>
+</div>
+    <section class="sec"><h2 id="s01">01. Быстрый старт</h2>
+<h3>Lua: scriptTask</h3>
+<pre data-lang="lua"><code class="language-lua">local P = dbrequire(&quot;pkg/bp_progress&quot;)
+
+local rows = SqlQueryRows(&quot;select id from its_import_rows where import_id = ?&quot;, var.import_id)
+
+local p = P.start({
+    sys = sys,
+    title = &quot;Импорт платёжных поручений&quot;,
+    total = #rows,
+    can_cancel = true,
+    status = &quot;Подготовка…&quot;
+})
+
+for i, r in ipairs(rows) do
+    if p:isCancelled() then
+        p:cancel(&quot;Остановлено пользователем на строке &quot; .. (i - 1))
+        return
+    end
+
+    local errText = import_row(r.id)
+    if errText ~= &quot;&quot; then
+        var.last_error = errText
+        p:fail(errText)
+        return
+    end
+
+    p:step(i, &quot;Загружено &quot; .. i .. &quot; из &quot; .. #rows)
+end
+
+p:done(&quot;Загружено строк: &quot; .. #rows, { url = &quot;/its_d_payord_in&quot; })
+</code></pre>
+<p>Таблица <code>its_import_rows</code> и функция <code>import_row</code> здесь условные — подставьте свою обработку.</p>
+<h3>Что увидит пользователь</h3>
+<p>В правом нижнем углу появляется панель: название процесса, полоса прогресса с процентом, строка статуса, «N из M», прошедшее время и оценка оставшегося, кнопки «Отменить» и «Открыть результат». Завершённая задача скрывается через 8 секунд, ошибка остаётся до закрытия.</p>
+<h3>Демо на стенде</h3>
+<p>Процесс <code>bp_progress_demo</code> (роль <code>admin</code>) обрабатывает <code>steps</code> шагов с паузой <code>delay_ms</code> и при <code>fail_at</code> завершается ошибкой на этом шаге. Запуск со страницы или из консоли браузера внутри приложения:</p>
+<pre data-lang="javascript"><code class="language-javascript">this.appComponent.bpRun('bp_progress_demo', { steps: 40, delay_ms: 250 }, data =&gt; console.log(data));
+</code></pre>
+</section><section class="sec"><h2 id="s02">02. Как это устроено</h2>
+<pre data-lang="text"><code class="language-text">scriptTask (Lua)
+  └─ pkg/bp_progress: start / step / set / done / fail / cancel
+       ├─ UPDATE bpms_progress … RETURNING cancel_requested   (состояние + флаг отмены)
+       └─ SendWSAsync(host:port, &quot;/restapi/ws/ServeMsgToUser&quot;,
+                     {type = &quot;bp_progress&quot;, receiver = user_id, data = {…}})
+                                   │
+                                   ▼
+          websocketService.messages пользователя user_id (все его вкладки)
+                                   │
+                                   ▼
+          damubpm_design: bppOnMessage → панель «Ход выполнения процессов»
+                                   │
+                    ┌──────────────┴──────────────┐
+                    ▼                             ▼
+     REST bp_progress (GET)              REST bp_progress (POST)
+     восстановление после перезагрузки,  cancel / hide / hide_finished
+     резервный опрос без WebSocket
+</code></pre>
+<p>Три принципа:</p>
+<ol>
+<li><strong>Адресная доставка.</strong> Сообщение уходит через существующий маршрут <code>ServeMsgToUser</code> с полем <code>receiver</code> — так же, как платформенное <code>url_notification</code> колокольчика. Общая рассылка с фильтром в браузере не используется.</li>
+<li><strong>WebSocket — быстрый канал, таблица — источник правды.</strong> Каждое отправленное состояние одновременно записывается в <code>bpms_progress</code>. Если сообщение потерялось, вкладку перезагрузили или открыли вторую, виджет берёт состояние из REST.</li>
+<li><strong>Порядок по <code>seq</code>.</strong> Каждый вызов <code>SendWSAsync</code> — отдельное соединение, сообщения могут прийти не по порядку. У каждой записи растущий номер <code>seq</code>; виджет игнорирует сообщения со старым номером.</li>
+</ol>
+<p><strong>Транзакции.</strong> Запись из scriptTask видна другим соединениям сразу: на стенде проверено, что во время выполнения скрипта у его соединения нет открытой транзакции (<code>pg_stat_activity.xact_start = query_start</code>, сессий <code>idle in transaction</code> нет). Поэтому REST-опрос и кнопка «Отменить» работают, пока процесс ещё идёт. Если у шага БП когда-либо будет включена транзакция (<code>bp_points.is_transaction = 1</code>), строки <code>bpms_progress</code> станут видны только после её фиксации — WebSocket при этом продолжит работать, а отмена и восстановление после перезагрузки — нет.</p>
+</section><section class="sec"><h2 id="s03">03. Объекты</h2>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>Объект</th>
+<th>Код</th>
+<th>Назначение</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Lua-модуль (luas)</td>
+<td><code>pkg/bp_progress</code></td>
+<td>API для scriptTask, кронов и REST: старт, шаги, финал, отправка по WebSocket, запись в таблицу</td>
+</tr>
+<tr>
+<td>Сущность (модуль bpms)</td>
+<td><code>bpms_progress</code></td>
+<td>Последнее состояние каждого хода выполнения: процент, статус, флаг отмены</td>
+</tr>
+<tr>
+<td>REST (only_auth)</td>
+<td><code>bp_progress</code></td>
+<td>Список текущего пользователя, отмена, скрытие</td>
+</tr>
+<tr>
+<td>Angular-виджет</td>
+<td><code>damubpm_design</code></td>
+<td>Подписка на <code>bp_progress</code>, панель, резервный опрос, событие <code>damu-bp-progress</code></td>
+</tr>
+<tr>
+<td>Бизнес-процесс</td>
+<td><code>bp_progress_demo</code></td>
+<td>Демонстрация и ручная проверка (роль <code>admin</code>)</td>
+</tr>
+</tbody>
+</table></div>
+<p>Индексы таблицы: уникальный <code>bpms_progress_user_code_uq (user_id, code)</code> и <code>bpms_progress_user_hb_idx (user_id, heartbeat_at desc)</code> — уходят с сущностью при переносе через GitLab YAML.</p>
+</section><section class="sec"><h2 id="s04">04. Lua API <code>pkg/bp_progress</code></h2>
+<pre data-lang="lua"><code class="language-lua">local P = dbrequire(&quot;pkg/bp_progress&quot;)
+</code></pre>
+<h3><code>P.start(opts)</code> → объект хода выполнения</h3>
+<p>Создаёт или перезапускает запись (<code>user_id</code> + <code>key</code>), сразу отправляет первое сообщение и возвращает объект с методами ниже. Ошибки не бросает.</p>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>Параметр</th>
+<th>Тип</th>
+<th>По умолчанию</th>
+<th>Назначение</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>sys</code></td>
+<td>table</td>
+<td>глобальная <code>sys</code></td>
+<td>Контекст шага БП: нужен <code>sys.instance_id</code> и <code>sys.user_id</code>. Передавайте явно</td>
+</tr>
+<tr>
+<td><code>title</code></td>
+<td>string</td>
+<td>наименование процесса</td>
+<td>Заголовок в панели, до 250 символов</td>
+</tr>
+<tr>
+<td><code>status</code></td>
+<td>string</td>
+<td><code>Запуск…</code></td>
+<td>Первая строка статуса, до 1000 символов</td>
+</tr>
+<tr>
+<td><code>total</code></td>
+<td>integer</td>
+<td>нет</td>
+<td>Количество шагов. Если задано, процент считается сам: <code>current / total</code></td>
+</tr>
+<tr>
+<td><code>percent</code></td>
+<td>number</td>
+<td>нет</td>
+<td>Начальный процент. Нет <code>percent</code> и <code>total</code> — неопределённая полоса</td>
+</tr>
+<tr>
+<td><code>can_cancel</code></td>
+<td>boolean</td>
+<td><code>false</code></td>
+<td>Показывать кнопку «Отменить»</td>
+</tr>
+<tr>
+<td><code>url</code></td>
+<td>string</td>
+<td>нет</td>
+<td>Ссылка «Открыть результат» (относительная или <code>https://…</code>)</td>
+</tr>
+<tr>
+<td><code>key</code></td>
+<td>string</td>
+<td><code>bp-&lt;id корневого экземпляра&gt;</code></td>
+<td>Ключ записи. Один ключ — одна строка в панели</td>
+</tr>
+<tr>
+<td><code>user_id</code></td>
+<td>integer</td>
+<td>см. <a href="#s06">раздел 06</a></td>
+<td>Явный получатель</td>
+</tr>
+<tr>
+<td><code>notify_user_ids</code></td>
+<td>array</td>
+<td>нет</td>
+<td>Дополнительные получатели WebSocket (например, руководитель). Записи им не создаются</td>
+</tr>
+<tr>
+<td><code>instance_id</code></td>
+<td>integer</td>
+<td><code>sys.instance_id</code></td>
+<td>Экземпляр процесса</td>
+</tr>
+<tr>
+<td><code>process_id</code>, <code>process_code</code></td>
+<td></td>
+<td>из экземпляра</td>
+<td>Для отображения и связи</td>
+</tr>
+<tr>
+<td><code>extra</code></td>
+<td>table</td>
+<td>нет</td>
+<td>Произвольные данные для своих страниц (jsonb). Массивы — только <code>array({...})</code></td>
+</tr>
+<tr>
+<td><code>max_per_sec</code></td>
+<td>integer</td>
+<td><code>4</code></td>
+<td>Предел отправок в секунду для этого хода выполнения</td>
+</tr>
+<tr>
+<td><code>persist</code></td>
+<td>boolean</td>
+<td><code>true</code></td>
+<td><code>false</code> — только WebSocket, без записи в таблицу (нет отмены и восстановления)</td>
+</tr>
+</tbody>
+</table></div>
+<h3>Методы объекта</h3>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>Метод</th>
+<th>Что делает</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>p:step(current, status)</code></td>
+<td>Текущий шаг; процент = <code>current * 100 / total</code></td>
+</tr>
+<tr>
+<td><code>p:inc(n, status)</code></td>
+<td>Увеличить шаг на <code>n</code> (по умолчанию 1)</td>
+</tr>
+<tr>
+<td><code>p:set(percent, status, fields)</code></td>
+<td>Процент напрямую (0–100, <code>nil</code> — не менять). <code>fields</code>: <code>title</code>, <code>total</code>, <code>current</code>, <code>url</code>, <code>extra</code>, <code>can_cancel</code>, <code>force = true</code> — отправить сразу</td>
+</tr>
+<tr>
+<td><code>p:setTotal(total, status)</code></td>
+<td>Задать или изменить количество шагов, когда оно стало известно</td>
+</tr>
+<tr>
+<td><code>p:text(status)</code></td>
+<td>Только строка статуса</td>
+</tr>
+<tr>
+<td><code>p:heartbeat()</code></td>
+<td>Отметка «жив» без изменений — для долгих шагов без прогресса</td>
+</tr>
+<tr>
+<td><code>p:isCancelled(check)</code></td>
+<td><code>true</code>, если пользователь нажал «Отменить». Флаг обновляется при каждой отправке; <code>check = true</code> дополнительно читает таблицу</td>
+</tr>
+<tr>
+<td><code>p:done(status, fields)</code></td>
+<td>Финал «Готово»: 100 %, <code>current = total</code>. <code>fields</code>: <code>url</code>, <code>extra</code></td>
+</tr>
+<tr>
+<td><code>p:fail(errText, fields)</code></td>
+<td>Финал «Ошибка»</td>
+</tr>
+<tr>
+<td><code>p:cancel(status, fields)</code></td>
+<td>Финал «Отменено»</td>
+</tr>
+</tbody>
+</table></div>
+<p>Поля объекта для чтения: <code>id</code>, <code>key</code>, <code>seq</code>, <code>user_id</code>, <code>percent</code>, <code>current</code>, <code>total</code>, <code>state</code>, <code>cancelled</code>, <code>disabled</code>, <code>warnings</code>, <code>ws_errors</code>, <code>last_ws_error</code>.</p>
+<p>После <code>done</code> / <code>fail</code> / <code>cancel</code> остальные вызовы ничего не делают. Если получателя определить не удалось, объект создаётся «пустым» (<code>disabled = true</code>, причина в <code>warnings</code>) — все методы безопасны, процесс не падает.</p>
+<h3>Функции модуля</h3>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>Функция</th>
+<th>Назначение</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>P.run(opts, fn)</code></td>
+<td>Вызывает <code>fn(p)</code> в <code>pcall</code>. Ошибка Lua → <code>p:fail("строка N: …")</code>; без явного финала → <code>done</code> (или <code>cancel</code>, если была запрошена отмена). Возвращает <code>ok, err, p</code></td>
+</tr>
+<tr>
+<td><code>P.send(user_id, data)</code></td>
+<td>Отправить готовый объект <code>data</code> одному пользователю. Возвращает <code>err, code</code> от <code>SendWSAsync</code></td>
+</tr>
+<tr>
+<td><code>P.publishRow(id, extra)</code></td>
+<td>Перечитать строку <code>bpms_progress</code> и отправить её владельцу (используется REST после отмены)</td>
+</tr>
+<tr>
+<td><code>P.rowToData(row)</code></td>
+<td>Строку таблицы → объект <code>data</code> сообщения</td>
+</tr>
+<tr>
+<td><code>P.rootInstance(instance_id)</code></td>
+<td>Корневой экземпляр по цепочке <code>parent_id</code></td>
+</tr>
+<tr>
+<td><code>P.cleanError(err)</code></td>
+<td>Убирает имя чанка из текста Lua-ошибки</td>
+</tr>
+<tr>
+<td><code>P.wsServer()</code></td>
+<td>Адрес отправки: параметр <code>ws_host_port</code>, иначе <code>GetHTTPListenHostPort()</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>Константы: <code>P.MAX_PER_SEC = 4</code>, <code>P.KEEP_DAYS = 7</code>, <code>P.WS_PATH = "/restapi/ws/ServeMsgToUser"</code>, <code>P.WS_TYPE = "bp_progress"</code>.</p>
+</section><section class="sec"><h2 id="s05">05. Примеры</h2>
+<p>Функции обработки в примерах (<code>recalc</code>, <code>load_from_1c</code>, <code>close_fx</code>, <code>import_file</code> и т. п.) — условные, вместо них ваш код.</p>
+<h3>Обёртка <code>P.run</code> — финал и ошибки без ручного кода</h3>
+<pre data-lang="lua"><code class="language-lua">local P = dbrequire(&quot;pkg/bp_progress&quot;)
+
+local ok, err = P.run({ sys = sys, title = &quot;Пересчёт остатков&quot;, total = #accounts }, function(p)
+    for i, acc in ipairs(accounts) do
+        recalc(acc.id)
+        p:step(i, acc.code)
+    end
+    p:done(&quot;Пересчитано счетов: &quot; .. #accounts)
+end)
+
+if not ok then
+    var.last_error = err
+end
+</code></pre>
+<h3>Количество шагов неизвестно заранее</h3>
+<pre data-lang="lua"><code class="language-lua">local p = P.start({ sys = sys, title = &quot;Выгрузка в 1С&quot;, status = &quot;Запрос к 1С…&quot; })
+
+local list = load_from_1c()
+p:setTotal(#list, &quot;Получено записей: &quot; .. #list)
+
+for i, item in ipairs(list) do
+    save_item(item)
+    p:step(i)
+end
+p:done()
+</code></pre>
+<p>Пока <code>total</code> и <code>percent</code> не заданы, виджет показывает бегущую (неопределённую) полосу.</p>
+<h3>Несколько этапов одного процесса</h3>
+<pre data-lang="lua"><code class="language-lua">local p = P.start({ sys = sys, title = &quot;Закрытие месяца&quot; })
+
+p:set(0, &quot;Этап 1 из 3: курсовые разницы&quot;)
+close_fx()
+p:set(35, &quot;Этап 2 из 3: амортизация&quot;)
+close_depreciation()
+p:set(70, &quot;Этап 3 из 3: финансовый результат&quot;)
+close_result()
+p:done(&quot;Месяц закрыт&quot;)
+</code></pre>
+<p>Несколько scriptTask одного процесса (и его подпроцессов) по умолчанию пишут в одну строку панели: ключ — корневой экземпляр. Каждый шаг вызывает <code>P.start</code> заново, <code>seq</code> при этом продолжает расти.</p>
+<h3>Долгий шаг без промежуточных точек</h3>
+<pre data-lang="lua"><code class="language-lua">p:text(&quot;Конвертация документа в PDF…&quot;)
+local file, errText = convert_big_document()
+p:heartbeat()
+</code></pre>
+<p>Если обновлений нет дольше 15 минут, виджет помечает задачу «нет обновлений».</p>
+<h3>Ссылка на результат</h3>
+<pre data-lang="lua"><code class="language-lua">p:done(&quot;Отчёт сформирован&quot;, { url = &quot;/its_reports_view/&quot; .. report_id })
+</code></pre>
+<h3>Крон или REST: получатель задаётся явно</h3>
+<pre data-lang="lua"><code class="language-lua">local P = dbrequire(&quot;pkg/bp_progress&quot;)
+local p = P.start({
+    user_id = 43,
+    key = &quot;nightly-sync-&quot; .. os.date(&quot;%Y%m%d&quot;),
+    title = &quot;Ночная синхронизация справочников&quot;,
+    total = #dicts
+})
+</code></pre>
+<h3>Отдельные строки панели для параллельных задач</h3>
+<pre data-lang="lua"><code class="language-lua">for _, f in ipairs(files) do
+    local p = P.start({ sys = sys, key = &quot;import-file-&quot; .. f.id, title = f.name, total = f.rows })
+    import_file(f, p)
+end
+</code></pre>
+</section><section class="sec"><h2 id="s06">06. Кому уходит сообщение</h2>
+<p>Порядок выбора получателя в <code>P.start</code>:</p>
+<ol>
+<li><code>opts.user_id</code>, если задан;</li>
+<li><code>created_by</code> корневого экземпляра процесса (цепочка <code>bp_instances.parent_id</code> от <code>sys.instance_id</code>, до 20 уровней) — это пользователь, который запустил процесс, даже если шаг выполняется в подпроцессе;</li>
+<li><code>sys.user_id</code> текущего шага.</li>
+</ol>
+<p>Если ни один не определён (анонимный запуск, крон без <code>user_id</code>), отправка выключается без ошибки. Дополнительные адресаты — <code>opts.notify_user_ids</code>.</p>
+</section><section class="sec"><h2 id="s07">07. Формат сообщения</h2>
+<p>Сообщение собирается <code>JsonToString</code> и уходит одним кадром на <code>/restapi/ws/ServeMsgToUser</code> — тот же маршрут и те же поля адресации (<code>receiver</code>, <code>room = "9999"</code>), что у существующих отправителей <code>url_notification</code> (<code>send_url_notification</code>, <code>pkg/trello</code>, <code>tasks_start_approve</code>).</p>
+<pre data-lang="json"><code class="language-json">{
+  &quot;version&quot;: 1,
+  &quot;type&quot;: &quot;bp_progress&quot;,
+  &quot;event_id&quot;: &quot;9f1c…&quot;,
+  &quot;room&quot;: &quot;9999&quot;,
+  &quot;receiver&quot;: 43,
+  &quot;data&quot;: {
+    &quot;id&quot;: 5,
+    &quot;key&quot;: &quot;bp-8429512&quot;,
+    &quot;uuid&quot;: &quot;106b0fbf-…&quot;,
+    &quot;seq&quot;: 7,
+    &quot;user_id&quot;: 43,
+    &quot;instance_id&quot;: 8429512,
+    &quot;root_instance_id&quot;: 8429512,
+    &quot;process_code&quot;: &quot;bp_progress_demo&quot;,
+    &quot;title&quot;: &quot;Демо: обработка 12 записей&quot;,
+    &quot;status&quot;: &quot;Обработано 7 из 12&quot;,
+    &quot;state&quot;: &quot;running&quot;,
+    &quot;percent&quot;: 58.3,
+    &quot;current&quot;: 7,
+    &quot;total&quot;: 12,
+    &quot;url&quot;: &quot;/its_reports_view/1&quot;,
+    &quot;error&quot;: &quot;…&quot;,
+    &quot;can_cancel&quot;: 1,
+    &quot;cancel_requested&quot;: 0,
+    &quot;elapsed_sec&quot;: 2,
+    &quot;extra&quot;: {}
+  }
+}
+</code></pre>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>Поле <code>data</code></th>
+<th>Значение</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>id</code></td>
+<td>id строки <code>bpms_progress</code> (нет при <code>persist = false</code>)</td>
+</tr>
+<tr>
+<td><code>key</code></td>
+<td>Ключ хода выполнения</td>
+</tr>
+<tr>
+<td><code>seq</code></td>
+<td>Номер обновления; больше — новее</td>
+</tr>
+<tr>
+<td><code>state</code></td>
+<td><code>running</code>, <code>done</code>, <code>error</code>, <code>cancelled</code></td>
+</tr>
+<tr>
+<td><code>percent</code></td>
+<td>0–100 с одним знаком; отсутствует — неопределённый прогресс</td>
+</tr>
+<tr>
+<td><code>current</code>, <code>total</code></td>
+<td>Шаг и количество шагов (могут отсутствовать)</td>
+</tr>
+<tr>
+<td><code>status</code></td>
+<td>Строка статуса; при ошибке совпадает с <code>error</code></td>
+</tr>
+<tr>
+<td><code>url</code></td>
+<td>Ссылка на результат</td>
+</tr>
+<tr>
+<td><code>can_cancel</code>, <code>cancel_requested</code></td>
+<td>Кнопка «Отменить» и факт запроса отмены</td>
+</tr>
+<tr>
+<td><code>elapsed_sec</code></td>
+<td>Секунд с начала на момент отправки</td>
+</tr>
+<tr>
+<td><code>extra</code></td>
+<td>Данные приложения из <code>opts.extra</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>Поля со значением <code>nil</code> в JSON не попадают. В сообщение не кладите персональные данные и содержимое документов: статус показывается во всплывающей панели.</p>
+</section><section class="sec"><h2 id="s08">08. Таблица <code>bpms_progress</code></h2>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>Колонка</th>
+<th>Тип</th>
+<th>Назначение</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>code</code></td>
+<td>varchar</td>
+<td>Ключ (<code>key</code>); уникален вместе с <code>user_id</code></td>
+</tr>
+<tr>
+<td><code>user_id</code></td>
+<td>reference users</td>
+<td>Получатель</td>
+</tr>
+<tr>
+<td><code>instance_id</code>, <code>root_instance_id</code></td>
+<td>reference bp_instances</td>
+<td>Экземпляр и корневой экземпляр</td>
+</tr>
+<tr>
+<td><code>process_id</code></td>
+<td>reference bp_processes</td>
+<td>Процесс</td>
+</tr>
+<tr>
+<td><code>title</code>, <code>status</code></td>
+<td>varchar, text</td>
+<td>Заголовок и статус</td>
+</tr>
+<tr>
+<td><code>state</code></td>
+<td>varchar</td>
+<td><code>running</code> / <code>done</code> / <code>error</code> / <code>cancelled</code></td>
+</tr>
+<tr>
+<td><code>percent</code></td>
+<td>numeric</td>
+<td>Процент или <code>null</code></td>
+</tr>
+<tr>
+<td><code>current_n</code>, <code>total_n</code></td>
+<td>bigint</td>
+<td>Шаг и количество</td>
+</tr>
+<tr>
+<td><code>url</code></td>
+<td>varchar</td>
+<td>Ссылка на результат</td>
+</tr>
+<tr>
+<td><code>seq</code></td>
+<td>bigint</td>
+<td>Номер обновления</td>
+</tr>
+<tr>
+<td><code>can_cancel</code>, <code>cancel_requested</code></td>
+<td>smallint</td>
+<td>Отмена разрешена / запрошена</td>
+</tr>
+<tr>
+<td><code>is_hidden</code></td>
+<td>smallint</td>
+<td>Пользователь убрал из панели</td>
+</tr>
+<tr>
+<td><code>error_text</code>, <code>extra</code></td>
+<td>text, jsonb</td>
+<td>Ошибка и данные приложения</td>
+</tr>
+<tr>
+<td><code>started_at</code>, <code>heartbeat_at</code>, <code>finished_at</code></td>
+<td>timestamptz</td>
+<td>Начало, последнее обновление, завершение</td>
+</tr>
+</tbody>
+</table></div>
+<p>Очистка: при каждом <code>P.start</code> удаляются завершённые записи этого пользователя старше 7 дней (<code>P.KEEP_DAYS</code>). Отдельный крон не нужен. Прав на сущность (grants) нет: таблица читается только через REST <code>bp_progress</code> с фильтром по текущему пользователю.</p>
+</section><section class="sec"><h2 id="s09">09. REST <code>bp_progress</code></h2>
+<p><code>/restapi/services/run/bp_progress</code>, <code>only_auth = 1</code>, <code>is_public = 0</code>. Всегда работает только с записями текущего пользователя (<code>request.user_id</code>).</p>
+<h3>GET — список</h3>
+<p>Ответ: <code>{success, items[], stale_sec, server_ts}</code>. В <code>items</code> — не скрытые записи: выполняющиеся и завершённые за последние 60 минут, не больше 20, новые первыми. Каждый элемент — тот же объект <code>data</code>, что в WebSocket, плюс <code>idle_sec</code> (секунд без обновлений) и <code>stale</code> (1 — выполняется, но нет обновлений дольше <code>stale_sec</code> = 900).</p>
+<p>Перед выдачей GET <strong>сверяет записи с экземплярами</strong>: если корневой экземпляр завершён (<code>is_finished = 1</code>), а запись всё ещё <code>running</code> (скрипт не вызвал <code>done</code>), она закрывается как «Процесс завершён»; если экземпляр прерван (<code>is_terminated = 1</code>) или у него есть <code>error_text</code> — как ошибка. Об изменении сразу отправляется WebSocket-сообщение.</p>
+<h3>POST — действия</h3>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>Тело</th>
+<th>Действие</th>
+<th>Ответ</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>{action: "cancel", id}</code></td>
+<td>Запросить отмену: <code>cancel_requested = 1</code>, статус «Запрошена отмена…», сообщение всем вкладкам</td>
+<td>200 + список; 409 <code>not_cancellable</code> — чужая, завершённая, без <code>can_cancel</code> или уже запрошена</td>
+</tr>
+<tr>
+<td><code>{action: "hide", ids: [..]}</code> или <code>{id}</code></td>
+<td>Скрыть завершённые записи (до 200)</td>
+<td>200 + список</td>
+</tr>
+<tr>
+<td><code>{action: "hide_finished"}</code></td>
+<td>Скрыть все завершённые</td>
+<td>200 + список</td>
+</tr>
+</tbody>
+</table></div>
+<p>Ошибки: 401 <code>unauthorized</code>, 400 <code>bad_id</code> / <code>bad_ids</code> / <code>bad_action</code>, 405 <code>post_required</code> (действие через GET), 500 <code>sql: …</code>.</p>
+<p><strong>Отмена кооперативная.</strong> REST только ставит флаг. Процесс останавливается, когда скрипт проверит <code>p:isCancelled()</code> и сам вызовет <code>p:cancel()</code>. Если скрипт флаг не проверяет — не передавайте <code>can_cancel = true</code>.</p>
+</section><section class="sec"><h2 id="s10">10. Виджет <code>damubpm_design</code></h2>
+<p>Изменения в виджете (id 16):</p>
+<ul>
+<li>в подписке <code>websocketService.messages</code> сообщения <code>type = "bp_progress"</code> передаются в <code>bppOnMessage</code> (до обработки <code>url_notification</code>, колокольчик не затрагивается);</li>
+<li>при инициализации — <code>bppInit()</code>: один GET <code>bp_progress</code>, чтобы после перезагрузки страницы восстановить незавершённые задачи;</li>
+<li>в <code>ngOnDestroy</code> — <code>bppDestroy()</code>: снимаются таймеры и подписка;</li>
+<li>панель <code>section.damu-bpp</code> и стили с меткой <code>/*bpp-progress*/</code> в шаблоне.</li>
+</ul>
+
+<figure class="mock" aria-label="Пример панели в виджете damubpm_design">
+  <div class="bpp" role="img" aria-label="Панель «Ход выполнения процессов»: две задачи">
+    <div class="bpp__head"><span class="bpp__spin"></span><b>Выполняется процессов: 1</b></div>
+    <div class="bpp__item is-running">
+      <div class="bpp__row"><span class="bpp__ico">⟳</span><b>Импорт платёжных поручений</b><span class="bpp__pct">58%</span></div>
+      <div class="bpp__bar"><span style="width:58%"></span></div>
+      <div class="bpp__st">Загружено 701 из 1208</div>
+      <div class="bpp__meta"><span>701 из 1208</span><span>1 мин 12 с</span><span>осталось ≈ 52 с</span></div>
+      <div class="bpp__act"><span class="bpp__btn">Отменить</span></div>
+    </div>
+    <div class="bpp__item is-error">
+      <div class="bpp__row"><span class="bpp__ico">!</span><b>Закрытие месяца</b><span class="bpp__pct">70%</span><span class="bpp__close">×</span></div>
+      <div class="bpp__bar"><span style="width:70%"></span></div>
+      <div class="bpp__st">Период 11.2026 закрыт для проведения</div>
+      <div class="bpp__meta"><span>4 с</span></div>
+    </div>
+  </div>
+  <figcaption>Так выглядит панель в правом нижнем углу (схема, не снимок экрана).</figcaption>
+</figure>
+<h3>Поведение панели</h3>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>Ситуация</th>
+<th>Поведение</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Пришло сообщение другого пользователя (<code>data.user_id</code> не совпадает)</td>
+<td>Игнорируется</td>
+</tr>
+<tr>
+<td><code>seq</code> меньше уже показанного</td>
+<td>Игнорируется (сообщения пришли не по порядку)</td>
+</tr>
+<tr>
+<td>Новая выполняющаяся задача</td>
+<td>Панель разворачивается, задача — вверху</td>
+</tr>
+<tr>
+<td>Есть выполняющиеся задачи и 5 секунд не было ни сообщений, ни опроса</td>
+<td>GET <code>bp_progress</code> (резервный опрос, пока WebSocket молчит)</td>
+</tr>
+<tr>
+<td><code>done</code></td>
+<td>Скрывается через 8 секунд (пока курсор над панелью — не скрывается), на сервере <code>hide</code></td>
+</tr>
+<tr>
+<td><code>error</code>, <code>cancelled</code></td>
+<td>Остаются до нажатия «×» или «Убрать завершённые»</td>
+</tr>
+<tr>
+<td>Нет обновлений &gt; 15 минут</td>
+<td>Оранжевая полоса и «нет обновлений N мин»</td>
+</tr>
+<tr>
+<td>Процент неизвестен</td>
+<td>Бегущая полоса</td>
+</tr>
+<tr>
+<td>Процент от 2 % и прошло ≥ 5 с</td>
+<td>«осталось ≈ …» по средней скорости</td>
+</tr>
+<tr>
+<td><code>url</code></td>
+<td>Кнопка «Открыть результат»: относительный путь — <code>router.navigateByUrl</code>, <code>https://</code> — новая вкладка</td>
+</tr>
+</tbody>
+</table></div>
+<p>Секундный таймер работает только пока в панели есть задачи. Панель — <code>position: fixed</code>, <code>z-index: 2147482000</code>: выше шапки оболочки (1035–1036) и, по замыслу, выше загрузчика страницы, чтобы «Отменить» была доступна во время синхронного <code>bpRun</code> (в браузере не проверялось). Над кнопкой AI-ассистента панель поднимается (<code>.damu-bpp--ysa</code>), на узком экране растягивается по ширине и учитывает нижнее мобильное меню. Тёмная тема — по <code>dark_mode</code> виджета.</p>
+</section><section class="sec"><h2 id="s11">11. Своя страница: событие <code>damu-bp-progress</code></h2>
+<p>Виджет пересылает каждое принятое сообщение в <code>window</code> событием <code>damu-bp-progress</code> (<code>detail</code> = <code>data</code>). Странице не нужно своё WebSocket-соединение:</p>
+<pre data-lang="javascript"><code class="language-javascript">const vm = this;
+
+return class GenClass extends vm.constructor {
+    importProgress = null;
+
+    ngOnInit() {
+        this._onBpp = e =&gt; {
+            const d = e &amp;&amp; e.detail;
+            if (!d || d.process_code !== 'its_import_payord') return;
+            this.importProgress = d;
+            if (d.state === 'done') this.reload();
+        };
+        window.addEventListener('damu-bp-progress', this._onBpp);
+    }
+
+    ngOnDestroy() {
+        if (this._onBpp) window.removeEventListener('damu-bp-progress', this._onBpp);
+    }
+};
+</code></pre>
+<pre data-lang="html"><code class="language-html">&lt;div *ngIf=&quot;importProgress &amp;&amp; importProgress.state === 'running'&quot; class=&quot;card&quot;&gt;
+    &lt;p&gt;{{ importProgress.status }}&lt;/p&gt;
+    &lt;div class=&quot;import-bar&quot;&gt;&lt;span [style.width.%]=&quot;importProgress.percent || 0&quot;&gt;&lt;/span&gt;&lt;/div&gt;
+&lt;/div&gt;
+</code></pre>
+<p>Порядок сообщений на своей странице проверяйте по <code>seq</code>, как виджет.</p>
+</section><section class="sec"><h2 id="s12">12. Частота и нагрузка</h2>
+<ul>
+<li>Каждый <code>SendWSAsync</code> открывает новое соединение, поэтому модуль ограничивает отправку: не больше <code>max_per_sec</code> (по умолчанию 4) сообщений в секунду на один ход выполнения.</li>
+<li>Отправка происходит, только если что-то изменилось: целая часть процента, строка статуса, номер шага или поля <code>fields</code>. Изменение процента с 41,2 на 41,7 без смены статуса не отправляется.</li>
+<li>Пропущенное из-за предела состояние не теряется: оно уйдёт при следующем вызове, а финал (<code>done</code> / <code>fail</code> / <code>cancel</code>) и <code>fields.force</code> отправляются всегда.</li>
+<li>Каждая отправка — одна строка <code>UPDATE … RETURNING</code> в <code>bpms_progress</code> и одно сообщение на получателя. Проверено на демо: 12 шагов по 200 мс → 12 обновлений, 30 шагов в цикле без пауз → 4 обновления (ограничение 4 в секунду сработало).</li>
+<li>Вызывать <code>p:step</code> можно на каждой итерации, даже в цикле на десятки тысяч строк: без изменений метод не обращается к базе и сети. Чтение времени — <code>os.time()</code>, без SQL.</li>
+</ul>
+</section><section class="sec"><h2 id="s13">13. Безопасность</h2>
+<ul>
+<li><strong>Адресация на сервере.</strong> Получатель задаётся полем <code>receiver</code> маршрута <code>ServeMsgToUser</code>, его выбирает Lua, а не браузер. Проверка <code>data.user_id</code> в виджете — дополнительная, а не основная.</li>
+<li><strong>REST только по своим записям.</strong> Все запросы фильтруются по <code>request.user_id</code>; отменить или скрыть чужую задачу нельзя (проверено: 409 для пользователя 43 на записи пользователя 1).</li>
+<li><strong>Вывод — как текст.</strong> Виджет выводит <code>title</code>, <code>status</code>, <code>error</code> интерполяцией, без <code>innerHTML</code>.</li>
+<li><strong>Ссылки.</strong> <code>url</code> задаёт серверный код. Не подставляйте в него данные, пришедшие от пользователя, без проверки.</li>
+<li><strong>Содержимое статуса.</strong> Не передавайте в <code>status</code>, <code>title</code>, <code>extra</code> персональные данные, суммы и тексты документов, если их не должен видеть сам запустивший пользователь.</li>
+<li><strong>Адрес отправки.</strong> Берётся из параметра <code>ws_host_port</code> или <code>GetHTTPListenHostPort()</code>, никогда из запроса.</li>
+</ul>
+</section><section class="sec"><h2 id="s14">14. Диагностика</h2>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>Симптом</th>
+<th>Что проверить</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Панель не появляется</td>
+<td>Обновлена ли страница после изменения виджета; есть ли строка в <code>bpms_progress</code> для пользователя; <code>p.disabled</code> и <code>p.warnings</code> в скрипте</td>
+</tr>
+<tr>
+<td>Строка в таблице есть, но обновления идут рывками раз в 5 с</td>
+<td>WebSocket не доставляет сообщения, работает резервный опрос. Проверьте вкладку Network / WS и <code>p.ws_errors</code>, <code>p.last_ws_error</code></td>
+</tr>
+<tr>
+<td><code>p.ws_errors &gt; 0</code>, код 3</td>
+<td>Адрес <code>ws_host_port</code> / <code>GetHTTPListenHostPort()</code> недоступен из процесса. В журнале одна строка <code>bp_progress: SendWSAsync …</code> на ход выполнения</td>
+</tr>
+<tr>
+<td>Видит не тот пользователь</td>
+<td>Кто <code>created_by</code> у корневого экземпляра; не передан ли <code>user_id</code></td>
+</tr>
+<tr>
+<td>Задача «висит» в состоянии «выполняется»</td>
+<td>Скрипт не вызвал финал. GET REST закроет её, когда корневой экземпляр завершится; если экземпляр ждёт user task — вызывайте <code>p:done()</code> перед ним</td>
+</tr>
+<tr>
+<td>«Отменить» не останавливает процесс</td>
+<td>Скрипт не проверяет <code>p:isCancelled()</code></td>
+</tr>
+<tr>
+<td>После перезапуска процесса старые проценты</td>
+<td>Тот же <code>key</code> — так и задумано: строка перезапускается, <code>seq</code> растёт. Нужна отдельная строка — задайте свой <code>key</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>SQL для разбора:</p>
+<pre data-lang="sql"><code class="language-sql">select id, code, user_id, state, percent, current_n, total_n, seq, status,
+       cancel_requested, started_at, heartbeat_at, finished_at
+  from bpms_progress
+ where user_id = :user_id
+ order by id desc
+ limit 20;
+</code></pre>
+</section><section class="sec"><h2 id="s15">15. Проверено и ограничения</h2>
+<h3>Проверено на test-helpdesk 06.12.2026</h3>
+<ul>
+<li><code>pkg/bp_progress</code> в <code>lua_exec</code>: создание записи, шаги, предел 4 сообщения в секунду, запрос отмены и <code>isCancelled</code> (флаг увиден на шаге 30), <code>cancel</code>, повторный старт с тем же ключом (сброс флага, рост <code>seq</code>), <code>fail</code>, игнорирование вызовов после финала, <code>P.run</code> с Lua-ошибкой (текст «строка N: …»), обрезка длинного заголовка по символам UTF-8, <code>persist = false</code>, <code>extra</code> с массивом.</li>
+<li>Реальный БП <code>bp_progress_demo</code> через <code>bp_run</code>: 12 шагов → <code>done</code>, 100 %, получатель — <code>created_by</code> корневого экземпляра; <code>fail_at = 6</code> → <code>error</code> на 50 %, выход <code>last_error</code>. Определение корня по цепочке из трёх экземпляров.</li>
+<li><code>SendWSAsync</code> на <code>/restapi/ws/ServeMsgToUser</code> возвращает код 0.</li>
+<li>REST <code>bp_progress</code> (тело выполнено в <code>lua_exec</code> с подставленным <code>request</code>): список, 401, <code>cancel</code>, повторный <code>cancel</code> → 409, чужой пользователь → 409, <code>hide</code> по списку id, <code>hide_finished</code>, 400 на неверные <code>ids</code> и <code>action</code>, 405 на действие через GET.</li>
+<li>Виджет: логика панели проверена в node с заглушками сервисов (порядок <code>seq</code>, чужой пользователь, неопределённый процент, ETA, отмена, автоскрытие, ссылка, синхронизация со снимком REST, остановка таймера); шаблон разобран <code>parseTemplate</code> из <code>@angular/compiler</code> 18 без ошибок.</li>
+<li>Тестовые записи <code>bpms_progress</code> удалены.</li>
+</ul>
+<h3>Не проверено</h3>
+<ul>
+<li>Доставка сообщения в браузер и вид панели на стенде (браузер не использовался). Формат адресации совпадает с работающим <code>url_notification</code>.</li>
+<li>Отмена из браузера во время выполнения процесса: флаг проверен прямой записью в таблицу, параллельный запуск через MCP невозможен.</li>
+<li>Несколько узлов приложения: сообщение уходит через <code>GetHTTPListenHostPort()</code> текущего узла; доставка пользователям, подключённым к другому узлу, зависит от реализации <code>ServeMsgToUser</code>.</li>
+</ul>
+<h3>Ограничения</h3>
+<ul>
+<li>Отмена кооперативная: процесс останавливается только в точке проверки <code>isCancelled()</code>.</li>
+<li>Модуль не делает ничего с транзакцией шага. При <code>is_transaction = 1</code> у шага БП работают только WebSocket-сообщения.</li>
+<li>В панели одновременно не больше 20 задач; GET отдаёт завершённые только за последний час.</li>
+</ul>
+</section><section class="sec"><h2 id="s16">16. Перенос</h2>
+<p>Патч <code>mcp-20261206-152905-7ea084</code> (id 229) на test-helpdesk:</p>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>Объект</th>
+<th>id</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>entities: bpms_progress</code> (с атрибутами и индексами)</td>
+<td>4214</td>
+</tr>
+<tr>
+<td><code>luas: pkg/bp_progress</code></td>
+<td>229</td>
+</tr>
+<tr>
+<td><code>rest_services: bp_progress</code></td>
+<td>1845</td>
+</tr>
+<tr>
+<td><code>bp_processes: bp_progress_demo</code></td>
+<td>3035</td>
+</tr>
+<tr>
+<td><code>angular_widget: damubpm_design</code></td>
+<td>16</td>
+</tr>
+</tbody>
+</table></div>
+<p>Резервная копия виджета до изменений — таблица <code>bak_bpp_widget_20261206</code> (md5 <code>angular_json</code> <code>a838a5f4…</code>, <code>angular_template</code> <code>ac372dc0…</code>). После переноса пользователям нужно обновить страницу, чтобы загрузился новый виджет. Демо-процесс на прод можно не переносить.</p></section>
+    <p class="empty" id="empty">Ничего не найдено.</p>
+    <footer><a href="#s01">↑ К началу</a><a href="index.html">← Главная</a><a href="damubpm_bp_progress_guide.md">Markdown-версия</a></footer>
+  </main>
+</div>
+<script>
+(function(){
+  document.querySelectorAll('pre').forEach(function(pre){
+    var b=document.createElement('button');b.type='button';b.className='copy';b.textContent='Копировать';
+    b.addEventListener('click',function(){
+      var t=pre.querySelector('code').innerText;
+      var done=function(){b.textContent='Скопировано';setTimeout(function(){b.textContent='Копировать';},1500);};
+      if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t).then(done,function(){fallback(t);done();});}else{fallback(t);done();}
+    });
+    pre.appendChild(b);
+  });
+  function fallback(t){var a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();try{document.execCommand('copy');}catch(e){}document.body.removeChild(a);}
+  var secs=[].slice.call(document.querySelectorAll('.sec'));
+  var links=[].slice.call(document.querySelectorAll('nav.toc a'));
+  var q=document.getElementById('q'),empty=document.getElementById('empty');
+  q.addEventListener('input',function(){
+    var v=q.value.trim().toLowerCase(),n=0;
+    secs.forEach(function(s){var hit=!v||s.textContent.toLowerCase().indexOf(v)>=0;s.classList.toggle('hide',!hit);if(hit)n++;});
+    links.forEach(function(a){var s=document.getElementById(a.getAttribute('href').slice(1));a.parentNode.style.display=s&&s.parentNode.classList.contains('hide')?'none':'';});
+    empty.style.display=n?'none':'block';
+  });
+  document.getElementById('print').addEventListener('click',function(){window.print();});
+  if('IntersectionObserver' in window){
+    var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){var id=e.target.id;links.forEach(function(a){a.classList.toggle('on',a.getAttribute('href')==='#'+id);});}});},{rootMargin:'0px 0px -70% 0px'});
+    document.querySelectorAll('.sec h2[id]').forEach(function(h){io.observe(h);});
+  }
+})();
+</script>
+</body>
+</html>
