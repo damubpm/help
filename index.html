@@ -442,7 +442,7 @@
         <div>
           <div class="eyebrow">DamuBPM Help</div>
           <h1>Документация для разработчиков</h1>
-          <p>API, Lua-модули, модель данных (сущности CORE и BPMS), REST-сервисы, мобильные приложения Flutter, WebSocket, бизнес-процессы и маршруты согласования, бухгалтерский учёт и проводки, печатные формы, электронная подпись (ЭЦП), полномочия на сущности, MCP-методы для ИИ-клиентов, JIT-интерфейсы и табличные части, системные настройки, перенос объектов через GitLab CI/CD и разбор неочевидных ошибок DamuBPM — в одном месте.</p>
+          <p>API, Lua-модули, модель данных (сущности CORE и BPMS), REST-сервисы, мобильные приложения Flutter, WebSocket, бизнес-процессы, ход их выполнения в реальном времени и маршруты согласования, бухгалтерский учёт и проводки, печатные формы, электронная подпись (ЭЦП), полномочия на сущности, MCP-методы для ИИ-клиентов, JIT-интерфейсы и табличные части, системные настройки, перенос объектов через GitLab CI/CD и разбор неочевидных ошибок DamuBPM — в одном месте.</p>
         </div>
 
         <div class="search-wrap">
@@ -453,13 +453,14 @@
             <span class="key-hint">/</span>
           </div>
           <div class="summary-row">
-            <span>34 материала</span>
+            <span>35 материалов</span>
             <span>Lua</span>
             <span>Сущности</span>
             <span>YAML</span>
             <span>CI/CD</span>
             <span>REST</span>
             <span>WebSocket</span>
+            <span>Прогресс БП</span>
             <span>Mobile</span>
             <span>BPM</span>
             <span>Согласование</span>
@@ -537,9 +538,9 @@
         <div class="section-head">
           <div>
             <h2 class="section-title">Backend и бизнес-процессы</h2>
-            <p class="section-description">Создание REST API, автоматизация процессов из Lua, маршруты согласования, печатные формы, полномочия на сущности и MCP-методы.</p>
+            <p class="section-description">Создание REST API, автоматизация процессов из Lua, ход выполнения длительных процессов, маршруты согласования, печатные формы, полномочия на сущности и MCP-методы.</p>
           </div>
-          <div class="section-count">10 материалов</div>
+          <div class="section-count">11 материалов</div>
         </div>
 
         <div class="docs-grid">
@@ -611,6 +612,15 @@
             <div class="doc-content">
               <div class="doc-title">WebSocket Guide <span class="tag">Realtime</span></div>
               <p class="doc-description">Руководство по WebSocket в DamuBPM для Frontend и Backend Lua.</p>
+            </div>
+            <div class="doc-arrow">→</div>
+          </a>
+
+          <a class="doc-card" href="damubpm_bp_progress_guide.html" data-search="прогресс ход выполнения процент статус progress percent status длительный долгий процесс бизнес процесс scripttask script task скрипт lua websocket ws вебсокет realtime реальное время pkg/bp_progress bp_progress bpms_progress servemsgtouser sendwsasync receiver damubpm_design виджет панель полоса загрузки прогресс-бар progress bar отмена отменить cancel iscancelled step done fail heartbeat seq damu-bp-progress bp_progress_demo импорт массовое проведение уведомление пользователя">
+            <div class="doc-icon">%</div>
+            <div class="doc-content">
+              <div class="doc-title">Ход выполнения БП <span class="tag">Realtime</span></div>
+              <p class="doc-description">Процент и статус из scriptTask по WebSocket в виджет damubpm_design: pkg/bp_progress, отмена, REST bp_progress, панель и событие damu-bp-progress.</p>
             </div>
             <div class="doc-arrow">→</div>
           </a>
