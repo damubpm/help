@@ -75,7 +75,7 @@ pre code { background:transparent; color:inherit; padding:0; }
 <section class="hero">
 <h1>Переменные окружения <code>DAMU*</code> и <code>OPENSHIFT_*</code></h1>
 <p>Подробный справочник по переменным окружения <code>DAMU*</code>, <code>DAMUCRM*</code> и <code>OPENSHIFT_*</code>, которые используются в предоставленных исходниках Go. Описание основано на фактических обращениях <code>os.Getenv()</code> и окружающей логике кода.</p>
-<div class="badges"><span class="badge">37 переменных</span><span class="badge">DAMU / DAMUCRM</span><span class="badge">OPENSHIFT</span><span class="badge">Go</span><span class="badge">Sessions</span><span class="badge">Redis</span><span class="badge">Database</span><span class="badge">Internet access</span></div>
+<div class="badges"><span class="badge">89 переменных</span><span class="badge">DAMU / DAMUCRM</span><span class="badge">OPENSHIFT</span><span class="badge">Go</span><span class="badge">Sessions</span><span class="badge">Redis</span><span class="badge">Database</span><span class="badge">Internet access</span></div>
 </section>
 <div class="notice"><strong>Важно.</strong> Справочник описывает поведение предоставленных исходников и дополнительного фрагмента инициализации приложения. Переменные с префиксом <code>OPENSHIFT_</code> здесь рассматриваются как обычные переменные окружения: код не проверяет, запущено ли приложение фактически в OpenShift. Если та же переменная используется в других частях проекта, ее итоговое влияние может быть шире.</div>
 <section>
@@ -210,6 +210,58 @@ pre code { background:transparent; color:inherit; padding:0; }
 <tr data-category="openshift / mysql" data-name="openshift_app_name"><td><a href="https://damubpm.github.io/help/damu_environment_variables.html#OPENSHIFT_APP_NAME"><code>OPENSHIFT_APP_NAME</code></a></td><td>OpenShift / MySQL</td><td>Пустая строка</td><td>Используется как имя базы данных MySQL после символа <code>/</code>.</td></tr>
 <tr data-category="openshift / http" data-name="openshift_go_ip"><td><a href="https://damubpm.github.io/help/damu_environment_variables.html#OPENSHIFT_GO_IP"><code>OPENSHIFT_GO_IP</code></a></td><td>OpenShift / HTTP</td><td>Пустая строка</td><td>IP/host части адреса, возвращаемого Lua-функцией <code>GetHTTPListenHostPort()</code>.</td></tr>
 <tr data-category="openshift / http" data-name="openshift_go_port"><td><a href="https://damubpm.github.io/help/damu_environment_variables.html#OPENSHIFT_GO_PORT"><code>OPENSHIFT_GO_PORT</code></a></td><td>OpenShift / HTTP</td><td>Пустая строка</td><td>Порт HTTP-адреса для Lua API; также выводится в стартовом логе.</td></tr></tbody>
+<tr data-category="двухфакторная аутентификация и токены" data-name="damu_2fa"><td><a href="https://damubpm.github.io/help/damu_environment_variables.html#DAMU_2FA"><code>DAMU_2FA</code></a></td><td>Двухфакторная аутентификация и токены</td><td>Выключено</td><td>Включает второй фактор по коду на email при входе по паролю.</td></tr>
+<tr data-category="двухфакторная аутентификация и токены" data-name="damu_2fa_expired"><td><a href="https://damubpm.github.io/help/damu_environment_variables.html#DAMU_2FA_EXPIRED"><code>DAMU_2FA_EXPIRED</code></a></td><td>Двухфакторная аутентификация и токены</td><td>30</td><td>Срок доверия устройству после ввода кода 2FA.</td></tr>
+<tr data-category="двухфакторная аутентификация и токены" data-name="damu_2fa_onetime"><td><a href="https://damubpm.github.io/help/damu_environment_variables.html#DAMU_2FA_ONETIME"><code>DAMU_2FA_ONETIME</code></a></td><td>Двухфакторная аутентификация и токены</td><td>Выключено</td><td>Делает доверие устройству одноразовым.</td></tr>
+<tr data-category="двухфакторная аутентификация и токены" data-name="damu_login_gettoken"><td><a href="https://damubpm.github.io/help/damu_environment_variables.html#DAMU_LOGIN_GETTOKEN"><code>DAMU_LOGIN_GETTOKEN</code></a></td><td>Двухфакторная аутентификация и токены</td><td>Выключено</td><td>Разрешает выдачу токена при входе по паролю с флагом getToken.</td></tr>
+<tr data-category="двухфакторная аутентификация и токены" data-name="damu_login_log_fail_cnt_lock"><td><a href="https://damubpm.github.io/help/damu_environment_variables.html#DAMU_LOGIN_LOG_FAIL_CNT_LOCK"><code>DAMU_LOGIN_LOG_FAIL_CNT_LOCK</code></a></td><td>Двухфакторная аутентификация и токены</td><td>Не задано (проверка выключена)</td><td>Блокирует вход после N неудачных попыток с одного IP за 15 минут.</td></tr>
+<tr data-category="двухфакторная аутентификация и токены" data-name="damucrm_resolve_session_ip"><td><a href="https://damubpm.github.io/help/damu_environment_variables.html#DAMUCRM_RESOLVE_SESSION_IP"><code>DAMUCRM_RESOLVE_SESSION_IP</code></a></td><td>Двухфакторная аутентификация и токены</td><td>Выключено</td><td>Записывает в сессию имя хоста клиента по обратному DNS.</td></tr>
+<tr data-category="пользовательские сессии: дополнение" data-name="damu_disable_multiple_sessions"><td><a href="https://damubpm.github.io/help/damu_environment_variables.html#DAMU_DISABLE_MULTIPLE_SESSIONS"><code>DAMU_DISABLE_MULTIPLE_SESSIONS</code></a></td><td>Пользовательские сессии: дополнение</td><td>Выключено</td><td>Запрещает вход, если у пользователя уже есть активная сессия.</td></tr>
+<tr data-category="пользовательские сессии: дополнение" data-name="damu_delete_user_sessions"><td><a href="https://damubpm.github.io/help/damu_environment_variables.html#DAMU_DELETE_USER_SESSIONS"><code>DAMU_DELETE_USER_SESSIONS</code></a></td><td>Пользовательские сессии: дополнение</td><td>Выключено</td><td>При новом входе удаляет все прежние сессии пользователя.</td></tr>
+<tr data-category="пользовательские сессии: дополнение" data-name="damu_user_session_extend_seconds"><td><a href="https://damubpm.github.io/help/damu_environment_variables.html#DAMU_USER_SESSION_EXTEND_SECONDS"><code>DAMU_USER_SESSION_EXTEND_SECONDS</code></a></td><td>Пользовательские сессии: дополнение</td><td>900 (15 минут)</td><td>Насколько Lua-функция ExtendSession продлевает серверную сессию.</td></tr>
+<tr data-category="лицензия, ключи и запуск" data-name="damu_license"><td><a href="https://damubpm.github.io/help/damu_environment_variables.html#DAMU_LICENSE"><code>DAMU_LICENSE</code></a></td><td>Лицензия, ключи и запуск</td><td>Нет (сборки с проверкой лицензии не стартуют)</td><td>Ключ лицензии сервера.</td></tr>
+<tr data-category="лицензия, ключи и запуск" data-name="damu_license_debug"><td><a href="https://damubpm.github.io/help/damu_environment_variables.html#DAMU_LICENSE_DEBUG"><code>DAMU_LICENSE_DEBUG</code></a></td><td>Лицензия, ключи и запуск</td><td>Выключено</td><td>Пишет параметры лицензии в журнал при старте.</td></tr>
+<tr data-category="лицензия, ключи и запуск" data-name="damucrm_crypt_salt"><td><a href="https://damubpm.github.io/help/damu_environment_variables.html#DAMUCRM_CRYPT_SALT"><code>DAMUCRM_CRYPT_SALT</code></a></td><td>Лицензия, ключи и запуск</td><td>Нет</td><td>Соль для Lua-функций Encrypt/Decrypt и шифрованных параметров.</td></tr>
+<tr data-category="лицензия, ключи и запуск" data-name="damucrm_db_version"><td><a href="https://damubpm.github.io/help/damu_environment_variables.html#DAMUCRM_DB_VERSION"><code>DAMUCRM_DB_VERSION</code></a></td><td>Лицензия, ключи и запуск</td><td>0</td><td>Номер версии схемы БД, который код использует для совместимости.</td></tr>
+<tr data-category="крон" data-name="crontab_enable"><td><a href="https://damubpm.github.io/help/damu_environment_variables.html#CRONTAB_ENABLE"><code>CRONTAB_ENABLE</code></a></td><td>Крон</td><td>Выключено</td><td>Включает планировщик заданий (таблица crontab, Lua-функция Cron).</td></tr>
+<tr data-category="крон" data-name="damu_cron_allow_duplicates"><td><a href="https://damubpm.github.io/help/damu_environment_variables.html#DAMU_CRON_ALLOW_DUPLICATES"><code>DAMU_CRON_ALLOW_DUPLICATES</code></a></td><td>Крон</td><td>Выключено</td><td>Возвращает старое поведение: повторный Cron(...) с тем же id добавляет ещё одно задание.</td></tr>
+<tr data-category="загрузка дампа бд при старте" data-name="damu_migrate_url"><td><a href="https://damubpm.github.io/help/damu_environment_variables.html#DAMU_MIGRATE_URL"><code>DAMU_MIGRATE_URL</code></a></td><td>Загрузка дампа БД при старте</td><td>Не задано</td><td>При старте скачивает дамп и загружает его в пустую базу.</td></tr>
+<tr data-category="загрузка дампа бд при старте" data-name="damu_migrate_url_threads"><td><a href="https://damubpm.github.io/help/damu_environment_variables.html#DAMU_MIGRATE_URL_THREADS"><code>DAMU_MIGRATE_URL_THREADS</code></a></td><td>Загрузка дампа БД при старте</td><td>Число ядер</td><td>Число параллельных потоков загрузки дампа.</td></tr>
+<tr data-category="загрузка дампа бд при старте" data-name="damu_migrate_tmp_dir"><td><a href="https://damubpm.github.io/help/damu_environment_variables.html#DAMU_MIGRATE_TMP_DIR"><code>DAMU_MIGRATE_TMP_DIR</code></a></td><td>Загрузка дампа БД при старте</td><td>Системный временный каталог</td><td>Куда скачивается дамп.</td></tr>
+<tr data-category="транзакции контекстов lua" data-name="damu_soap_transaction"><td><a href="https://damubpm.github.io/help/damu_environment_variables.html#DAMU_SOAP_TRANSACTION"><code>DAMU_SOAP_TRANSACTION</code></a></td><td>Транзакции контекстов Lua</td><td>Выключено</td><td>Выполняет SOAP-обработчики /restapi/soap/:soap в транзакции.</td></tr>
+<tr data-category="транзакции контекстов lua" data-name="damu_wss_transaction"><td><a href="https://damubpm.github.io/help/damu_environment_variables.html#DAMU_WSS_TRANSACTION"><code>DAMU_WSS_TRANSACTION</code></a></td><td>Транзакции контекстов Lua</td><td>Выключено</td><td>Флаг транзакции для Lua-скрипта WebSocket-комнаты (DAMUCRM_SCRIPT_ON_WS_ROOM).</td></tr>
+<tr data-category="транзакции контекстов lua" data-name="damu_autoload_transaction"><td><a href="https://damubpm.github.io/help/damu_environment_variables.html#DAMU_AUTOLOAD_TRANSACTION"><code>DAMU_AUTOLOAD_TRANSACTION</code></a></td><td>Транзакции контекстов Lua</td><td>Выключено</td><td>Выполняет скрипты lua_autoloads при старте в транзакции.</td></tr>
+<tr data-category="транзакции контекстов lua" data-name="damu_bpm_enable_savepoint"><td><a href="https://damubpm.github.io/help/damu_environment_variables.html#DAMU_BPM_ENABLE_SAVEPOINT"><code>DAMU_BPM_ENABLE_SAVEPOINT</code></a></td><td>Транзакции контекстов Lua</td><td>Выключено</td><td>Ставит SAVEPOINT при сохранении переменных экземпляра БП.</td></tr>
+<tr data-category="транзакции контекстов lua" data-name="damu_bp_instance_commit"><td><a href="https://damubpm.github.io/help/damu_environment_variables.html#DAMU_BP_INSTANCE_COMMIT"><code>DAMU_BP_INSTANCE_COMMIT</code></a></td><td>Транзакции контекстов Lua</td><td>—</td><td>Не действует.</td></tr>
+<tr data-category="транзакции контекстов lua" data-name="damu_set_userenv_on_update"><td><a href="https://damubpm.github.io/help/damu_environment_variables.html#DAMU_SET_USERENV_ON_UPDATE"><code>DAMU_SET_USERENV_ON_UPDATE</code></a></td><td>Транзакции контекстов Lua</td><td>Выключено</td><td>Передаёт id пользователя в сессию PostgreSQL при сохранении через update_v_1_1.</td></tr>
+<tr data-category="хуки и скрипты событий" data-name="damu_dml_error_hook"><td><a href="https://damubpm.github.io/help/damu_environment_variables.html#DAMU_DML_ERROR_HOOK"><code>DAMU_DML_ERROR_HOOK</code></a></td><td>Хуки и скрипты событий</td><td>Выключено</td><td>Вызывает Lua-пакет при каждой ошибке сохранения записи.</td></tr>
+<tr data-category="хуки и скрипты событий" data-name="damu_enable_frontend_delete_hook"><td><a href="https://damubpm.github.io/help/damu_environment_variables.html#DAMU_ENABLE_FRONTEND_DELETE_HOOK"><code>DAMU_ENABLE_FRONTEND_DELETE_HOOK</code></a></td><td>Хуки и скрипты событий</td><td>Выключено</td><td>Вызывает Lua-пакет при удалении записи из интерфейса.</td></tr>
+<tr data-category="хуки и скрипты событий" data-name="damucrm_script_on_ws_room"><td><a href="https://damubpm.github.io/help/damu_environment_variables.html#DAMUCRM_SCRIPT_ON_WS_ROOM"><code>DAMUCRM_SCRIPT_ON_WS_ROOM</code></a></td><td>Хуки и скрипты событий</td><td>Выключено</td><td>Выполняет Lua-обработчик для каждого сообщения WebSocket-комнаты.</td></tr>
+<tr data-category="кеш, redis и внешние бд" data-name="damu_cached_orm_max_entries"><td><a href="https://damubpm.github.io/help/damu_environment_variables.html#DAMU_CACHED_ORM_MAX_ENTRIES"><code>DAMU_CACHED_ORM_MAX_ENTRIES</code></a></td><td>Кеш, Redis и внешние БД</td><td>20000</td><td>Предел записей кеша запросов (CachedSqlQuery*, кеш параметров и метаданных).</td></tr>
+<tr data-category="кеш, redis и внешние бд" data-name="damu_cached_orm_ttl_sec"><td><a href="https://damubpm.github.io/help/damu_environment_variables.html#DAMU_CACHED_ORM_TTL_SEC"><code>DAMU_CACHED_ORM_TTL_SEC</code></a></td><td>Кеш, Redis и внешние БД</td><td>0 — без срока</td><td>Срок жизни записи кеша запросов.</td></tr>
+<tr data-category="кеш, redis и внешние бд" data-name="damu_redis_ttl"><td><a href="https://damubpm.github.io/help/damu_environment_variables.html#DAMU_REDIS_TTL"><code>DAMU_REDIS_TTL</code></a></td><td>Кеш, Redis и внешние БД</td><td>60s</td><td>Срок хранения результатов SQL в Redis (RedisSqlQueryRow2, RedisSqlQueryRows).</td></tr>
+<tr data-category="кеш, redis и внешние бд" data-name="damu_extdb_cursor_idle_sec"><td><a href="https://damubpm.github.io/help/damu_environment_variables.html#DAMU_EXTDB_CURSOR_IDLE_SEC"><code>DAMU_EXTDB_CURSOR_IDLE_SEC</code></a></td><td>Кеш, Redis и внешние БД</td><td>600</td><td>Через сколько секунд простоя закрывается курсор SqlQueryRowsExtDbCursor.</td></tr>
+<tr data-category="файлы, s3 и webdav" data-name="damu_file_upload_anonymous"><td><a href="https://damubpm.github.io/help/damu_environment_variables.html#DAMU_FILE_UPLOAD_ANONYMOUS"><code>DAMU_FILE_UPLOAD_ANONYMOUS</code></a></td><td>Файлы, S3 и WebDAV</td><td>Выключено</td><td>Разрешает POST /restapi/upload без авторизации.</td></tr>
+<tr data-category="файлы, s3 и webdav" data-name="damu_s3_insecure_skip_verify"><td><a href="https://damubpm.github.io/help/damu_environment_variables.html#DAMU_S3_INSECURE_SKIP_VERIFY"><code>DAMU_S3_INSECURE_SKIP_VERIFY</code></a></td><td>Файлы, S3 и WebDAV</td><td>Выключено</td><td>Отключает проверку TLS-сертификата S3 при выдаче файлов.</td></tr>
+<tr data-category="файлы, s3 и webdav" data-name="damu_s3_*"><td><a href="https://damubpm.github.io/help/damu_environment_variables.html#DAMU_S3_X"><code>DAMU_S3_*</code></a></td><td>Файлы, S3 и WebDAV</td><td>—</td><td>Хранение ключей S3 в переменных окружения, а не в БД.</td></tr>
+<tr data-category="файлы, s3 и webdav" data-name="damu_dav_enable"><td><a href="https://damubpm.github.io/help/damu_environment_variables.html#DAMU_DAV_ENABLE"><code>DAMU_DAV_ENABLE</code></a></td><td>Файлы, S3 и WebDAV</td><td>Выключено</td><td>Включает WebDAV-маршруты /restapi/dav/… для редактирования файлов в офисных программах.</td></tr>
+<tr data-category="интеграции" data-name="damu_mcp_allowed_origins"><td><a href="https://damubpm.github.io/help/damu_environment_variables.html#DAMU_MCP_ALLOWED_ORIGINS"><code>DAMU_MCP_ALLOWED_ORIGINS</code></a></td><td>Интеграции</td><td>Пусто — только свой хост</td><td>Какие внешние Origin могут обращаться к MCP-сервисам /restapi/services/mcp/… из браузера.</td></tr>
+<tr data-category="интеграции" data-name="damu_tigerbeetle_host"><td><a href="https://damubpm.github.io/help/damu_environment_variables.html#DAMU_TIGERBEETLE_HOST"><code>DAMU_TIGERBEETLE_HOST</code></a></td><td>Интеграции</td><td>3000</td><td>Адреса реплик TigerBeetle для Lua-модуля pkg/tigerbeetle.</td></tr>
+<tr data-category="интеграции" data-name="damu_tigerbeetle_cluster"><td><a href="https://damubpm.github.io/help/damu_environment_variables.html#DAMU_TIGERBEETLE_CLUSTER"><code>DAMU_TIGERBEETLE_CLUSTER</code></a></td><td>Интеграции</td><td>0</td><td>Номер кластера TigerBeetle.</td></tr>
+<tr data-category="интеграции" data-name="damucrm_krbkeytab_path"><td><a href="https://damubpm.github.io/help/damu_environment_variables.html#DAMUCRM_KRBKEYTAB_PATH"><code>DAMUCRM_KRBKEYTAB_PATH</code></a></td><td>Интеграции</td><td>Не задано</td><td>Включает вход по Kerberos (SPNEGO) на /restapi/kerberos.</td></tr>
+<tr data-category="интеграции" data-name="damucrm_kafka_log"><td><a href="https://damubpm.github.io/help/damu_environment_variables.html#DAMUCRM_KAFKA_LOG"><code>DAMUCRM_KAFKA_LOG</code></a></td><td>Интеграции</td><td>Выключено</td><td>Подробный журнал Kafka-клиента для KafkaAvroConsumer.</td></tr>
+<tr data-category="режим микросервиса: дополнение" data-name="damucrm_microservice_no_parallel"><td><a href="https://damubpm.github.io/help/damu_environment_variables.html#DAMUCRM_MICROSERVICE_NO_PARALLEL"><code>DAMUCRM_MICROSERVICE_NO_PARALLEL</code></a></td><td>Режим микросервиса: дополнение</td><td>Выключено</td><td>Запрещает параллельные вызовы /restapi/microservice.</td></tr>
+<tr data-category="режим микросервиса: дополнение" data-name="damu_microservice_autostart_lua_file"><td><a href="https://damubpm.github.io/help/damu_environment_variables.html#DAMU_MICROSERVICE_AUTOSTART_LUA_FILE"><code>DAMU_MICROSERVICE_AUTOSTART_LUA_FILE</code></a></td><td>Режим микросервиса: дополнение</td><td>—</td><td>Не действует.</td></tr>
+<tr data-category="отладка и журналы" data-name="damu_http_debug"><td><a href="https://damubpm.github.io/help/damu_environment_variables.html#DAMU_HTTP_DEBUG"><code>DAMU_HTTP_DEBUG</code></a></td><td>Отладка и журналы</td><td>Выключено</td><td>Пишет в журнал, когда в pkg/http не передан таймаут и использовано 60 секунд.</td></tr>
+<tr data-category="отладка и журналы" data-name="damucrm_debug_bpms"><td><a href="https://damubpm.github.io/help/damu_environment_variables.html#DAMUCRM_DEBUG_BPMS"><code>DAMUCRM_DEBUG_BPMS</code></a></td><td>Отладка и журналы</td><td>Выключено</td><td>Журнал выполнения БП: старт и конец процессов, подпроцессы, шлюзы, акторы.</td></tr>
+<tr data-category="отладка и журналы" data-name="damucrm_verbose_bpms"><td><a href="https://damubpm.github.io/help/damu_environment_variables.html#DAMUCRM_VERBOSE_BPMS"><code>DAMUCRM_VERBOSE_BPMS</code></a></td><td>Отладка и журналы</td><td>Выключено</td><td>Очень подробный журнал БП: переменные, сохранение, переходы.</td></tr>
+<tr data-category="отладка и журналы" data-name="damucrm_verbose_sql"><td><a href="https://damubpm.github.io/help/damu_environment_variables.html#DAMUCRM_VERBOSE_SQL"><code>DAMUCRM_VERBOSE_SQL</code></a></td><td>Отладка и журналы</td><td>Выключено</td><td>Журнал чтения параметров и переменных процессов.</td></tr>
+<tr data-category="отладка и журналы" data-name="damucrm_debug_ecm"><td><a href="https://damubpm.github.io/help/damu_environment_variables.html#DAMUCRM_DEBUG_ECM"><code>DAMUCRM_DEBUG_ECM</code></a></td><td>Отладка и журналы</td><td>Выключено</td><td>Журнал путей файлов хранилища.</td></tr>
+<tr data-category="отладка и журналы" data-name="damucrm_debug_mail"><td><a href="https://damubpm.github.io/help/damu_environment_variables.html#DAMUCRM_DEBUG_MAIL"><code>DAMUCRM_DEBUG_MAIL</code></a></td><td>Отладка и журналы</td><td>Выключено</td><td>Журнал IMAP-функций (ImapProcessInBoxToMessage и др.).</td></tr>
+<tr data-category="отладка и журналы" data-name="damucrm_debug_acc"><td><a href="https://damubpm.github.io/help/damu_environment_variables.html#DAMUCRM_DEBUG_ACC"><code>DAMUCRM_DEBUG_ACC</code></a></td><td>Отладка и журналы</td><td>Выключено</td><td>Журнал движений старого бухучёта (acc$*).</td></tr>
+<tr data-category="отладка и журналы" data-name="damucrm_verbose_acc"><td><a href="https://damubpm.github.io/help/damu_environment_variables.html#DAMUCRM_VERBOSE_ACC"><code>DAMUCRM_VERBOSE_ACC</code></a></td><td>Отладка и журналы</td><td>Выключено</td><td>Журнал проведений старого бухучёта (AccPostByPk*).</td></tr>
+<tr data-category="отладка и журналы" data-name="damucrm_verbose_restapi"><td><a href="https://damubpm.github.io/help/damu_environment_variables.html#DAMUCRM_VERBOSE_RESTAPI"><code>DAMUCRM_VERBOSE_RESTAPI</code></a></td><td>Отладка и журналы</td><td>Выключено</td><td>Пишет тело запросов REST-сервисов в журнал.</td></tr>
+<tr data-category="отладка и журналы" data-name="damucrm_debug_transaction"><td><a href="https://damubpm.github.io/help/damu_environment_variables.html#DAMUCRM_DEBUG_TRANSACTION"><code>DAMUCRM_DEBUG_TRANSACTION</code></a></td><td>Отладка и журналы</td><td>Выключено</td><td>Пишет, выполняется ли REST-сервис или процесс в транзакции.</td></tr>
 </table>
 </div>
 </section>
@@ -665,7 +717,1036 @@ pre code { background:transparent; color:inherit; padding:0; }
 <article class="env-card" id="OPENSHIFT_APP_NAME"><div class="env-head"><div><h3><code>OPENSHIFT_APP_NAME</code></h3><p class="lead">В данном фрагменте используется как имя базы данных MySQL.</p></div><a class="line-ref" href="https://damubpm.github.io/help/damu_environment_variables.html#source">main/init(): часть <code>/APP_NAME?charset=utf8</code></a></div><div class="meta-grid"><div><span>Тип</span><strong>Строка</strong></div><div><span>По умолчанию</span><strong>Пустая строка</strong></div><div class="wide"><span>Назначение именно здесь</span><strong>Имя базы данных в MySQL DSN</strong></div></div><h4>Как используется</h4><p>Подставляется после <code>tcp(host:port)/</code>. Поэтому фактически код трактует <code>OPENSHIFT_APP_NAME</code> не просто как имя приложения, а как имя MySQL database/schema в DSN.</p><h4>Фактическое поведение</h4><p>При PostgreSQL или Oracle весь собранный MySQL DSN заменяется значением <code>CRM_DB_CONN_STR</code>, и эта переменная в показанной ветке больше не влияет на подключение.</p><div class="recommendation"><strong>Рекомендация:</strong> Если исторически имя OpenShift-приложения и имя БД расходятся, это место кода стоит учитывать при миграциях: переменная здесь имеет именно DB-смысл.</div><div class="back-top"><a href="https://damubpm.github.io/help/damu_environment_variables.html#top">↑ К началу</a></div></article>
 <article class="env-card" id="OPENSHIFT_GO_IP"><div class="env-head"><div><h3><code>OPENSHIFT_GO_IP</code></h3><p class="lead">IP/host, который Lua API возвращает как адрес HTTP-listener.</p></div><a class="line-ref" href="https://damubpm.github.io/help/damu_environment_variables.html#source">Go #2: LuaGetHTTPListenHostPort()</a></div><div class="meta-grid"><div><span>Тип</span><strong>Строка</strong></div><div><span>По умолчанию</span><strong>Пустая строка</strong></div><div class="wide"><span>Использование</span><strong><code>OPENSHIFT_GO_IP + ":" + OPENSHIFT_GO_PORT</code></strong></div></div><h4>Как используется</h4><p>Lua-функция <code>GetHTTPListenHostPort()</code> не открывает сокет и не валидирует адрес. Она просто возвращает конкатенацию двух переменных окружения.</p><h4>Фактическое поведение</h4><p>Если IP не задан, но порт задан, результат будет вида <code>:8080</code>. Если не заданы обе переменные, результат будет просто <code>:</code>.</p><div class="recommendation"><strong>Рекомендация:</strong> Задавать адрес, который соответствует реальной модели прослушивания приложения, например <code>0.0.0.0</code> внутри контейнера либо конкретный bind IP, если это требуется архитектурой.</div><div class="back-top"><a href="https://damubpm.github.io/help/damu_environment_variables.html#top">↑ К началу</a></div></article>
 <article class="env-card" id="OPENSHIFT_GO_PORT"><div class="env-head"><div><h3><code>OPENSHIFT_GO_PORT</code></h3><p class="lead">Порт HTTP-сервиса, доступный Lua API и стартовому диагностическому логу.</p></div><a class="line-ref" href="https://damubpm.github.io/help/damu_environment_variables.html#source">Go #2: LuaGetHTTPListenHostPort(); main/init(): startup log</a></div><div class="meta-grid"><div><span>Тип</span><strong>Строковое представление порта</strong></div><div><span>По умолчанию</span><strong>Пустая строка</strong></div><div class="wide"><span>Пример</span><strong><code>8080</code></strong></div></div><h4>Как используется</h4><p>Во втором исходнике значение объединяется с <code>OPENSHIFT_GO_IP</code> и возвращается в Lua. В дополнительном <code>main/init()</code> оно также подставляется в стартовое сообщение <code>log.Printf(... port %s)</code>.</p><h4>Фактическое поведение</h4><p>В показанных местах переменная не преобразуется в число и сама по себе не запускает HTTP-listener. Это строковое конфигурационное значение, которое другие части проекта могут использовать дополнительно.</p><div class="recommendation"><strong>Рекомендация:</strong> Держать синхронизированной с реальным портом, который слушает HTTP-сервер и который опубликован Service/Ingress или контейнерной конфигурацией.</div><div class="back-top"><a href="https://damubpm.github.io/help/damu_environment_variables.html#top">↑ К началу</a></div></article>
-</section><section class="category-section" id="examples">
+</section><section class="category-section"><h2>Двухфакторная аутентификация и токены</h2>
+<article class="env-card" id="DAMU_2FA">
+<div class="env-head">
+<div>
+<h3><code>DAMU_2FA</code></h3>
+<p class="lead">Включает второй фактор по коду на email при входе по паролю.</p>
+</div>
+<a class="line-ref" href="https://damubpm.github.io/help/damu_environment_variables.html#source">restapi/authRestApi.go</a>
+</div>
+<div class="meta-grid">
+<div><span>Тип</span><strong>Строка</strong></div>
+<div><span>По умолчанию</span><strong>Выключено</strong></div>
+<div class="wide"><span>Распознаваемые значения</span><strong><code>email</code></strong></div>
+</div>
+<h4>Как используется</h4>
+<p>При <code>DAMU_2FA=email</code> обработчик <code>POST /restapi/login</code> после проверки пароля ищет в таблице <code>twofa</code> доверенное устройство (<code>device</code> = <code>deviceToken</code>, <code>status=1</code>, <code>expired_dt</code> в будущем).</p>
+<h4>Фактическое поведение</h4>
+<p>Если доверенного устройства нет, создаётся запись <code>twofa</code> со <code>status=2</code>, генерируется код (хранится в cookie-сессии), письмо отправляет Lua-пакет 2FA, ответ — HTTP 402 <code>{"result":"2fa","email":"маска"}</code>. Повторный вход с полем <code>otp</code>, совпавшим с кодом, в течение 15 минут создаёт доверенное устройство на <code>DAMU_2FA_EXPIRED</code> секунд. У пользователя без email второй фактор не применяется.</p>
+<div class="recommendation"><strong>Рекомендация:</strong> Включать вместе с настроенной отправкой почты. Мобильным клиентам передавать стабильный <code>deviceToken</code>, иначе код будет запрашиваться при каждом входе.</div>
+<div class="back-top"><a href="https://damubpm.github.io/help/damu_environment_variables.html#top">↑ К началу</a></div>
+</article>
+<article class="env-card" id="DAMU_2FA_EXPIRED">
+<div class="env-head">
+<div>
+<h3><code>DAMU_2FA_EXPIRED</code></h3>
+<p class="lead">Срок доверия устройству после ввода кода 2FA.</p>
+</div>
+<a class="line-ref" href="https://damubpm.github.io/help/damu_environment_variables.html#source">restapi/authRestApi.go</a>
+</div>
+<div class="meta-grid">
+<div><span>Тип</span><strong>Целое (секунды)</strong></div>
+<div><span>По умолчанию</span><strong>30</strong></div>
+<div class="wide"><span>Распознаваемые значения</span><strong>Положительное целое</strong></div>
+</div>
+<h4>Как используется</h4>
+<p>Подставляется в <code>insert into twofa (…, expired_dt) values (…, current_timestamp + interval '1 second' * ?)</code>.</p>
+<h4>Фактическое поведение</h4>
+<p>Единица — секунды: значение по умолчанию 30 означает, что устройство доверено 30 секунд, и следующий вход снова потребует код.</p>
+<div class="recommendation"><strong>Рекомендация:</strong> Задавать явно: например <code>2592000</code> (30 дней) или <code>86400</code> (сутки).</div>
+<div class="back-top"><a href="https://damubpm.github.io/help/damu_environment_variables.html#top">↑ К началу</a></div>
+</article>
+<article class="env-card" id="DAMU_2FA_ONETIME">
+<div class="env-head">
+<div>
+<h3><code>DAMU_2FA_ONETIME</code></h3>
+<p class="lead">Делает доверие устройству одноразовым.</p>
+</div>
+<a class="line-ref" href="https://damubpm.github.io/help/damu_environment_variables.html#source">restapi/authRestApi.go</a>
+</div>
+<div class="meta-grid">
+<div><span>Тип</span><strong>Флаг</strong></div>
+<div><span>По умолчанию</span><strong>Выключено</strong></div>
+<div class="wide"><span>Распознаваемые значения</span><strong><code>1</code></strong></div>
+</div>
+<h4>Как используется</h4>
+<p>После успешного входа с 2FA при <code>DAMU_2FA_ONETIME=1</code> выполняется <code>delete from twofa where device=? and user_id=?</code>.</p>
+<h4>Фактическое поведение</h4>
+<p>Каждый следующий вход снова требует код, независимо от <code>DAMU_2FA_EXPIRED</code>.</p>
+<div class="recommendation"><strong>Рекомендация:</strong> Для систем с повышенными требованиями к доступу.</div>
+<div class="back-top"><a href="https://damubpm.github.io/help/damu_environment_variables.html#top">↑ К началу</a></div>
+</article>
+<article class="env-card" id="DAMU_LOGIN_GETTOKEN">
+<div class="env-head">
+<div>
+<h3><code>DAMU_LOGIN_GETTOKEN</code></h3>
+<p class="lead">Разрешает выдачу токена при входе по паролю с флагом getToken.</p>
+</div>
+<a class="line-ref" href="https://damubpm.github.io/help/damu_environment_variables.html#source">restapi/authRestApi.go</a>
+</div>
+<div class="meta-grid">
+<div><span>Тип</span><strong>Флаг</strong></div>
+<div><span>По умолчанию</span><strong>Выключено</strong></div>
+<div class="wide"><span>Распознаваемые значения</span><strong><code>1</code></strong></div>
+</div>
+<h4>Как используется</h4>
+<p>Если в запросе <code>/restapi/login</code> передан <code>getToken</code> и переменная равна <code>1</code>, создаётся многоразовая запись <code>auth_tokens</code> со сроком 45 дней (с профилем <code>auth_profiles</code> по коду, если передан).</p>
+<h4>Фактическое поведение</h4>
+<p>Токен используется в заголовке <code>Authorization</code>, параметре <code>access_token</code> или <code>/restapi/loginByToken/:token</code>.</p>
+<div class="recommendation"><strong>Рекомендация:</strong> Для мобильных клиентов предпочтительнее OAuth2 PKCE (см. справочник Flutter).</div>
+<div class="back-top"><a href="https://damubpm.github.io/help/damu_environment_variables.html#top">↑ К началу</a></div>
+</article>
+<article class="env-card" id="DAMU_LOGIN_LOG_FAIL_CNT_LOCK">
+<div class="env-head">
+<div>
+<h3><code>DAMU_LOGIN_LOG_FAIL_CNT_LOCK</code></h3>
+<p class="lead">Блокирует вход после N неудачных попыток с одного IP за 15 минут.</p>
+</div>
+<a class="line-ref" href="https://damubpm.github.io/help/damu_environment_variables.html#source">restapi/authRestApi.go</a>
+</div>
+<div class="meta-grid">
+<div><span>Тип</span><strong>Целое</strong></div>
+<div><span>По умолчанию</span><strong>Не задано (проверка выключена)</strong></div>
+<div class="wide"><span>Распознаваемые значения</span><strong>Положительное целое</strong></div>
+</div>
+<h4>Как используется</h4>
+<p>Считает записи <code>login_logs</code> с <code>login_type=2</code> для пользователя и <code>x_real_ip</code> за последние 15 минут.</p>
+<h4>Фактическое поведение</h4>
+<p>При превышении — HTTP 403 и результат «lockedRate». Работает только на PostgreSQL, если журнал входов ведётся (<code>DAMU_DISABLE_DB_LOGIN_LOG</code> не равен 1) и в <code>login_logs</code> есть колонка <code>x_real_ip</code>.</p>
+<div class="recommendation"><strong>Рекомендация:</strong> Например <code>5</code>. Не путать со встроенным rate limit по IP, который отключает <code>DAMUCRM_DISABLE_LOGIN_RATELIMIT</code>.</div>
+<div class="back-top"><a href="https://damubpm.github.io/help/damu_environment_variables.html#top">↑ К началу</a></div>
+</article>
+<article class="env-card" id="DAMUCRM_RESOLVE_SESSION_IP">
+<div class="env-head">
+<div>
+<h3><code>DAMUCRM_RESOLVE_SESSION_IP</code></h3>
+<p class="lead">Записывает в сессию имя хоста клиента по обратному DNS.</p>
+</div>
+<a class="line-ref" href="https://damubpm.github.io/help/damu_environment_variables.html#source">restapi/authRestApi.go, serviceRestApi.go, updateRestApi_v1_1.go</a>
+</div>
+<div class="meta-grid">
+<div><span>Тип</span><strong>Флаг</strong></div>
+<div><span>По умолчанию</span><strong>Выключено</strong></div>
+<div class="wide"><span>Распознаваемые значения</span><strong><code>1</code></strong></div>
+</div>
+<h4>Как используется</h4>
+<p>Для <code>X-Real-Ip</code> выполняется <code>net.LookupAddr</code>, первое имя сохраняется в событии входа и журнале изменений.</p>
+<h4>Фактическое поведение</h4>
+<p>Обратный DNS-запрос выполняется синхронно при каждом входе и сохранении — при медленном DNS замедляет ответы.</p>
+<div class="recommendation"><strong>Рекомендация:</strong> Включать только в локальных сетях с быстрым DNS.</div>
+<div class="back-top"><a href="https://damubpm.github.io/help/damu_environment_variables.html#top">↑ К началу</a></div>
+</article>
+</section>
+<section class="category-section"><h2>Пользовательские сессии: дополнение</h2>
+<article class="env-card" id="DAMU_DISABLE_MULTIPLE_SESSIONS">
+<div class="env-head">
+<div>
+<h3><code>DAMU_DISABLE_MULTIPLE_SESSIONS</code></h3>
+<p class="lead">Запрещает вход, если у пользователя уже есть активная сессия.</p>
+</div>
+<a class="line-ref" href="https://damubpm.github.io/help/damu_environment_variables.html#source">restapi/authRestApi.go</a>
+</div>
+<div class="meta-grid">
+<div><span>Тип</span><strong>Флаг</strong></div>
+<div><span>По умолчанию</span><strong>Выключено</strong></div>
+<div class="wide"><span>Распознаваемые значения</span><strong><code>1</code></strong></div>
+</div>
+<h4>Как используется</h4>
+<p>При входе проверяется наличие сессии в <code>user_session</code> (или в Redis при <code>DAMU_REDIS_SESSION=1</code>).</p>
+<h4>Фактическое поведение</h4>
+<p>Если сессия есть, вход отклоняется (результат «already login») — пользователь должен выйти на другом устройстве.</p>
+<div class="recommendation"><strong>Рекомендация:</strong> Вместе с <code>DAMU_DELETE_USER_SESSIONS=1</code> не использовать: та удаляет старые сессии раньше проверки.</div>
+<div class="back-top"><a href="https://damubpm.github.io/help/damu_environment_variables.html#top">↑ К началу</a></div>
+</article>
+<article class="env-card" id="DAMU_DELETE_USER_SESSIONS">
+<div class="env-head">
+<div>
+<h3><code>DAMU_DELETE_USER_SESSIONS</code></h3>
+<p class="lead">При новом входе удаляет все прежние сессии пользователя.</p>
+</div>
+<a class="line-ref" href="https://damubpm.github.io/help/damu_environment_variables.html#source">restapi/authRestApi.go, serviceRestApi.go</a>
+</div>
+<div class="meta-grid">
+<div><span>Тип</span><strong>Флаг</strong></div>
+<div><span>По умолчанию</span><strong>Выключено</strong></div>
+<div class="wide"><span>Распознаваемые значения</span><strong><code>1</code></strong></div>
+</div>
+<h4>Как используется</h4>
+<p>Перед созданием сессии выполняется <code>delete from user_session where user_id=?</code> (или очистка в Redis). Действует и для Lua-функций <code>Login</code>/<code>LoginAs</code>.</p>
+<h4>Фактическое поведение</h4>
+<p>Пользователь остаётся в системе только на последнем устройстве.</p>
+<div class="recommendation"><strong>Рекомендация:</strong> Для режима «одна сессия на пользователя».</div>
+<div class="back-top"><a href="https://damubpm.github.io/help/damu_environment_variables.html#top">↑ К началу</a></div>
+</article>
+<article class="env-card" id="DAMU_USER_SESSION_EXTEND_SECONDS">
+<div class="env-head">
+<div>
+<h3><code>DAMU_USER_SESSION_EXTEND_SECONDS</code></h3>
+<p class="lead">Насколько Lua-функция <code>ExtendSession</code> продлевает серверную сессию.</p>
+</div>
+<a class="line-ref" href="https://damubpm.github.io/help/damu_environment_variables.html#source">restapi/utils/luautils/lua_api.go (ExtendSession)</a>
+</div>
+<div class="meta-grid">
+<div><span>Тип</span><strong>Целое (секунды)</strong></div>
+<div><span>По умолчанию</span><strong>900 (15 минут)</strong></div>
+<div class="wide"><span>Распознаваемые значения</span><strong>Положительное целое</strong></div>
+</div>
+<h4>Как используется</h4>
+<p>Используется при хранении сессий в БД (<code>DAMU_DISABLE_DB_USER_SESSION</code> не равен 1, Redis-сессии выключены).</p>
+<h4>Фактическое поведение</h4>
+<p>Нечисловое значение — функция возвращает ошибку «Cannot extend session».</p>
+<div class="recommendation"><strong>Рекомендация:</strong> Согласовать со сроком cookie <code>DAMU_SESSION_MAXAGE_DAYS</code>.</div>
+<div class="back-top"><a href="https://damubpm.github.io/help/damu_environment_variables.html#top">↑ К началу</a></div>
+</article>
+</section>
+<section class="category-section"><h2>Лицензия, ключи и запуск</h2>
+<article class="env-card" id="DAMU_LICENSE">
+<div class="env-head">
+<div>
+<h3><code>DAMU_LICENSE</code></h3>
+<p class="lead">Ключ лицензии сервера.</p>
+</div>
+<a class="line-ref" href="https://damubpm.github.io/help/damu_environment_variables.html#source">restapi/utils/license.go</a>
+</div>
+<div class="meta-grid">
+<div><span>Тип</span><strong>Строка / секрет</strong></div>
+<div><span>По умолчанию</span><strong>Нет (сборки с проверкой лицензии не стартуют)</strong></div>
+<div class="wide"><span>Распознаваемые значения</span><strong><code>&lt;идентификатор&gt;:&lt;данные&gt;</code>, выдаёт B-Apps</strong></div>
+</div>
+<h4>Как используется</h4>
+<p>Расшифровывается при старте; из лицензии берутся срок действия, число ядер (<code>GOMAXPROCS</code>) и флаги, в том числе <code>R</code> — режим только чтения.</p>
+<h4>Фактическое поведение</h4>
+<p>При флаге <code>R</code> не регистрируются маршруты записи и БП, а в Lua — <code>SqlExec*</code>, <code>SqlInsert</code>, <code>SqlCall*</code>. В сборках <code>*-nochecklicense</code> переменная не нужна.</p>
+<div class="recommendation"><strong>Рекомендация:</strong> Хранить как секрет; срок окончания контролировать заранее.</div>
+<div class="back-top"><a href="https://damubpm.github.io/help/damu_environment_variables.html#top">↑ К началу</a></div>
+</article>
+<article class="env-card" id="DAMU_LICENSE_DEBUG">
+<div class="env-head">
+<div>
+<h3><code>DAMU_LICENSE_DEBUG</code></h3>
+<p class="lead">Пишет параметры лицензии в журнал при старте.</p>
+</div>
+<a class="line-ref" href="https://damubpm.github.io/help/damu_environment_variables.html#source">restapi/utils/license.go</a>
+</div>
+<div class="meta-grid">
+<div><span>Тип</span><strong>Флаг</strong></div>
+<div><span>По умолчанию</span><strong>Выключено</strong></div>
+<div class="wide"><span>Распознаваемые значения</span><strong><code>1</code></strong></div>
+</div>
+<h4>Как используется</h4>
+<p>Выводит число ядер и дату окончания лицензии.</p>
+<h4>Фактическое поведение</h4>
+<p>Только журнал, на работу не влияет.</p>
+<div class="recommendation"><strong>Рекомендация:</strong> Для диагностики «почему сервер использует мало ядер».</div>
+<div class="back-top"><a href="https://damubpm.github.io/help/damu_environment_variables.html#top">↑ К началу</a></div>
+</article>
+<article class="env-card" id="DAMUCRM_CRYPT_SALT">
+<div class="env-head">
+<div>
+<h3><code>DAMUCRM_CRYPT_SALT</code></h3>
+<p class="lead">Соль для Lua-функций <code>Encrypt</code>/<code>Decrypt</code> и шифрованных параметров.</p>
+</div>
+<a class="line-ref" href="https://damubpm.github.io/help/damu_environment_variables.html#source">restapi/utils/crypto.go</a>
+</div>
+<div class="meta-grid">
+<div><span>Тип</span><strong>Строка / секрет</strong></div>
+<div><span>По умолчанию</span><strong>Нет</strong></div>
+<div class="wide"><span>Распознаваемые значения</span><strong>Произвольная строка</strong></div>
+</div>
+<h4>Как используется</h4>
+<p>Ключ AES = md5(соль + ключ вызова).</p>
+<h4>Фактическое поведение</h4>
+<p>Пустая — <code>Encrypt</code>/<code>Decrypt</code> возвращают ошибку «env DAMUCRM_CRYPT_SALT is not defined». Смена соли делает ранее зашифрованные значения нечитаемыми.</p>
+<div class="recommendation"><strong>Рекомендация:</strong> Задать один раз и не менять; одинаковая на всех экземплярах сервера одного стенда.</div>
+<div class="back-top"><a href="https://damubpm.github.io/help/damu_environment_variables.html#top">↑ К началу</a></div>
+</article>
+<article class="env-card" id="DAMUCRM_DB_VERSION">
+<div class="env-head">
+<div>
+<h3><code>DAMUCRM_DB_VERSION</code></h3>
+<p class="lead">Номер версии схемы БД, который код использует для совместимости.</p>
+</div>
+<a class="line-ref" href="https://damubpm.github.io/help/damu_environment_variables.html#source">restapi/utils/version.go</a>
+</div>
+<div class="meta-grid">
+<div><span>Тип</span><strong>Целое</strong></div>
+<div><span>По умолчанию</span><strong>0</strong></div>
+<div class="wide"><span>Распознаваемые значения</span><strong>Целое</strong></div>
+</div>
+<h4>Как используется</h4>
+<p>Читается функцией <code>DBVersion()</code>; нечисловое значение даёт 0.</p>
+<h4>Фактическое поведение</h4>
+<p>Влияет на ветки кода, зависящие от версии схемы.</p>
+<div class="recommendation"><strong>Рекомендация:</strong> Задавать только по инструкции к обновлению.</div>
+<div class="back-top"><a href="https://damubpm.github.io/help/damu_environment_variables.html#top">↑ К началу</a></div>
+</article>
+</section>
+<section class="category-section"><h2>Крон</h2>
+<article class="env-card" id="CRONTAB_ENABLE">
+<div class="env-head">
+<div>
+<h3><code>CRONTAB_ENABLE</code></h3>
+<p class="lead">Включает планировщик заданий (таблица <code>crontab</code>, Lua-функция <code>Cron</code>).</p>
+</div>
+<a class="line-ref" href="https://damubpm.github.io/help/damu_environment_variables.html#source">restapi/utils/luautils/lua_api.go</a>
+</div>
+<div class="meta-grid">
+<div><span>Тип</span><strong>Флаг</strong></div>
+<div><span>По умолчанию</span><strong>Выключено</strong></div>
+<div class="wide"><span>Распознаваемые значения</span><strong><code>1</code></strong></div>
+</div>
+<h4>Как используется</h4>
+<p>При <code>1</code> при старте создаётся планировщик с точностью до секунд.</p>
+<h4>Фактическое поведение</h4>
+<p>Без переменной задания не выполняются, а <code>Cron(...)</code> добавлять их некуда. При нескольких экземплярах сервера включать на одном или использовать <code>DAMU_CRON_PG_TRY_ADVISORY_LOCK</code>.</p>
+<div class="recommendation"><strong>Рекомендация:</strong> Включать на экземпляре, отвечающем за фоновые задания.</div>
+<div class="back-top"><a href="https://damubpm.github.io/help/damu_environment_variables.html#top">↑ К началу</a></div>
+</article>
+<article class="env-card" id="DAMU_CRON_ALLOW_DUPLICATES">
+<div class="env-head">
+<div>
+<h3><code>DAMU_CRON_ALLOW_DUPLICATES</code></h3>
+<p class="lead">Возвращает старое поведение: повторный <code>Cron(...)</code> с тем же id добавляет ещё одно задание.</p>
+</div>
+<a class="line-ref" href="https://damubpm.github.io/help/damu_environment_variables.html#source">restapi/utils/luautils/lua_api.go (Cron)</a>
+</div>
+<div class="meta-grid">
+<div><span>Тип</span><strong>Флаг</strong></div>
+<div><span>По умолчанию</span><strong>Выключено</strong></div>
+<div class="wide"><span>Распознаваемые значения</span><strong><code>1</code></strong></div>
+</div>
+<h4>Как используется</h4>
+<p>По умолчанию перед добавлением задания с id все задания с тем же id снимаются.</p>
+<h4>Фактическое поведение</h4>
+<p>С <code>1</code> задания дублируются при каждой перезагрузке расписания.</p>
+<div class="recommendation"><strong>Рекомендация:</strong> Не включать.</div>
+<div class="back-top"><a href="https://damubpm.github.io/help/damu_environment_variables.html#top">↑ К началу</a></div>
+</article>
+</section>
+<section class="category-section"><h2>Загрузка дампа БД при старте</h2>
+<article class="env-card" id="DAMU_MIGRATE_URL">
+<div class="env-head">
+<div>
+<h3><code>DAMU_MIGRATE_URL</code></h3>
+<p class="lead">При старте скачивает дамп и загружает его в пустую базу.</p>
+</div>
+<a class="line-ref" href="https://damubpm.github.io/help/damu_environment_variables.html#source">restapi/utils/dbmigrate/migrate.go</a>
+</div>
+<div class="meta-grid">
+<div><span>Тип</span><strong>URL</strong></div>
+<div><span>По умолчанию</span><strong>Не задано</strong></div>
+<div class="wide"><span>Распознаваемые значения</span><strong>URL SQL-дампа</strong></div>
+</div>
+<h4>Как используется</h4>
+<p>Только при <code>CRM_DB_TYPE=pgsql</code>. Берётся блокировка <code>pg_advisory_lock</code>, состояние пишется в схему <code>damu_migrate</code>.</p>
+<h4>Фактическое поведение</h4>
+<p>Если в схеме <code>public</code> уже есть таблицы — загрузка пропускается. Если прошлая загрузка упала — сервер не стартует, пока не очистить базу и не выполнить <code>DROP SCHEMA damu_migrate CASCADE</code>. Пароль в URL в журнал не пишется.</p>
+<div class="recommendation"><strong>Рекомендация:</strong> Для разворачивания новых стендов; после первой загрузки переменную можно убрать.</div>
+<div class="back-top"><a href="https://damubpm.github.io/help/damu_environment_variables.html#top">↑ К началу</a></div>
+</article>
+<article class="env-card" id="DAMU_MIGRATE_URL_THREADS">
+<div class="env-head">
+<div>
+<h3><code>DAMU_MIGRATE_URL_THREADS</code></h3>
+<p class="lead">Число параллельных потоков загрузки дампа.</p>
+</div>
+<a class="line-ref" href="https://damubpm.github.io/help/damu_environment_variables.html#source">restapi/utils/dbmigrate/migrate.go</a>
+</div>
+<div class="meta-grid">
+<div><span>Тип</span><strong>Целое</strong></div>
+<div><span>По умолчанию</span><strong>Число ядер</strong></div>
+<div class="wide"><span>Распознаваемые значения</span><strong>Целое ≥ 1</strong></div>
+</div>
+<h4>Как используется</h4>
+<p>Ограничивается <code>DAMU_MAX_OPEN_CONNS − 2</code>.</p>
+<h4>Фактическое поведение</h4>
+<p>Некорректное значение — ошибка старта.</p>
+<div class="recommendation"><strong>Рекомендация:</strong> Обычно не задавать.</div>
+<div class="back-top"><a href="https://damubpm.github.io/help/damu_environment_variables.html#top">↑ К началу</a></div>
+</article>
+<article class="env-card" id="DAMU_MIGRATE_TMP_DIR">
+<div class="env-head">
+<div>
+<h3><code>DAMU_MIGRATE_TMP_DIR</code></h3>
+<p class="lead">Куда скачивается дамп.</p>
+</div>
+<a class="line-ref" href="https://damubpm.github.io/help/damu_environment_variables.html#source">restapi/utils/dbmigrate/migrate.go</a>
+</div>
+<div class="meta-grid">
+<div><span>Тип</span><strong>Путь</strong></div>
+<div><span>По умолчанию</span><strong>Системный временный каталог</strong></div>
+<div class="wide"><span>Распознаваемые значения</span><strong>Каталог</strong></div>
+</div>
+<h4>Как используется</h4>
+<p>Передаётся в загрузчик как каталог временных файлов.</p>
+<h4>Фактическое поведение</h4>
+<p>Нужно место под весь дамп.</p>
+<div class="recommendation"><strong>Рекомендация:</strong> Указать диск с достаточным местом.</div>
+<div class="back-top"><a href="https://damubpm.github.io/help/damu_environment_variables.html#top">↑ К началу</a></div>
+</article>
+</section>
+<section class="category-section"><h2>Транзакции контекстов Lua</h2>
+<article class="env-card" id="DAMU_SOAP_TRANSACTION">
+<div class="env-head">
+<div>
+<h3><code>DAMU_SOAP_TRANSACTION</code></h3>
+<p class="lead">Выполняет SOAP-обработчики <code>/restapi/soap/:soap</code> в транзакции.</p>
+</div>
+<a class="line-ref" href="https://damubpm.github.io/help/damu_environment_variables.html#source">restapi/soapRestAPI.go</a>
+</div>
+<div class="meta-grid">
+<div><span>Тип</span><strong>Флаг</strong></div>
+<div><span>По умолчанию</span><strong>Выключено</strong></div>
+<div class="wide"><span>Распознаваемые значения</span><strong><code>1</code></strong></div>
+</div>
+<h4>Как используется</h4>
+<p>Открывается транзакция, флаг передаётся в Lua API.</p>
+<h4>Фактическое поведение</h4>
+<p>Без флага каждый оператор фиксируется сразу, <code>DML</code> не ставит SAVEPOINT.</p>
+<div class="recommendation"><strong>Рекомендация:</strong> Включать, если обработчик делает несколько связанных изменений.</div>
+<div class="back-top"><a href="https://damubpm.github.io/help/damu_environment_variables.html#top">↑ К началу</a></div>
+</article>
+<article class="env-card" id="DAMU_WSS_TRANSACTION">
+<div class="env-head">
+<div>
+<h3><code>DAMU_WSS_TRANSACTION</code></h3>
+<p class="lead">Флаг транзакции для Lua-скрипта WebSocket-комнаты (<code>DAMUCRM_SCRIPT_ON_WS_ROOM</code>).</p>
+</div>
+<a class="line-ref" href="https://damubpm.github.io/help/damu_environment_variables.html#source">restapi/ws/wsMsgToRoom.go</a>
+</div>
+<div class="meta-grid">
+<div><span>Тип</span><strong>Флаг</strong></div>
+<div><span>По умолчанию</span><strong>Выключено</strong></div>
+<div class="wide"><span>Распознаваемые значения</span><strong><code>1</code></strong></div>
+</div>
+<h4>Как используется</h4>
+<p>Передаётся в <code>RegisterAPI</code> и <code>RegisterBPMLUaAPI</code>.</p>
+<h4>Фактическое поведение</h4>
+<p>См. справочник «Контексты выполнения Lua».</p>
+<div class="back-top"><a href="https://damubpm.github.io/help/damu_environment_variables.html#top">↑ К началу</a></div>
+</article>
+<article class="env-card" id="DAMU_AUTOLOAD_TRANSACTION">
+<div class="env-head">
+<div>
+<h3><code>DAMU_AUTOLOAD_TRANSACTION</code></h3>
+<p class="lead">Выполняет скрипты <code>lua_autoloads</code> при старте в транзакции.</p>
+</div>
+<a class="line-ref" href="https://damubpm.github.io/help/damu_environment_variables.html#source">restapi/utils/luautils/autoloads.go</a>
+</div>
+<div class="meta-grid">
+<div><span>Тип</span><strong>Флаг</strong></div>
+<div><span>По умолчанию</span><strong>Выключено</strong></div>
+<div class="wide"><span>Распознаваемые значения</span><strong><code>1</code></strong></div>
+</div>
+<h4>Как используется</h4>
+<p><code>Begin</code> перед скриптами, <code>Commit</code> после.</p>
+<h4>Фактическое поведение</h4>
+<p>Без флага изменения фиксируются сразу.</p>
+<div class="back-top"><a href="https://damubpm.github.io/help/damu_environment_variables.html#top">↑ К началу</a></div>
+</article>
+<article class="env-card" id="DAMU_BPM_ENABLE_SAVEPOINT">
+<div class="env-head">
+<div>
+<h3><code>DAMU_BPM_ENABLE_SAVEPOINT</code></h3>
+<p class="lead">Ставит SAVEPOINT при сохранении переменных экземпляра БП.</p>
+</div>
+<a class="line-ref" href="https://damubpm.github.io/help/damu_environment_variables.html#source">restapi/utils/luautils/bpmvars.go</a>
+</div>
+<div class="meta-grid">
+<div><span>Тип</span><strong>Флаг</strong></div>
+<div><span>По умолчанию</span><strong>Выключено</strong></div>
+<div class="wide"><span>Распознаваемые значения</span><strong><code>1</code></strong></div>
+</div>
+<h4>Как используется</h4>
+<p>При ошибке записи переменной выполняется <code>ROLLBACK TO SAVEPOINT</code>, транзакция остаётся рабочей.</p>
+<h4>Фактическое поведение</h4>
+<p>Без флага ошибка записи переменной на PostgreSQL прерывает всю транзакцию (<code>current transaction is aborted</code>). Требует открытой транзакции.</p>
+<div class="recommendation"><strong>Рекомендация:</strong> Включать при сложных процессах с транзакцией.</div>
+<div class="back-top"><a href="https://damubpm.github.io/help/damu_environment_variables.html#top">↑ К началу</a></div>
+</article>
+<article class="env-card" id="DAMU_BP_INSTANCE_COMMIT">
+<div class="env-head">
+<div>
+<h3><code>DAMU_BP_INSTANCE_COMMIT</code></h3>
+<p class="lead">Не действует.</p>
+</div>
+<a class="line-ref" href="https://damubpm.github.io/help/damu_environment_variables.html#source">restapi/utils/luautils/bpmutils.go</a>
+</div>
+<div class="meta-grid">
+<div><span>Тип</span><strong>Флаг</strong></div>
+<div><span>По умолчанию</span><strong>—</strong></div>
+<div class="wide"><span>Распознаваемые значения</span><strong>—</strong></div>
+</div>
+<h4>Как используется</h4>
+<p>Проверка обёрнута в <code>if 1 == 0 &amp;&amp; …</code>.</p>
+<h4>Фактическое поведение</h4>
+<p>Код отключён, переменная ни на что не влияет.</p>
+<div class="recommendation"><strong>Рекомендация:</strong> Не задавать.</div>
+<div class="back-top"><a href="https://damubpm.github.io/help/damu_environment_variables.html#top">↑ К началу</a></div>
+</article>
+<article class="env-card" id="DAMU_SET_USERENV_ON_UPDATE">
+<div class="env-head">
+<div>
+<h3><code>DAMU_SET_USERENV_ON_UPDATE</code></h3>
+<p class="lead">Передаёт id пользователя в сессию PostgreSQL при сохранении через <code>update_v_1_1</code>.</p>
+</div>
+<a class="line-ref" href="https://damubpm.github.io/help/damu_environment_variables.html#source">restapi/updateRestApi_v1_1.go</a>
+</div>
+<div class="meta-grid">
+<div><span>Тип</span><strong>Флаг</strong></div>
+<div><span>По умолчанию</span><strong>Выключено</strong></div>
+<div class="wide"><span>Распознаваемые значения</span><strong><code>1</code></strong></div>
+</div>
+<h4>Как используется</h4>
+<p>Перед изменениями выполняется <code>SET damu.user_id = '&lt;id&gt;'</code>.</p>
+<h4>Фактическое поведение</h4>
+<p>Триггеры БД могут читать <code>current_setting('damu.user_id', true)</code>, например для аудита.</p>
+<div class="recommendation"><strong>Рекомендация:</strong> Только PostgreSQL.</div>
+<div class="back-top"><a href="https://damubpm.github.io/help/damu_environment_variables.html#top">↑ К началу</a></div>
+</article>
+</section>
+<section class="category-section"><h2>Хуки и скрипты событий</h2>
+<article class="env-card" id="DAMU_DML_ERROR_HOOK">
+<div class="env-head">
+<div>
+<h3><code>DAMU_DML_ERROR_HOOK</code></h3>
+<p class="lead">Вызывает Lua-пакет при каждой ошибке сохранения записи.</p>
+</div>
+<a class="line-ref" href="https://damubpm.github.io/help/damu_environment_variables.html#source">restapi/utils/luautils/bpmcrud.go</a>
+</div>
+<div class="meta-grid">
+<div><span>Тип</span><strong>Флаг</strong></div>
+<div><span>По умолчанию</span><strong>Выключено</strong></div>
+<div class="wide"><span>Распознаваемые значения</span><strong><code>1</code></strong></div>
+</div>
+<h4>Как используется</h4>
+<p>Выполняется <code>dbrequire("pkg/dml_error_event").process(error_text, table_name, user_id, x_real_ip, value)</code>.</p>
+<h4>Фактическое поведение</h4>
+<p>Пакет <code>pkg/dml_error_event</code> должен существовать в <code>luas</code>; ошибка самого хука пишется в журнал.</p>
+<div class="recommendation"><strong>Рекомендация:</strong> Для журналирования отказов сохранения.</div>
+<div class="back-top"><a href="https://damubpm.github.io/help/damu_environment_variables.html#top">↑ К началу</a></div>
+</article>
+<article class="env-card" id="DAMU_ENABLE_FRONTEND_DELETE_HOOK">
+<div class="env-head">
+<div>
+<h3><code>DAMU_ENABLE_FRONTEND_DELETE_HOOK</code></h3>
+<p class="lead">Вызывает Lua-пакет при удалении записи из интерфейса.</p>
+</div>
+<a class="line-ref" href="https://damubpm.github.io/help/damu_environment_variables.html#source">restapi/utils/luautils/bpmcrud.go</a>
+</div>
+<div class="meta-grid">
+<div><span>Тип</span><strong>Флаг</strong></div>
+<div><span>По умолчанию</span><strong>Выключено</strong></div>
+<div class="wide"><span>Распознаваемые значения</span><strong><code>1</code></strong></div>
+</div>
+<h4>Как используется</h4>
+<p>Для удалений через <code>update_v_1_1</code> выполняется <code>dbrequire("pkg/frontend_delete_event").process(tableName, id, user_id, x_real_ip, user_id)</code>.</p>
+<h4>Фактическое поведение</h4>
+<p>Удаления из Lua (<code>DML</code>) хук не вызывают.</p>
+<div class="recommendation"><strong>Рекомендация:</strong> Для аудита удалений.</div>
+<div class="back-top"><a href="https://damubpm.github.io/help/damu_environment_variables.html#top">↑ К началу</a></div>
+</article>
+<article class="env-card" id="DAMUCRM_SCRIPT_ON_WS_ROOM">
+<div class="env-head">
+<div>
+<h3><code>DAMUCRM_SCRIPT_ON_WS_ROOM</code></h3>
+<p class="lead">Выполняет Lua-обработчик для каждого сообщения WebSocket-комнаты.</p>
+</div>
+<a class="line-ref" href="https://damubpm.github.io/help/damu_environment_variables.html#source">restapi/ws/wsMsgToRoom.go</a>
+</div>
+<div class="meta-grid">
+<div><span>Тип</span><strong>Флаг</strong></div>
+<div><span>По умолчанию</span><strong>Выключено</strong></div>
+<div class="wide"><span>Распознаваемые значения</span><strong><code>1</code></strong></div>
+</div>
+<h4>Как используется</h4>
+<p>После рассылки сообщения вызывается обработчик с данными сообщения.</p>
+<h4>Фактическое поведение</h4>
+<p>Транзакция — <code>DAMU_WSS_TRANSACTION</code>.</p>
+<div class="recommendation"><strong>Рекомендация:</strong> Включать, если нужна серверная реакция на сообщения комнат.</div>
+<div class="back-top"><a href="https://damubpm.github.io/help/damu_environment_variables.html#top">↑ К началу</a></div>
+</article>
+</section>
+<section class="category-section"><h2>Кеш, Redis и внешние БД</h2>
+<article class="env-card" id="DAMU_CACHED_ORM_MAX_ENTRIES">
+<div class="env-head">
+<div>
+<h3><code>DAMU_CACHED_ORM_MAX_ENTRIES</code></h3>
+<p class="lead">Предел записей кеша запросов (<code>CachedSqlQuery*</code>, кеш параметров и метаданных).</p>
+</div>
+<a class="line-ref" href="https://damubpm.github.io/help/damu_environment_variables.html#source">restapi/ext/cached/cachedorm.go</a>
+</div>
+<div class="meta-grid">
+<div><span>Тип</span><strong>Целое</strong></div>
+<div><span>По умолчанию</span><strong>20000</strong></div>
+<div class="wide"><span>Распознаваемые значения</span><strong>Положительное целое</strong></div>
+</div>
+<h4>Как используется</h4>
+<p>При превышении кеш сбрасывается целиком, как <code>ClearCache()</code>.</p>
+<h4>Фактическое поведение</h4>
+<p>Без предела кеш рос бы без конца при запросах с переменными аргументами.</p>
+<div class="recommendation"><strong>Рекомендация:</strong> Увеличивать при частых полных сбросах на больших стендах.</div>
+<div class="back-top"><a href="https://damubpm.github.io/help/damu_environment_variables.html#top">↑ К началу</a></div>
+</article>
+<article class="env-card" id="DAMU_CACHED_ORM_TTL_SEC">
+<div class="env-head">
+<div>
+<h3><code>DAMU_CACHED_ORM_TTL_SEC</code></h3>
+<p class="lead">Срок жизни записи кеша запросов.</p>
+</div>
+<a class="line-ref" href="https://damubpm.github.io/help/damu_environment_variables.html#source">restapi/ext/cached/cachedorm.go</a>
+</div>
+<div class="meta-grid">
+<div><span>Тип</span><strong>Целое (секунды)</strong></div>
+<div><span>По умолчанию</span><strong>0 — без срока</strong></div>
+<div class="wide"><span>Распознаваемые значения</span><strong>Положительное целое</strong></div>
+</div>
+<h4>Как используется</h4>
+<p>Устаревшая запись перечитывается из БД.</p>
+<h4>Фактическое поведение</h4>
+<p>Без срока изменения в БД видны только после <code>ClearCache()</code> или сброса.</p>
+<div class="recommendation"><strong>Рекомендация:</strong> Например <code>300</code>, если справочники меняются в обход интерфейса.</div>
+<div class="back-top"><a href="https://damubpm.github.io/help/damu_environment_variables.html#top">↑ К началу</a></div>
+</article>
+<article class="env-card" id="DAMU_REDIS_TTL">
+<div class="env-head">
+<div>
+<h3><code>DAMU_REDIS_TTL</code></h3>
+<p class="lead">Срок хранения результатов SQL в Redis (<code>RedisSqlQueryRow2</code>, <code>RedisSqlQueryRows</code>).</p>
+</div>
+<a class="line-ref" href="https://damubpm.github.io/help/damu_environment_variables.html#source">restapi/ext/redisorm/redisorm.go</a>
+</div>
+<div class="meta-grid">
+<div><span>Тип</span><strong>Длительность Go</strong></div>
+<div><span>По умолчанию</span><strong>60s</strong></div>
+<div class="wide"><span>Распознаваемые значения</span><strong><code>30s</code>, <code>1m</code>, <code>5m</code></strong></div>
+</div>
+<h4>Как используется</h4>
+<p>Используется при заданном <code>DAMU_REDIS_ADDR</code>.</p>
+<h4>Фактическое поведение</h4>
+<p>Некорректное или неположительное значение — 60 секунд и запись в журнал. Недоступный Redis не роняет сервер: запросы идут в БД напрямую.</p>
+<div class="back-top"><a href="https://damubpm.github.io/help/damu_environment_variables.html#top">↑ К началу</a></div>
+</article>
+<article class="env-card" id="DAMU_EXTDB_CURSOR_IDLE_SEC">
+<div class="env-head">
+<div>
+<h3><code>DAMU_EXTDB_CURSOR_IDLE_SEC</code></h3>
+<p class="lead">Через сколько секунд простоя закрывается курсор <code>SqlQueryRowsExtDbCursor</code>.</p>
+</div>
+<a class="line-ref" href="https://damubpm.github.io/help/damu_environment_variables.html#source">restapi/utils/luautils/extdb_cursors.go</a>
+</div>
+<div class="meta-grid">
+<div><span>Тип</span><strong>Целое (секунды)</strong></div>
+<div><span>По умолчанию</span><strong>600</strong></div>
+<div class="wide"><span>Распознаваемые значения</span><strong>Положительное целое</strong></div>
+</div>
+<h4>Как используется</h4>
+<p>Фоновый обработчик закрывает курсоры и соединения с внешней БД, к которым долго не обращались.</p>
+<h4>Фактическое поведение</h4>
+<p>Чтение из закрытого курсора возвращает ошибку.</p>
+<div class="recommendation"><strong>Рекомендация:</strong> Увеличить, если обработка порции данных дольше 10 минут.</div>
+<div class="back-top"><a href="https://damubpm.github.io/help/damu_environment_variables.html#top">↑ К началу</a></div>
+</article>
+</section>
+<section class="category-section"><h2>Файлы, S3 и WebDAV</h2>
+<article class="env-card" id="DAMU_FILE_UPLOAD_ANONYMOUS">
+<div class="env-head">
+<div>
+<h3><code>DAMU_FILE_UPLOAD_ANONYMOUS</code></h3>
+<p class="lead">Разрешает <code>POST /restapi/upload</code> без авторизации.</p>
+</div>
+<a class="line-ref" href="https://damubpm.github.io/help/damu_environment_variables.html#source">restapi/file_upload.go</a>
+</div>
+<div class="meta-grid">
+<div><span>Тип</span><strong>Флаг</strong></div>
+<div><span>По умолчанию</span><strong>Выключено</strong></div>
+<div class="wide"><span>Распознаваемые значения</span><strong><code>1</code></strong></div>
+</div>
+<h4>Как используется</h4>
+<p>Без флага анонимная загрузка получает 401.</p>
+<h4>Фактическое поведение</h4>
+<p>С флагом файлы может загрузить кто угодно.</p>
+<div class="recommendation"><strong>Рекомендация:</strong> Включать только с ограничением на прокси (размер, частота, пути).</div>
+<div class="back-top"><a href="https://damubpm.github.io/help/damu_environment_variables.html#top">↑ К началу</a></div>
+</article>
+<article class="env-card" id="DAMU_S3_INSECURE_SKIP_VERIFY">
+<div class="env-head">
+<div>
+<h3><code>DAMU_S3_INSECURE_SKIP_VERIFY</code></h3>
+<p class="lead">Отключает проверку TLS-сертификата S3 при выдаче файлов.</p>
+</div>
+<a class="line-ref" href="https://damubpm.github.io/help/damu_environment_variables.html#source">restapi/file_get_file.go</a>
+</div>
+<div class="meta-grid">
+<div><span>Тип</span><strong>Флаг</strong></div>
+<div><span>По умолчанию</span><strong>Выключено</strong></div>
+<div class="wide"><span>Распознаваемые значения</span><strong><code>1</code></strong></div>
+</div>
+<h4>Как используется</h4>
+<p>Транспорт S3-клиента получает <code>InsecureSkipVerify</code>.</p>
+<h4>Фактическое поведение</h4>
+<p>Соединение с S3 становится уязвимым к подмене.</p>
+<div class="recommendation"><strong>Рекомендация:</strong> Только для тестовых S3 с самоподписанным сертификатом.</div>
+<div class="back-top"><a href="https://damubpm.github.io/help/damu_environment_variables.html#top">↑ К началу</a></div>
+</article>
+<article class="env-card" id="DAMU_S3_X">
+<div class="env-head">
+<div>
+<h3><code>DAMU_S3_*</code></h3>
+<p class="lead">Хранение ключей S3 в переменных окружения, а не в БД.</p>
+</div>
+<a class="line-ref" href="https://damubpm.github.io/help/damu_environment_variables.html#source">restapi/file_upload.go, file_get_file.go, davRestApi.go, utils/fileutils.go, luautils/lua_api.go</a>
+</div>
+<div class="meta-grid">
+<div><span>Тип</span><strong>Имя переменной в настройке</strong></div>
+<div><span>По умолчанию</span><strong>—</strong></div>
+<div class="wide"><span>Распознаваемые значения</span><strong>Любое имя с префиксом <code>DAMU_S3</code></strong></div>
+</div>
+<h4>Как используется</h4>
+<p>Если в настройках хранилища ключ доступа или секрет начинается с <code>DAMU_S3</code>, сервер считает его именем переменной окружения и подставляет её значение. Действует для загрузки, выдачи, WebDAV и Lua-функций S3.</p>
+<h4>Фактическое поведение</h4>
+<p>Например, в настройке указано <code>DAMU_S3_SECRET</code>, а секрет задан в окружении <code>DAMU_S3_SECRET=…</code>.</p>
+<div class="recommendation"><strong>Рекомендация:</strong> Рекомендуемый способ: секреты не попадают в БД и патчи.</div>
+<div class="back-top"><a href="https://damubpm.github.io/help/damu_environment_variables.html#top">↑ К началу</a></div>
+</article>
+<article class="env-card" id="DAMU_DAV_ENABLE">
+<div class="env-head">
+<div>
+<h3><code>DAMU_DAV_ENABLE</code></h3>
+<p class="lead">Включает WebDAV-маршруты <code>/restapi/dav/…</code> для редактирования файлов в офисных программах.</p>
+</div>
+<a class="line-ref" href="https://damubpm.github.io/help/damu_environment_variables.html#source">restapi/routes.go</a>
+</div>
+<div class="meta-grid">
+<div><span>Тип</span><strong>Флаг</strong></div>
+<div><span>По умолчанию</span><strong>Выключено</strong></div>
+<div class="wide"><span>Распознаваемые значения</span><strong><code>1</code></strong></div>
+</div>
+<h4>Как используется</h4>
+<p>Регистрируются PUT, GET, HEAD, COPY, MOVE, OPTIONS, DELETE, PROPFIND, LOCK, MKCOL.</p>
+<h4>Фактическое поведение</h4>
+<p>Нет при лицензии только для чтения.</p>
+<div class="back-top"><a href="https://damubpm.github.io/help/damu_environment_variables.html#top">↑ К началу</a></div>
+</article>
+</section>
+<section class="category-section"><h2>Интеграции</h2>
+<article class="env-card" id="DAMU_MCP_ALLOWED_ORIGINS">
+<div class="env-head">
+<div>
+<h3><code>DAMU_MCP_ALLOWED_ORIGINS</code></h3>
+<p class="lead">Какие внешние Origin могут обращаться к MCP-сервисам <code>/restapi/services/mcp/…</code> из браузера.</p>
+</div>
+<a class="line-ref" href="https://damubpm.github.io/help/damu_environment_variables.html#source">restapi/mcp_sse.go</a>
+</div>
+<div class="meta-grid">
+<div><span>Тип</span><strong>Список через запятую</strong></div>
+<div><span>По умолчанию</span><strong>Пусто — только свой хост</strong></div>
+<div class="wide"><span>Распознаваемые значения</span><strong><code>https://a.kz,https://b.kz</code></strong></div>
+</div>
+<h4>Как используется</h4>
+<p>Запрос с заголовком <code>Origin</code>, не совпадающим с хостом сервера и не входящим в список, отклоняется; для разрешённых ставятся CORS-заголовки.</p>
+<h4>Фактическое поведение</h4>
+<p>Запросы без <code>Origin</code> (серверные клиенты) не ограничиваются.</p>
+<div class="recommendation"><strong>Рекомендация:</strong> Перечислять только нужные адреса, без <code>/</code> на конце.</div>
+<div class="back-top"><a href="https://damubpm.github.io/help/damu_environment_variables.html#top">↑ К началу</a></div>
+</article>
+<article class="env-card" id="DAMU_TIGERBEETLE_HOST">
+<div class="env-head">
+<div>
+<h3><code>DAMU_TIGERBEETLE_HOST</code></h3>
+<p class="lead">Адреса реплик TigerBeetle для Lua-модуля <code>pkg/tigerbeetle</code>.</p>
+</div>
+<a class="line-ref" href="https://damubpm.github.io/help/damu_environment_variables.html#source">pkg/pkgtigerbeetle/pkgtigerbeetle.go</a>
+</div>
+<div class="meta-grid">
+<div><span>Тип</span><strong>Адрес(а)</strong></div>
+<div><span>По умолчанию</span><strong>3000</strong></div>
+<div class="wide"><span>Распознаваемые значения</span><strong><code>3000</code> или <code>10.0.0.1:3000,10.0.0.2:3000</code></strong></div>
+</div>
+<h4>Как используется</h4>
+<p>Клиент создаётся при первом вызове модуля.</p>
+<h4>Фактическое поведение</h4>
+<p>Только в сборках без тега <code>notigerbeetle</code>.</p>
+<div class="back-top"><a href="https://damubpm.github.io/help/damu_environment_variables.html#top">↑ К началу</a></div>
+</article>
+<article class="env-card" id="DAMU_TIGERBEETLE_CLUSTER">
+<div class="env-head">
+<div>
+<h3><code>DAMU_TIGERBEETLE_CLUSTER</code></h3>
+<p class="lead">Номер кластера TigerBeetle.</p>
+</div>
+<a class="line-ref" href="https://damubpm.github.io/help/damu_environment_variables.html#source">pkg/pkgtigerbeetle/pkgtigerbeetle.go</a>
+</div>
+<div class="meta-grid">
+<div><span>Тип</span><strong>Целое</strong></div>
+<div><span>По умолчанию</span><strong>0</strong></div>
+<div class="wide"><span>Распознаваемые значения</span><strong>uint64</strong></div>
+</div>
+<h4>Как используется</h4>
+<p>Передаётся клиенту вместе с адресами.</p>
+<h4>Фактическое поведение</h4>
+<p>Некорректное значение — ошибка клиента (код 100) при каждом вызове модуля.</p>
+<div class="back-top"><a href="https://damubpm.github.io/help/damu_environment_variables.html#top">↑ К началу</a></div>
+</article>
+<article class="env-card" id="DAMUCRM_KRBKEYTAB_PATH">
+<div class="env-head">
+<div>
+<h3><code>DAMUCRM_KRBKEYTAB_PATH</code></h3>
+<p class="lead">Включает вход по Kerberos (SPNEGO) на <code>/restapi/kerberos</code>.</p>
+</div>
+<a class="line-ref" href="https://damubpm.github.io/help/damu_environment_variables.html#source">restapi/routes.go</a>
+</div>
+<div class="meta-grid">
+<div><span>Тип</span><strong>Путь</strong></div>
+<div><span>По умолчанию</span><strong>Не задано</strong></div>
+<div class="wide"><span>Распознаваемые значения</span><strong>Путь к keytab</strong></div>
+</div>
+<h4>Как используется</h4>
+<p>Keytab загружается при старте.</p>
+<h4>Фактическое поведение</h4>
+<p>Ошибка чтения keytab — сервер не стартует.</p>
+<div class="back-top"><a href="https://damubpm.github.io/help/damu_environment_variables.html#top">↑ К началу</a></div>
+</article>
+<article class="env-card" id="DAMUCRM_KAFKA_LOG">
+<div class="env-head">
+<div>
+<h3><code>DAMUCRM_KAFKA_LOG</code></h3>
+<p class="lead">Подробный журнал Kafka-клиента для <code>KafkaAvroConsumer</code>.</p>
+</div>
+<a class="line-ref" href="https://damubpm.github.io/help/damu_environment_variables.html#source">restapi/utils/avroutils.go</a>
+</div>
+<div class="meta-grid">
+<div><span>Тип</span><strong>Флаг</strong></div>
+<div><span>По умолчанию</span><strong>Выключено</strong></div>
+<div class="wide"><span>Распознаваемые значения</span><strong><code>1</code></strong></div>
+</div>
+<h4>Как используется</h4>
+<p>Включает логгер библиотеки sarama.</p>
+<h4>Фактическое поведение</h4>
+<p>Только журнал.</p>
+<div class="recommendation"><strong>Рекомендация:</strong> Для диагностики подключения.</div>
+<div class="back-top"><a href="https://damubpm.github.io/help/damu_environment_variables.html#top">↑ К началу</a></div>
+</article>
+</section>
+<section class="category-section"><h2>Режим микросервиса: дополнение</h2>
+<article class="env-card" id="DAMUCRM_MICROSERVICE_NO_PARALLEL">
+<div class="env-head">
+<div>
+<h3><code>DAMUCRM_MICROSERVICE_NO_PARALLEL</code></h3>
+<p class="lead">Запрещает параллельные вызовы <code>/restapi/microservice</code>.</p>
+</div>
+<a class="line-ref" href="https://damubpm.github.io/help/damu_environment_variables.html#source">restapi/MicroserviceRestApi.go</a>
+</div>
+<div class="meta-grid">
+<div><span>Тип</span><strong>Флаг</strong></div>
+<div><span>По умолчанию</span><strong>Выключено</strong></div>
+<div class="wide"><span>Распознаваемые значения</span><strong><code>1</code></strong></div>
+</div>
+<h4>Как используется</h4>
+<p>Второй вызов во время выполнения получает <code>resultCode: "7"</code>, «Service already started».</p>
+<h4>Фактическое поведение</h4>
+<p>Действует только в режиме микросервиса.</p>
+<div class="back-top"><a href="https://damubpm.github.io/help/damu_environment_variables.html#top">↑ К началу</a></div>
+</article>
+<article class="env-card" id="DAMU_MICROSERVICE_AUTOSTART_LUA_FILE">
+<div class="env-head">
+<div>
+<h3><code>DAMU_MICROSERVICE_AUTOSTART_LUA_FILE</code></h3>
+<p class="lead">Не действует.</p>
+</div>
+<a class="line-ref" href="https://damubpm.github.io/help/damu_environment_variables.html#source">restapi/utils/luautils/microservices.go</a>
+</div>
+<div class="meta-grid">
+<div><span>Тип</span><strong>Путь</strong></div>
+<div><span>По умолчанию</span><strong>—</strong></div>
+<div class="wide"><span>Распознаваемые значения</span><strong>—</strong></div>
+</div>
+<h4>Как используется</h4>
+<p>Читается функцией <code>MicroserviceAutoLoads</code>, которая нигде не вызывается.</p>
+<h4>Фактическое поведение</h4>
+<p>Переменная ни на что не влияет.</p>
+<div class="recommendation"><strong>Рекомендация:</strong> Не задавать.</div>
+<div class="back-top"><a href="https://damubpm.github.io/help/damu_environment_variables.html#top">↑ К началу</a></div>
+</article>
+</section>
+<section class="category-section"><h2>Отладка и журналы</h2>
+<article class="env-card" id="DAMU_HTTP_DEBUG">
+<div class="env-head">
+<div>
+<h3><code>DAMU_HTTP_DEBUG</code></h3>
+<p class="lead">Пишет в журнал, когда в <code>pkg/http</code> не передан таймаут и использовано 60 секунд.</p>
+</div>
+<a class="line-ref" href="https://damubpm.github.io/help/damu_environment_variables.html#source">pkg/http/http.go</a>
+</div>
+<div class="meta-grid">
+<div><span>Тип</span><strong>Флаг</strong></div>
+<div><span>По умолчанию</span><strong>Выключено</strong></div>
+<div class="wide"><span>Распознаваемые значения</span><strong><code>1</code></strong></div>
+</div>
+<h4>Фактическое поведение</h4>
+<p>Только журнал.</p>
+<div class="back-top"><a href="https://damubpm.github.io/help/damu_environment_variables.html#top">↑ К началу</a></div>
+</article>
+<article class="env-card" id="DAMUCRM_DEBUG_BPMS">
+<div class="env-head">
+<div>
+<h3><code>DAMUCRM_DEBUG_BPMS</code></h3>
+<p class="lead">Журнал выполнения БП: старт и конец процессов, подпроцессы, шлюзы, акторы.</p>
+</div>
+<a class="line-ref" href="https://damubpm.github.io/help/damu_environment_variables.html#source">restapi/utils/luautils/bpmutils.go и др.</a>
+</div>
+<div class="meta-grid">
+<div><span>Тип</span><strong>Флаг</strong></div>
+<div><span>По умолчанию</span><strong>Выключено</strong></div>
+<div class="wide"><span>Распознаваемые значения</span><strong><code>1</code></strong></div>
+</div>
+<h4>Фактическое поведение</h4>
+<p>Объёмный вывод.</p>
+<div class="recommendation"><strong>Рекомендация:</strong> Только на тестовых стендах.</div>
+<div class="back-top"><a href="https://damubpm.github.io/help/damu_environment_variables.html#top">↑ К началу</a></div>
+</article>
+<article class="env-card" id="DAMUCRM_VERBOSE_BPMS">
+<div class="env-head">
+<div>
+<h3><code>DAMUCRM_VERBOSE_BPMS</code></h3>
+<p class="lead">Очень подробный журнал БП: переменные, сохранение, переходы.</p>
+</div>
+<a class="line-ref" href="https://damubpm.github.io/help/damu_environment_variables.html#source">restapi/utils/luautils/bpmlua.go, bpmvars.go, bpmutils.go</a>
+</div>
+<div class="meta-grid">
+<div><span>Тип</span><strong>Флаг</strong></div>
+<div><span>По умолчанию</span><strong>Выключено</strong></div>
+<div class="wide"><span>Распознаваемые значения</span><strong><code>1</code></strong></div>
+</div>
+<h4>Фактическое поведение</h4>
+<p>В журнал попадают значения переменных, включая персональные данные.</p>
+<div class="recommendation"><strong>Рекомендация:</strong> Только на тестовых стендах.</div>
+<div class="back-top"><a href="https://damubpm.github.io/help/damu_environment_variables.html#top">↑ К началу</a></div>
+</article>
+<article class="env-card" id="DAMUCRM_VERBOSE_SQL">
+<div class="env-head">
+<div>
+<h3><code>DAMUCRM_VERBOSE_SQL</code></h3>
+<p class="lead">Журнал чтения параметров и переменных процессов.</p>
+</div>
+<a class="line-ref" href="https://damubpm.github.io/help/damu_environment_variables.html#source">restapi/utils/paramutils.go, bpmvars.go и др.</a>
+</div>
+<div class="meta-grid">
+<div><span>Тип</span><strong>Флаг</strong></div>
+<div><span>По умолчанию</span><strong>Выключено</strong></div>
+<div class="wide"><span>Распознаваемые значения</span><strong><code>1</code></strong></div>
+</div>
+<h4>Фактическое поведение</h4>
+<p>Только журнал.</p>
+<div class="back-top"><a href="https://damubpm.github.io/help/damu_environment_variables.html#top">↑ К началу</a></div>
+</article>
+<article class="env-card" id="DAMUCRM_DEBUG_ECM">
+<div class="env-head">
+<div>
+<h3><code>DAMUCRM_DEBUG_ECM</code></h3>
+<p class="lead">Журнал путей файлов хранилища.</p>
+</div>
+<a class="line-ref" href="https://damubpm.github.io/help/damu_environment_variables.html#source">restapi/utils/fileutils.go</a>
+</div>
+<div class="meta-grid">
+<div><span>Тип</span><strong>Флаг</strong></div>
+<div><span>По умолчанию</span><strong>Выключено</strong></div>
+<div class="wide"><span>Распознаваемые значения</span><strong><code>1</code></strong></div>
+</div>
+<h4>Фактическое поведение</h4>
+<p>Только журнал.</p>
+<div class="back-top"><a href="https://damubpm.github.io/help/damu_environment_variables.html#top">↑ К началу</a></div>
+</article>
+<article class="env-card" id="DAMUCRM_DEBUG_MAIL">
+<div class="env-head">
+<div>
+<h3><code>DAMUCRM_DEBUG_MAIL</code></h3>
+<p class="lead">Журнал IMAP-функций (<code>ImapProcessInBoxToMessage</code> и др.).</p>
+</div>
+<a class="line-ref" href="https://damubpm.github.io/help/damu_environment_variables.html#source">restapi/utils/luautils/imaputils.go</a>
+</div>
+<div class="meta-grid">
+<div><span>Тип</span><strong>Флаг</strong></div>
+<div><span>По умолчанию</span><strong>Выключено</strong></div>
+<div class="wide"><span>Распознаваемые значения</span><strong><code>1</code></strong></div>
+</div>
+<h4>Фактическое поведение</h4>
+<p>Пишет отправителей, темы, имена вложений.</p>
+<div class="back-top"><a href="https://damubpm.github.io/help/damu_environment_variables.html#top">↑ К началу</a></div>
+</article>
+<article class="env-card" id="DAMUCRM_DEBUG_ACC">
+<div class="env-head">
+<div>
+<h3><code>DAMUCRM_DEBUG_ACC</code></h3>
+<p class="lead">Журнал движений старого бухучёта (<code>acc$*</code>).</p>
+</div>
+<a class="line-ref" href="https://damubpm.github.io/help/damu_environment_variables.html#source">restapi/utils/accutils.go</a>
+</div>
+<div class="meta-grid">
+<div><span>Тип</span><strong>Флаг</strong></div>
+<div><span>По умолчанию</span><strong>Выключено</strong></div>
+<div class="wide"><span>Распознаваемые значения</span><strong><code>1</code></strong></div>
+</div>
+<h4>Фактическое поведение</h4>
+<p>Не относится к its_coa.</p>
+<div class="back-top"><a href="https://damubpm.github.io/help/damu_environment_variables.html#top">↑ К началу</a></div>
+</article>
+<article class="env-card" id="DAMUCRM_VERBOSE_ACC">
+<div class="env-head">
+<div>
+<h3><code>DAMUCRM_VERBOSE_ACC</code></h3>
+<p class="lead">Журнал проведений старого бухучёта (<code>AccPostByPk*</code>).</p>
+</div>
+<a class="line-ref" href="https://damubpm.github.io/help/damu_environment_variables.html#source">restapi/utils/accpostutils.go</a>
+</div>
+<div class="meta-grid">
+<div><span>Тип</span><strong>Флаг</strong></div>
+<div><span>По умолчанию</span><strong>Выключено</strong></div>
+<div class="wide"><span>Распознаваемые значения</span><strong><code>1</code></strong></div>
+</div>
+<h4>Фактическое поведение</h4>
+<p>Не относится к its_coa.</p>
+<div class="back-top"><a href="https://damubpm.github.io/help/damu_environment_variables.html#top">↑ К началу</a></div>
+</article>
+<article class="env-card" id="DAMUCRM_VERBOSE_RESTAPI">
+<div class="env-head">
+<div>
+<h3><code>DAMUCRM_VERBOSE_RESTAPI</code></h3>
+<p class="lead">Пишет тело запросов REST-сервисов в журнал.</p>
+</div>
+<a class="line-ref" href="https://damubpm.github.io/help/damu_environment_variables.html#source">restapi/serviceRestApi.go, MicroserviceRestApi.go</a>
+</div>
+<div class="meta-grid">
+<div><span>Тип</span><strong>Флаг</strong></div>
+<div><span>По умолчанию</span><strong>Выключено</strong></div>
+<div class="wide"><span>Распознаваемые значения</span><strong><code>1</code></strong></div>
+</div>
+<h4>Фактическое поведение</h4>
+<p>В журнал попадают пароли и персональные данные из тел запросов.</p>
+<div class="recommendation"><strong>Рекомендация:</strong> Только на тестовых стендах.</div>
+<div class="back-top"><a href="https://damubpm.github.io/help/damu_environment_variables.html#top">↑ К началу</a></div>
+</article>
+<article class="env-card" id="DAMUCRM_DEBUG_TRANSACTION">
+<div class="env-head">
+<div>
+<h3><code>DAMUCRM_DEBUG_TRANSACTION</code></h3>
+<p class="lead">Пишет, выполняется ли REST-сервис или процесс в транзакции.</p>
+</div>
+<a class="line-ref" href="https://damubpm.github.io/help/damu_environment_variables.html#source">restapi/serviceRestApi.go, bpmRestApi.go</a>
+</div>
+<div class="meta-grid">
+<div><span>Тип</span><strong>Флаг</strong></div>
+<div><span>По умолчанию</span><strong>Выключено</strong></div>
+<div class="wide"><span>Распознаваемые значения</span><strong><code>1</code></strong></div>
+</div>
+<h4>Фактическое поведение</h4>
+<p>Помогает разбирать ошибки SAVEPOINT и Commit.</p>
+<div class="back-top"><a href="https://damubpm.github.io/help/damu_environment_variables.html#top">↑ К началу</a></div>
+</article>
+</section>
+<section class="category-section" id="examples">
 <h2>Примеры конфигурации</h2>
 <p>Это примеры оформления переменных; фактические значения нужно подобрать под конкретный deployment.</p>
 <div class="notice"><strong>Приоритет сетевых правил:</strong> для внешнего IP порядок такой: <code>DAMU_DENY_INTERNET_AUTH_ROLES</code> → <code>DAMU_ALLOW_INTERNET_AUTH</code> → <code>DAMU_ALLOW_INTERNET_AUTH_ROLES</code>. Для intranet IP функция возвращает успех до этих проверок.</div>
@@ -726,6 +1807,7 @@ Environment="OPENSHIFT_GO_PORT=8080"</code></pre>
 <section class="category-section" id="source">
 <h2>Источник</h2>
 <p>Документ обновлен по исходникам <code>Вставленный код(2).go</code>, <code>Вставленный текст(20260904-104638).txt</code>, <code>Вставленный код(3).go</code>, дополнительному фрагменту <code>main/init()</code>, файлу <code>grantutils.go</code> и актуальной версии функции <code>CheckLoginByIp()</code>, переданной дополнительно. Анализировались обращения к <code>os.Getenv()</code> для префиксов <code>DAMU*</code>, <code>DAMUCRM*</code> и <code>OPENSHIFT_*</code>. Новая версия <code>CheckLoginByIp()</code> добавляет <code>DAMU_DENY_INTERNET_AUTH_ROLES</code>, переносит глобальное разрешение после deny-проверки, применяет <code>strings.TrimSpace()</code> к ролям и меняет диагностическое поведение <code>DAMUCRM_DEBUG_SQL</code>. После удаления дублей справочник содержит 37 уникальных переменных: 30 DAMU/DAMUCRM и 7 OPENSHIFT.</p>
+<p>Дополнение от 13.12.2026: по исходникам <code>kz.bapps/damu</code> (сборка 2.0.16) добавлены ещё 52 переменных — 2FA и токены, сессии, лицензия, крон, загрузка дампа, транзакции контекстов, хуки, кеш, S3 и WebDAV, интеграции, микросервис, отладка. Всего 89. Шаблоны <code>ParseTemplate</code> могут читать любую переменную окружения функцией <code>Getenv</code>, поэтому секреты в окружении доступны авторам шаблонов.</p>
 </section>
 </main>
 <footer class="footer">

@@ -453,7 +453,7 @@
             <span class="key-hint">/</span>
           </div>
           <div class="summary-row">
-            <span>35 материалов</span>
+            <span>39 материалов</span>
             <span>Lua</span>
             <span>Сущности</span>
             <span>YAML</span>
@@ -483,15 +483,24 @@
             <h2 class="section-title">Lua и серверная логика</h2>
             <p class="section-description">Основные функции, встроенные модули и специализированные API для Lua-скриптов.</p>
           </div>
-          <div class="section-count">5 материалов</div>
+          <div class="section-count">6 материалов</div>
         </div>
 
         <div class="docs-grid">
+          <a class="doc-card" href="damubpm_lua_contexts_guide.html" data-search="lua контекст контексты выполнения rest бп крон cron websocket soap автозагрузка autoload микросервис транзакция транзакции savepoint commit rollback registerapi registerbpmluaapi bpmsstartprocess dml dmli upsert login otp лицензия только чтение damu_cron_transaction idle">
+            <div class="doc-icon">CTX</div>
+            <div class="doc-content">
+              <div class="doc-title">Контексты выполнения Lua <span class="tag">Core</span></div>
+              <p class="doc-description">Какие функции есть в REST, БП, кроне, WebSocket, SOAP, автозагрузке и микросервисе; где открыта транзакция; ошибки SAVEPOINT и idle.</p>
+            </div>
+            <div class="doc-arrow">→</div>
+          </a>
+
           <a class="doc-card" href="lua_api.html" data-search="lua api функции скрипты backend">
             <div class="doc-icon">Lua</div>
             <div class="doc-content">
               <div class="doc-title">Lua API <span class="tag">Core</span></div>
-              <p class="doc-description">Основные функции, доступные в Lua-скриптах DamuBPM.</p>
+              <p class="doc-description">Все глобальные функции Lua-скриптов DamuBPM (229), включая функции БП, DML и только для REST.</p>
             </div>
             <div class="doc-arrow">→</div>
           </a>
@@ -540,10 +549,19 @@
             <h2 class="section-title">Backend и бизнес-процессы</h2>
             <p class="section-description">Создание REST API, автоматизация процессов из Lua, ход выполнения длительных процессов, маршруты согласования, печатные формы, полномочия на сущности и MCP-методы.</p>
           </div>
-          <div class="section-count">11 материалов</div>
+          <div class="section-count">12 материалов</div>
         </div>
 
         <div class="docs-grid">
+          <a class="doc-card" href="damubpm_approval_requests_guide.html" data-search="заявка заявки согласование маршрут этапы новая заявка its_d_statements task_approve_t task_approve_t_s редактирование этапов вкладки маршрут ход исполнения практика пошагово">
+            <div class="doc-icon">REQ</div>
+            <div class="doc-content">
+              <div class="doc-title">Новая заявка с согласованием: пошагово <span class="tag">Workflow</span></div>
+              <p class="doc-description">Создание сущности-заявки с маршрутом по образцу its_d_statements и редактирование этапов согласования.</p>
+            </div>
+            <div class="doc-arrow">→</div>
+          </a>
+
           <a class="doc-card" href="damubpm_restapi_lua_guide.html" data-search="rest api restapi endpoint service http lua backend">
             <div class="doc-icon">REST</div>
             <div class="doc-content">
@@ -900,10 +918,28 @@
             <h2 class="section-title">Платформа и конфигурация</h2>
             <p class="section-description">Системные параметры, настройки среды выполнения DamuBPM и перенос объектов между стендами через GitLab CI/CD.</p>
           </div>
-          <div class="section-count">2 материала</div>
+          <div class="section-count">4 материала</div>
         </div>
 
         <div class="docs-grid">
+          <a class="doc-card" href="damubpm_http_routes_guide.html" data-search="http маршруты routes endpoints restapi query detail update_v_1_1 update_prevalidate bpms start runusertaskbytask showusertaskform upload getfile getfile2 dav webdav soap telegram kerberos login loginbytoken logout cms static mcp ws pprof gc">
+            <div class="doc-icon">API</div>
+            <div class="doc-content">
+              <div class="doc-title">Системные HTTP-маршруты <span class="tag">API</span></div>
+              <p class="doc-description">Все маршруты сервера: вход, данные, файлы, страницы, БП, сервисы, WebSocket, служебные; авторизация и режим только чтения.</p>
+            </div>
+            <div class="doc-arrow">→</div>
+          </a>
+
+          <a class="doc-card" href="damubpm_microservice_guide.html" data-search="микросервис microservice damu_microservice_lua_file lua файл шлюз gateway без бд restapi/microservice async no_parallel">
+            <div class="doc-icon">MS</div>
+            <div class="doc-content">
+              <div class="doc-title">Режим микросервиса <span class="tag">Runtime</span></div>
+              <p class="doc-description">Запуск DamuBPM как лёгкого HTTP-сервиса на одном Lua-файле: переменные, маршруты, ограничения.</p>
+            </div>
+            <div class="doc-arrow">→</div>
+          </a>
+
           <a class="doc-card" href="damu_environment_variables.html" data-search="environment variables damu env настройки переменные окружения deployment config">
             <div class="doc-icon">ENV</div>
             <div class="doc-content">

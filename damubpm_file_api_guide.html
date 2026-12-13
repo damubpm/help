@@ -1,317 +1,363 @@
-<!doctype html>
-<html lang="ru">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>DamuBPM File API — загрузка и скачивание файлов</title>
-  <link rel="stylesheet" href="css/new_design_damubpm.css">
-  <style>
-    :root {
-      --doc-bg: #f5f7fb;
-      --doc-card: #ffffff;
-      --doc-text: #1d2530;
-      --doc-muted: #667085;
-      --doc-border: #e3e8ef;
-      --doc-primary: #176b87;
-      --doc-primary-soft: #e9f7fb;
-      --doc-accent: #f0b429;
-      --doc-danger: #b42318;
-      --doc-danger-soft: #fff1f0;
-      --doc-success: #087443;
-      --doc-code: #17212b;
-      --doc-code-text: #e6edf3;
-      --doc-shadow: 0 12px 32px rgba(21, 35, 48, .08);
-    }
-    * { box-sizing: border-box; }
-    html { scroll-behavior: smooth; }
-    body {
-      margin: 0;
-      background: var(--doc-bg);
-      color: var(--doc-text);
-      font-family: Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-      line-height: 1.6;
-    }
-    a { color: var(--doc-primary); }
-    .doc-shell { display: grid; grid-template-columns: 280px minmax(0, 1fr); min-height: 100vh; }
-    .doc-sidebar {
-      position: sticky; top: 0; height: 100vh; overflow: auto;
-      padding: 24px 18px; background: #102631; color: #fff;
-      border-right: 1px solid rgba(255,255,255,.08);
-    }
-    .doc-brand { display: flex; gap: 12px; align-items: center; margin-bottom: 20px; }
-    .doc-logo {
-      width: 42px; height: 42px; border-radius: 12px; display: grid; place-items: center;
-      background: linear-gradient(135deg, #1d9fd0, #ffce00); color: #102631; font-weight: 900;
-    }
-    .doc-brand strong { display: block; font-size: 15px; }
-    .doc-brand span { display: block; color: rgba(255,255,255,.65); font-size: 12px; }
-    .doc-home {
-      display: block; padding: 10px 12px; margin-bottom: 18px; border-radius: 9px;
-      color: #fff; background: rgba(255,255,255,.08); text-decoration: none;
-    }
-    .doc-home:hover { background: rgba(255,255,255,.14); }
-    .doc-toc-title { font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: rgba(255,255,255,.48); margin: 18px 10px 8px; }
-    .doc-toc a {
-      display: block; padding: 7px 10px; color: rgba(255,255,255,.78); text-decoration: none;
-      border-radius: 7px; font-size: 13px;
-    }
-    .doc-toc a:hover { color: #fff; background: rgba(255,255,255,.08); }
-    .doc-main { min-width: 0; }
-    .doc-hero {
-      padding: 50px clamp(24px, 5vw, 72px) 36px;
-      background: radial-gradient(circle at 80% 10%, rgba(29,159,208,.22), transparent 34%),
-                  linear-gradient(135deg, #ffffff 0%, #f5fbfd 100%);
-      border-bottom: 1px solid var(--doc-border);
-    }
-    .doc-kicker { color: var(--doc-primary); font-weight: 800; text-transform: uppercase; letter-spacing: .08em; font-size: 12px; }
-    h1 { margin: 8px 0 12px; font-size: clamp(32px, 5vw, 54px); line-height: 1.05; letter-spacing: -.035em; }
-    .doc-subtitle { max-width: 860px; margin: 0; color: var(--doc-muted); font-size: 18px; }
-    .doc-endpoints { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 24px; }
-    .doc-pill {
-      display: inline-flex; align-items: center; gap: 8px; padding: 8px 11px;
-      border: 1px solid var(--doc-border); background: #fff; border-radius: 999px;
-      font: 600 12px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-    }
-    .doc-method { color: var(--doc-success); font-weight: 900; }
-    .doc-method.post { color: #7a5af8; }
-    .doc-content { max-width: 1180px; margin: 0 auto; padding: 34px clamp(20px, 4vw, 58px) 80px; }
-    section { scroll-margin-top: 20px; margin-bottom: 38px; }
-    h2 { margin: 0 0 16px; font-size: 28px; line-height: 1.2; }
-    h3 { margin: 26px 0 10px; font-size: 19px; }
-    p { margin: 10px 0; }
-    .doc-card {
-      background: var(--doc-card); border: 1px solid var(--doc-border); border-radius: 15px;
-      box-shadow: var(--doc-shadow); padding: 22px; margin: 16px 0;
-    }
-    .doc-grid { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 14px; }
-    .doc-quick { border-left: 4px solid var(--doc-primary); }
-    .doc-note { padding: 14px 16px; border-radius: 10px; background: var(--doc-primary-soft); border: 1px solid #cbeaf4; }
-    .doc-warning { padding: 14px 16px; border-radius: 10px; background: #fff8e6; border: 1px solid #f7d98a; }
-    .doc-danger { padding: 14px 16px; border-radius: 10px; background: var(--doc-danger-soft); border: 1px solid #f7c4c0; color: #7a271a; }
-    code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
-    pre {
-      position: relative; overflow: auto; padding: 18px 18px 16px; border-radius: 12px;
-      background: var(--doc-code); color: var(--doc-code-text); border: 1px solid #293745;
-      font-size: 13px; line-height: 1.55;
-    }
-    .copy-btn {
-      position: absolute; top: 8px; right: 8px; border: 1px solid rgba(255,255,255,.18);
-      background: rgba(255,255,255,.08); color: #fff; border-radius: 7px; padding: 5px 8px;
-      cursor: pointer; font-size: 11px;
-    }
-    .copy-btn:hover { background: rgba(255,255,255,.15); }
-    .doc-table-wrap { overflow-x: auto; border: 1px solid var(--doc-border); border-radius: 12px; background: #fff; }
-    table { width: 100%; border-collapse: collapse; min-width: 680px; }
-    th, td { padding: 12px 14px; border-bottom: 1px solid var(--doc-border); text-align: left; vertical-align: top; }
-    th { background: #f8fafc; font-size: 12px; color: #475467; text-transform: uppercase; letter-spacing: .035em; }
-    tr:last-child td { border-bottom: 0; }
-    .flow { display: grid; gap: 8px; margin: 14px 0; }
-    .flow-step { display: flex; gap: 12px; align-items: center; padding: 11px 13px; background: #fff; border: 1px solid var(--doc-border); border-radius: 10px; }
-    .flow-num { width: 28px; height: 28px; border-radius: 50%; background: var(--doc-primary-soft); color: var(--doc-primary); display: grid; place-items: center; font-weight: 800; flex: 0 0 auto; }
-    .issue { display: grid; grid-template-columns: 34px 1fr; gap: 12px; padding: 16px 0; border-bottom: 1px solid var(--doc-border); }
-    .issue:last-child { border-bottom: 0; }
-    .issue-n { width: 30px; height: 30px; border-radius: 8px; display: grid; place-items: center; background: var(--doc-danger-soft); color: var(--doc-danger); font-weight: 900; }
-    .checklist { padding-left: 22px; }
-    .checklist li { margin: 7px 0; }
-    .doc-footer { color: var(--doc-muted); font-size: 13px; padding-top: 24px; border-top: 1px solid var(--doc-border); }
-    @media (max-width: 900px) {
-      .doc-shell { display: block; }
-      .doc-sidebar { position: relative; height: auto; }
-      .doc-toc { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); }
-      .doc-grid { grid-template-columns: 1fr; }
-    }
-    @media (max-width: 560px) {
-      .doc-toc { grid-template-columns: 1fr; }
-      .doc-hero { padding-top: 30px; }
-      .doc-content { padding-left: 14px; padding-right: 14px; }
-      .doc-card { padding: 16px; border-radius: 12px; }
-    }
-  </style>
-</head>
-<body>
-<div class="doc-shell">
-  <aside class="doc-sidebar">
-    <div class="doc-brand">
-      <div class="doc-logo">DB</div>
-      <div><strong>DamuBPM Developer Guide</strong><span>File API reference</span></div>
-    </div>
-    <a class="doc-home" href="index.html">← Вернуться на Главную</a>
-    <div class="doc-toc-title">Содержание</div>
-    <nav class="doc-toc">
-      <a href="#quick">Быстрый старт</a>
-      <a href="#upload">POST /restapi/upload</a>
-      <a href="#download">GET /restapi/getfile</a>
-      <a href="#getfile2">getfile2/:filename</a>
-      <a href="#frontend">DamuBPM Frontend</a>
-      <a href="#storage">Local / S3</a>
-      <a href="#hooks">Hooks</a>
-      <a href="#access">Права доступа</a>
-      <a href="#thumbs">Миниатюры</a>
-      <a href="#errors">Ошибки</a>
-      <a href="#issues">Нюансы реализации</a>
-      <a href="#checklist">Чек-лист</a>
-      <a href="#index-link">Ссылка из index.html</a>
-    </nav>
-  </aside>
-
-  <main class="doc-main">
-    <header class="doc-hero">
-      <div class="doc-kicker">DamuBPM • REST File API</div>
-      <h1>Загрузка и скачивание файлов</h1>
-      <p class="doc-subtitle">Практический контракт для multipart upload, выдачи по GUID, local/S3, Base64, thumbnails, access control и hooks. Основано на предоставленных реализациях <code>Upload</code> и <code>GetFile</code>.</p>
-      <div class="doc-endpoints">
-        <span class="doc-pill"><span class="doc-method post">POST</span> /restapi/upload</span>
-        <span class="doc-pill"><span class="doc-method">GET</span> /restapi/getfile</span>
-        <span class="doc-pill"><span class="doc-method">GET</span> /restapi/getfile2/:filename</span>
-      </div>
-    </header>
-
-    <div class="doc-content">
-      <section id="quick">
-        <h2>Быстрый старт</h2>
-        <div class="doc-grid">
-          <div class="doc-card doc-quick">
-            <h3>1. Upload</h3>
-            <pre><code>curl -X POST \
-  "https://example.kz/restapi/upload" \
-  -F "dir=documents" \
-  -F "file=@./contract.pdf"</code></pre>
-            <p>После успеха сохраните <code>response.guid</code>.</p>
-          </div>
-          <div class="doc-card doc-quick">
-            <h3>2. Download</h3>
-            <pre><code>/restapi/getfile?code=&lt;guid&gt;&amp;attachment=true</code></pre>
-            <p>Для просмотра вместо скачивания используйте <code>inline=true</code>.</p>
-          </div>
-        </div>
-        <div class="doc-note"><strong>Главная идея:</strong> клиент загружает <code>dir + file</code>, получает <code>guid</code>, а затем передаёт этот GUID в <code>GetFile</code> как <code>code</code>.</div>
-      </section>
-
-      <section id="upload">
-        <h2>POST /restapi/upload</h2>
-        <p>Endpoint принимает <code>multipart/form-data</code>, валидирует каталог и тип файла, выбирает локальное или S3-хранилище, сохраняет файл, регистрирует его в таблице <code>files</code> и возвращает GUID.</p>
-        <h3>Поля запроса</h3>
-        <div class="doc-table-wrap"><table>
-          <thead><tr><th>Поле</th><th>Обяз.</th><th>Назначение</th></tr></thead>
-          <tbody>
-            <tr><td><code>file</code></td><td>Да</td><td>Multipart-файл, читается через <code>FormFile("file")</code>.</td></tr>
-            <tr><td><code>dir</code></td><td>Да</td><td>Код <code>dirs.code</code>. Определяет путь, типы, размер и storage.</td></tr>
-            <tr><td><code>idref</code></td><td>Нет</td><td>Ссылка на внешний объект; сохраняется при включённом <code>FeatureFilesIdRef</code>.</td></tr>
-            <tr><td><code>id</code></td><td>Нет</td><td>Передаётся в <code>on_upload_script</code>.</td></tr>
-          </tbody>
-        </table></div>
-        <div class="doc-warning"><strong>Важно:</strong> в браузере не выставляйте заголовок <code>Content-Type: multipart/form-data</code> вручную. При использовании <code>FormData</code> browser сам добавит правильный boundary.</div>
-
-        <h3>Поток обработки</h3>
-        <div class="flow">
-          <div class="flow-step"><span class="flow-num">1</span><span>Проверка состояния сервера и глобального размера запроса.</span></div>
-          <div class="flow-step"><span class="flow-num">2</span><span>Чтение <code>file</code> и обязательного <code>dir</code>.</span></div>
-          <div class="flow-step"><span class="flow-num">3</span><span>Проверка имени и разрешённой группы расширений каталога.</span></div>
-          <div class="flow-step"><span class="flow-num">4</span><span>Чтение <code>dirs</code> и <code>s3bucket</code>; формирование GUID и filepath.</span></div>
-          <div class="flow-step"><span class="flow-num">5</span><span>Запись на локальный диск или <code>PutObject</code> в S3.</span></div>
-          <div class="flow-step"><span class="flow-num">6</span><span>Локально: генерация thumbnails для JPG/JPEG/JFIF/PNG.</span></div>
-          <div class="flow-step"><span class="flow-num">7</span><span>Проверка <code>max_size_byte</code> и INSERT в <code>files</code>.</span></div>
-          <div class="flow-step"><span class="flow-num">8</span><span>Запуск <code>on_upload_script</code> и JSON response.</span></div>
-        </div>
-
-        <h3>Пример с idref</h3>
-        <pre><code>curl -X POST \
-  "https://example.kz/restapi/upload" \
-  -F "dir=contract_files" \
-  -F "idref=98765" \
-  -F "id=98765" \
-  -F "file=@./contract_signed.pdf"</code></pre>
-
-        <h3>GUID и физический путь</h3>
-        <p>GUID формируется по схеме <code>&lt;dir&gt;-&lt;uuid&gt;</code>. По умолчанию path segment — дата <code>YYYY/MM/DD/</code>, но при заполненном <code>path_expr</code> он вычисляется SQL-выражением каталога.</p>
-        <div class="doc-grid">
-          <div class="doc-card"><strong>filename_as_uuid = 0</strong><pre><code>&lt;pathExprValue&gt;/&lt;guid&gt;</code></pre></div>
-          <div class="doc-card"><strong>filename_as_uuid = 1</strong><pre><code>&lt;pathExprValue&gt;/&lt;guid&gt;/&lt;original_filename&gt;</code></pre></div>
-        </div>
-
-        <h3>Ограничения</h3>
-        <div class="doc-table-wrap"><table>
-          <thead><tr><th>Проверка</th><th>Поведение</th></tr></thead>
-          <tbody>
-            <tr><td>Content-Length &gt; 2 000 000 000</td><td><code>406</code>, <code>TOO LARGE FILE</code></td></tr>
-            <tr><td>Пустой <code>dir</code></td><td><code>406</code>, <code>dir is required field</code></td></tr>
-            <tr><td>Символы <code>\ / : * ? " &lt; &gt; |</code></td><td><code>406</code>, <code>INCORRECT FILENAME</code></td></tr>
-            <tr><td>Расширение не входит в allowed_ftg_id</td><td><code>406</code>, запрещённый тип файла</td></tr>
-            <tr><td>filesize &gt; dirs.max_size_byte</td><td><code>406</code>, <code>File max size exceeded</code></td></tr>
-          </tbody>
-        </table></div>
-
-        <h3>Успешный JSON</h3>
-        <pre><code>{
-  "guid": "documents-550e8400-e29b-41d4-a716-446655440000",
-  "url": "/restapi/getfile?code=documents-550e8400-e29b-41d4-a716-446655440000",
-  "id": "12345",
-  "result": "ok",
-  "filename": "contract.pdf",
-  "restServiceOutput": null
-}</code></pre>
-      </section>
-
-      <section id="download">
-        <h2>GET /restapi/getfile</h2>
-        <p><code>GetFile</code> находит запись по <code>files.code</code>, подготавливает заголовки, проверяет grant при включённом access control и отдаёт байты из локального диска либо S3.</p>
-        <div class="doc-table-wrap"><table>
-          <thead><tr><th>Параметр</th><th>Значение</th><th>Назначение</th></tr></thead>
-          <tbody>
-            <tr><td><code>code</code></td><td>GUID</td><td><strong>Обязательный.</strong> Код, полученный после upload.</td></tr>
-            <tr><td><code>attachment</code></td><td><code>true</code></td><td>Принудительное скачивание через Content-Disposition.</td></tr>
-            <tr><td><code>inline</code></td><td><code>true</code></td><td>Просмотр в браузере, если формат поддерживается.</td></tr>
-            <tr><td><code>base64</code></td><td><code>true</code></td><td>Возвращает Base64-текст вместо бинарного body.</td></tr>
-            <tr><td><code>thumb</code></td><td>размер</td><td>Переключает локальный путь на thumbnail.</td></tr>
-            <tr><td><code>id</code></td><td>любое</td><td>Передаётся в <code>on_read_script</code>.</td></tr>
-          </tbody>
-        </table></div>
-        <pre><code># Скачать
-curl -L \
-  "https://example.kz/restapi/getfile?code=&lt;guid&gt;&amp;attachment=true" \
+<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>DamuBPM File API — загрузка и скачивание файлов</title><style>
+:root{--bg:#f4f5f9;--card:#fff;--ink:#171a2b;--muted:#5d6377;--line:#e1e4ec;--accent:#5b4ee6;--accent-soft:#eeecfd;--code:#151726;--code-ink:#e3e6f5;--mark:#ffe58a}
+@media (prefers-color-scheme:dark){:root{--bg:#0d0f19;--card:#151826;--ink:#e8eaf4;--muted:#a0a6bd;--line:#282d42;--accent:#9a90ff;--accent-soft:rgba(154,144,255,.15);--code:#0a0c15;--mark:#7a5d00}}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.6 Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+a{color:var(--accent)}
+.top{position:sticky;top:0;z-index:10;background:var(--card);border-bottom:1px solid var(--line);padding:10px 20px;display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.top .home{font-weight:700;text-decoration:none;color:var(--ink);display:flex;gap:8px;align-items:center}
+.top .home i{width:28px;height:28px;border-radius:8px;background:var(--accent);color:#fff;display:grid;place-items:center;font-style:normal;font-size:14px}
+.top nav{display:flex;gap:4px;flex-wrap:wrap}.top nav a{padding:5px 10px;border-radius:8px;text-decoration:none;color:var(--muted);font-size:13.5px}
+.top nav a.on,.top nav a:hover{background:var(--accent-soft);color:var(--accent)}
+.search{margin-left:auto;position:relative;min-width:260px;flex:0 1 380px}
+.search input{width:100%;padding:8px 12px 8px 34px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font:inherit;outline:none}
+.search input:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+.search::before{content:"⌕";position:absolute;left:11px;top:50%;transform:translateY(-52%);color:var(--muted);font-size:17px}
+.results{position:absolute;right:0;left:0;top:calc(100% + 6px);background:var(--card);border:1px solid var(--line);border-radius:12px;box-shadow:0 16px 40px rgba(0,0,0,.15);max-height:70vh;overflow:auto;display:none}
+.results.open{display:block}.results a{display:block;padding:10px 14px;text-decoration:none;color:var(--ink);border-bottom:1px solid var(--line)}
+.results a:hover,.results a.sel{background:var(--accent-soft)}.results small{display:block;color:var(--muted);font-size:12.5px}.results b{color:var(--accent);font-weight:600}
+.results .none{padding:14px;color:var(--muted)}
+.wrap{max-width:1180px;margin:0 auto;padding:24px 20px 60px;display:grid;grid-template-columns:240px minmax(0,1fr);gap:28px}
+.toc{position:sticky;top:70px;align-self:start;max-height:calc(100vh - 90px);overflow:auto;font-size:13.5px}
+.toc b{display:block;color:var(--muted);font-size:11.5px;text-transform:uppercase;letter-spacing:.06em;margin-bottom:6px}
+.toc a{display:block;padding:4px 8px;border-left:2px solid var(--line);color:var(--muted);text-decoration:none}.toc a:hover{color:var(--ink);border-color:var(--accent)}
+article{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:28px 34px;min-width:0}
+article [id]{scroll-margin-top:76px}article h1{font-size:26px;margin:0 0 16px;letter-spacing:-.02em}article h2{font-size:19px;margin:30px 0 10px;padding-top:6px;border-top:1px solid var(--line)}
+article h2:first-of-type{border-top:0}
+code{font:12.5px/1.5 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;background:var(--accent-soft);padding:1px 5px;border-radius:5px}
+pre{background:var(--code);color:var(--code-ink);padding:14px 16px;border-radius:10px;overflow:auto}pre code{background:none;padding:0;color:inherit}
+table{border-collapse:collapse;width:100%;font-size:14px;margin:10px 0;display:block;overflow:auto}th,td{border:1px solid var(--line);padding:7px 10px;text-align:left;vertical-align:top}th{background:var(--bg)}
+mark{background:var(--mark);color:inherit;border-radius:3px;padding:0 1px}
+.hit{outline:2px solid var(--accent);outline-offset:4px;border-radius:4px}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:16px;margin-top:18px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;text-decoration:none;color:var(--ink);display:block}
+.card:hover{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}.card h3{margin:0 0 6px}.card p{margin:0;color:var(--muted);font-size:14px}.card span{display:inline-block;margin-top:10px;font-size:12.5px;color:var(--accent)}
+.hero{max-width:1180px;margin:0 auto;padding:28px 20px 60px}.hero h1{margin:0 0 6px;font-size:28px}.hero p{color:var(--muted);margin:0}
+.pagehits{font-size:13px;color:var(--muted);margin:-6px 0 14px}
+@media(max-width:860px){.wrap{grid-template-columns:1fr}.toc{display:none}article{padding:20px}.search{flex:1 1 100%}}
+</style></head><body><header class="top"><a class="home" href="index.html"><i>D</i>DamuBPM: документация</a><nav></nav><div class="search"><input id="q" type="search" placeholder="Поиск по всем разделам ( / )" autocomplete="off"><div class="results" id="res"></div></div></header><div class="wrap"><aside class="toc"><b>Содержание</b><a href="#содержание">Содержание</a><a href="#1-загрузить-файл">1. Загрузить файл</a><a href="#2-открыть-файл-в-браузере">2. Открыть файл в браузере</a><a href="#3-скачать-как-вложение">3. Скачать как вложение</a><a href="#4-получить-base64">4. Получить Base64</a><a href="#5-получить-миниатюру">5. Получить миниатюру</a><a href="#поля-запроса">Поля запроса</a><a href="#пример-curl-с-idref">Пример cURL с idref</a><a href="#что-делает-upload-по-шагам">Что делает Upload по шагам</a><a href="#формирование-guid">Формирование guid</a><a href="#размещение-файла">Размещение файла</a><a href="#проверка-имени-файла">Проверка имени файла</a><a href="#проверка-типа-файла">Проверка типа файла</a><a href="#ограничение-размера">Ограничение размера</a><a href="#успешный-ответ">Успешный ответ</a><a href="#основной-параметр">Основной параметр</a><a href="#параметры-режима-ответа">Параметры режима ответа</a><a href="#скачать-файл">Скачать файл</a><a href="#показать-pdfизображение-inline">Показать PDF/изображение inline</a><a href="#base64">Base64</a><a href="#заголовки-ответа">Заголовки ответа</a><a href="#html">HTML</a><a href="#jit-logic">JIT logic</a><a href="#загрузка-с-idref">Загрузка с idref</a><a href="#построение-url">Построение URL</a><a href="#открыть-файл">Открыть файл</a><a href="#скачать-файл_1">Скачать файл</a><a href="#показать-изображение">Показать изображение</a><a href="#локальный-диск">Локальный диск</a><a href="#s3-совместимое-хранилище">S3-совместимое хранилище</a><a href="#on_upload_script">on_upload_script</a><a href="#on_read_script">on_read_script</a><a href="#1-несоответствие-размера-320-360">1. Несоответствие размера 320 / 360</a><a href="#2-sql-опечатка-при-featurefilesidref-featurefilesize">2. SQL-опечатка при FeatureFilesIdRef + FeatureFileSize</a><a href="#3-max_size_byte-проверяется-после-физической-записи">3. max_size_byte проверяется после физической записи</a><a href="#4-base64-s3-требует-исправленияпроверки">4. Base64 + S3 требует исправления/проверки</a><a href="#5-проверка-tls-s3-отключена">5. Проверка TLS S3 отключена</a><a href="#6-локальное-скачивание-читает-весь-файл-в-память">6. Локальное скачивание читает весь файл в память</a><a href="#7-on_read_script-запускается-после-выдачи-тела">7. on_read_script запускается после выдачи тела</a><a href="#8-отсутствующий-multipart-file-обрабатывается-неявно">8. Отсутствующий multipart file обрабатывается неявно</a></aside><article><div class="pagehits" id="pagehits"></div><h1 id="damubpm-file-api-загрузка-и-скачивание-файлов">DamuBPM File API — загрузка и скачивание файлов</h1>
+<p>Практический справочник по штатным HTTP-методам DamuBPM для загрузки и выдачи файлов. Описание основано на предоставленных реализациях <code>Upload</code> и <code>GetFile</code> и на маршрутах:</p>
+<pre><code class="language-text">POST /restapi/upload
+GET  /restapi/getfile
+GET  /restapi/getfile2/:filename
+</code></pre>
+<blockquote>
+<p>Для клиентской загрузки используется <code>multipart/form-data</code>. Основной идентификатор файла после загрузки — поле <code>guid</code>; именно его нужно передавать как <code>code</code> при скачивании.</p>
+</blockquote>
+<hr />
+<h2 id="содержание">Содержание</h2>
+<ol>
+<li><a href="#быстрый-старт">Быстрый старт</a></li>
+<li><a href="#post-restapiupload">POST /restapi/upload</a></li>
+<li><a href="#get-restapigetfile">GET /restapi/getfile</a></li>
+<li><a href="#get-restapigetfile2filename">GET /restapi/getfile2/:filename</a></li>
+<li><a href="#примеры-для-damubpm-frontend">Примеры для DamuBPM Frontend</a></li>
+<li><a href="#локальное-и-s3-хранилище">Локальное и S3-хранилище</a></li>
+<li><a href="#hooks-каталогов">Hooks каталогов</a></li>
+<li><a href="#права-доступа-и-заголовки">Права доступа и заголовки</a></li>
+<li><a href="#миниатюры-изображений">Миниатюры изображений</a></li>
+<li><a href="#ошибки-и-диагностика">Ошибки и диагностика</a></li>
+<li><a href="#важные-замечания-по-текущей-реализации">Важные замечания по текущей реализации</a></li>
+<li><a href="#чек-лист-интеграции">Чек-лист интеграции</a></li>
+<li><a href="#добавление-ссылки-в-indexhtml">Добавление ссылки в index.html</a></li>
+</ol>
+<hr />
+<h1 id="быстрый-старт">Быстрый старт</h1>
+<h2 id="1-загрузить-файл">1. Загрузить файл</h2>
+<pre><code class="language-bash">curl -X POST \
+  &quot;https://example.kz/restapi/upload&quot; \
+  -F &quot;dir=documents&quot; \
+  -F &quot;file=@./contract.pdf&quot;
+</code></pre>
+<p>Типичный успешный ответ:</p>
+<pre><code class="language-json">{
+  &quot;guid&quot;: &quot;documents-550e8400-e29b-41d4-a716-446655440000&quot;,
+  &quot;url&quot;: &quot;/restapi/getfile?code=documents-550e8400-e29b-41d4-a716-446655440000&quot;,
+  &quot;id&quot;: &quot;12345&quot;,
+  &quot;result&quot;: &quot;ok&quot;,
+  &quot;filename&quot;: &quot;contract.pdf&quot;,
+  &quot;restServiceOutput&quot;: null
+}
+</code></pre>
+<p>Сохраните <code>guid</code>. Это публичный идентификатор файла для последующих вызовов File API.</p>
+<h2 id="2-открыть-файл-в-браузере">2. Открыть файл в браузере</h2>
+<pre><code class="language-text">/restapi/getfile?code=&lt;guid&gt;&amp;inline=true
+</code></pre>
+<h2 id="3-скачать-как-вложение">3. Скачать как вложение</h2>
+<pre><code class="language-text">/restapi/getfile?code=&lt;guid&gt;&amp;attachment=true
+</code></pre>
+<h2 id="4-получить-base64">4. Получить Base64</h2>
+<pre><code class="language-text">/restapi/getfile?code=&lt;guid&gt;&amp;base64=true
+</code></pre>
+<h2 id="5-получить-миниатюру">5. Получить миниатюру</h2>
+<pre><code class="language-text">/restapi/getfile?code=&lt;guid&gt;&amp;thumb=120-0
+</code></pre>
+<hr />
+<h1 id="post-restapiupload">POST /restapi/upload</h1>
+<p>Endpoint принимает файл в <code>multipart/form-data</code>, проверяет каталог, тип и размер, сохраняет содержимое в локальное файловое хранилище либо S3-совместимое хранилище, регистрирует запись в таблице <code>files</code> и возвращает <code>guid</code>.</p>
+<h2 id="поля-запроса">Поля запроса</h2>
+<table>
+<thead>
+<tr>
+<th>Поле</th>
+<th style="text-align: right;">Обязательное</th>
+<th>Назначение</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>file</code></td>
+<td style="text-align: right;">да</td>
+<td>Multipart-файл. Сервер читает его через <code>FormFile("file")</code>.</td>
+</tr>
+<tr>
+<td><code>dir</code></td>
+<td style="text-align: right;">да</td>
+<td>Код каталога из <code>dirs.code</code>. Определяет правила, путь и тип хранилища.</td>
+</tr>
+<tr>
+<td><code>idref</code></td>
+<td style="text-align: right;">нет</td>
+<td>Ссылка на внешний объект. Сохраняется в <code>files.idref</code>, если включён <code>FeatureFilesIdRef</code>.</td>
+</tr>
+<tr>
+<td><code>id</code></td>
+<td style="text-align: right;">нет</td>
+<td>Не сохраняется напрямую в <code>files</code>, но передаётся в <code>on_upload_script</code>.</td>
+</tr>
+</tbody>
+</table>
+<p>Не задавайте <code>Content-Type: multipart/form-data</code> вручную в браузере: <code>FormData</code> должен сам добавить boundary.</p>
+<h2 id="пример-curl-с-idref">Пример cURL с idref</h2>
+<pre><code class="language-bash">curl -X POST \
+  &quot;https://example.kz/restapi/upload&quot; \
+  -F &quot;dir=contract_files&quot; \
+  -F &quot;idref=98765&quot; \
+  -F &quot;id=98765&quot; \
+  -F &quot;file=@./contract_signed.pdf&quot;
+</code></pre>
+<h2 id="что-делает-upload-по-шагам">Что делает Upload по шагам</h2>
+<pre><code class="language-text">multipart request
+      ↓
+проверка server status
+      ↓
+проверка общего Content-Length (до 2 000 000 000 байт)
+      ↓
+получение file + обязательного dir
+      ↓
+проверка имени файла
+      ↓
+проверка разрешённой группы типов файла для каталога
+      ↓
+чтение настроек dirs + s3bucket
+      ↓
+формирование guid и относительного filepath
+      ↓
+локальное сохранение ИЛИ PutObject в S3
+      ↓
+генерация миниатюр для изображений при локальном хранении
+      ↓
+проверка max_size_byte каталога
+      ↓
+INSERT в files
+      ↓
+on_upload_script, если настроен
+      ↓
+JSON-ответ с guid/url/id
+</code></pre>
+<h2 id="формирование-guid">Формирование guid</h2>
+<p>Код формирует идентификатор примерно по схеме:</p>
+<pre><code class="language-text">&lt;dir&gt;-&lt;uuid&gt;
+</code></pre>
+<p>Например:</p>
+<pre><code class="language-text">contract_files-a132d462-6690-4ca0-a29c-345b1f38d1ef
+</code></pre>
+<p>Именно это значение возвращается как <code>guid</code> и затем используется как <code>code</code> в <code>GetFile</code>.</p>
+<h2 id="размещение-файла">Размещение файла</h2>
+<p>По умолчанию формируется дата:</p>
+<pre><code class="language-text">YYYY/MM/DD/
+</code></pre>
+<p>Если у каталога заполнен <code>path_expr</code>, значение пути вычисляется SQL-выражением каталога.</p>
+<p>При <code>filename_as_uuid = 0</code>:</p>
+<pre><code class="language-text">&lt;pathExprValue&gt;/&lt;guid&gt;
+</code></pre>
+<p>При <code>filename_as_uuid = 1</code>:</p>
+<pre><code class="language-text">&lt;pathExprValue&gt;/&lt;guid&gt;/&lt;original_filename&gt;
+</code></pre>
+<p>Клиент не передаёт физический путь напрямую — он определяется настройками <code>dirs</code>.</p>
+<h2 id="проверка-имени-файла">Проверка имени файла</h2>
+<p>Отклоняются имена, содержащие:</p>
+<pre><code class="language-text">\ / : * ? &quot; &lt; &gt; |
+</code></pre>
+<p>Ответ:</p>
+<pre><code class="language-json">{&quot;result&quot;:&quot;INCORRECT FILENAME&quot;}
+</code></pre>
+<p>HTTP status: <code>406 Not Acceptable</code>.</p>
+<h2 id="проверка-типа-файла">Проверка типа файла</h2>
+<p>Если для каталога задан <code>allowed_ftg_id</code>, расширение файла должно входить в разрешённую группу типов <code>file_type_groups</code> / <code>file_type_group_types</code> / <code>file_types</code>.</p>
+<p>При запрете:</p>
+<pre><code class="language-json">{&quot;result&quot;:&quot;It is forbidden to upload a file with this type&quot;}
+</code></pre>
+<p>HTTP status: <code>406</code>.</p>
+<h2 id="ограничение-размера">Ограничение размера</h2>
+<p>Есть два уровня:</p>
+<ol>
+<li>общий предел по <code>r.ContentLength</code> — <code>2 000 000 000</code> байт;</li>
+<li><code>dirs.max_size_byte</code>, если включён <code>FeatureFileSize</code>.</li>
+</ol>
+<p>Ответ при превышении общего предела:</p>
+<pre><code class="language-json">{&quot;result&quot;:&quot;TOO LARGE FILE&quot;}
+</code></pre>
+<p>Ответ при превышении лимита каталога:</p>
+<pre><code class="language-json">{&quot;result&quot;:&quot;Error on upload: File max size exceeded&quot;}
+</code></pre>
+<h2 id="успешный-ответ">Успешный ответ</h2>
+<p>Структура ответа:</p>
+<table>
+<thead>
+<tr>
+<th>Поле</th>
+<th>Значение</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>guid</code></td>
+<td>код файла, который передаётся в <code>GetFile</code> как <code>code</code></td>
+</tr>
+<tr>
+<td><code>url</code></td>
+<td>URL на скачивание, собранный из <code>ecm_getfile_prefix + guid</code></td>
+</tr>
+<tr>
+<td><code>id</code></td>
+<td>ID записи таблицы <code>files</code> в строковом виде</td>
+</tr>
+<tr>
+<td><code>result</code></td>
+<td><code>ok</code></td>
+</tr>
+<tr>
+<td><code>filename</code></td>
+<td>исходное имя файла; при upload-hook может быть пустым в текущей реализации</td>
+</tr>
+<tr>
+<td><code>restServiceOutput</code></td>
+<td>результат <code>on_upload_script</code>, если hook настроен</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h1 id="get-restapigetfile">GET /restapi/getfile</h1>
+<p>Endpoint находит файл по <code>files.code</code>, проверяет доступ при необходимости и отдаёт содержимое из локального диска либо S3.</p>
+<h2 id="основной-параметр">Основной параметр</h2>
+<table>
+<thead>
+<tr>
+<th>Параметр</th>
+<th style="text-align: right;">Обязательный</th>
+<th>Назначение</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>code</code></td>
+<td style="text-align: right;">да</td>
+<td><code>guid</code>, полученный от <code>/restapi/upload</code></td>
+</tr>
+</tbody>
+</table>
+<p>Пример:</p>
+<pre><code class="language-text">GET /restapi/getfile?code=contract_files-a132d462-6690-4ca0-a29c-345b1f38d1ef
+</code></pre>
+<h2 id="параметры-режима-ответа">Параметры режима ответа</h2>
+<table>
+<thead>
+<tr>
+<th>Параметр</th>
+<th>Значение</th>
+<th>Эффект</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>attachment</code></td>
+<td><code>true</code></td>
+<td>Добавляет <code>Content-Disposition: attachment; filename="..."</code></td>
+</tr>
+<tr>
+<td><code>inline</code></td>
+<td><code>true</code></td>
+<td>Добавляет <code>Content-Disposition: inline; filename="..."</code></td>
+</tr>
+<tr>
+<td><code>base64</code></td>
+<td><code>true</code></td>
+<td>Вместо бинарного содержимого отдаёт Base64-текст</td>
+</tr>
+<tr>
+<td><code>thumb</code></td>
+<td><code>120-0</code>, <code>240-0</code>, <code>360-0</code>, <code>480-0</code>, <code>1024-0</code></td>
+<td>Переключает локальный путь на файл миниатюры</td>
+</tr>
+<tr>
+<td><code>id</code></td>
+<td>произвольное</td>
+<td>Передаётся в <code>on_read_script</code>; на выбор файла не влияет</td>
+</tr>
+</tbody>
+</table>
+<p>Если одновременно передать <code>attachment=true</code> и <code>inline=true</code>, в текущем коде приоритет имеет <code>attachment</code>.</p>
+<h2 id="скачать-файл">Скачать файл</h2>
+<pre><code class="language-bash">curl -L \
+  &quot;https://example.kz/restapi/getfile?code=&lt;guid&gt;&amp;attachment=true&quot; \
   -o contract.pdf
-
-# Inline
-/restapi/getfile?code=&lt;guid&gt;&amp;inline=true
-
-# Base64
-/restapi/getfile?code=&lt;guid&gt;&amp;base64=true
-
-# Thumbnail
-/restapi/getfile?code=&lt;guid&gt;&amp;thumb=120-0</code></pre>
-        <p>Если одновременно указаны <code>attachment=true</code> и <code>inline=true</code>, код сначала проверяет attachment, поэтому он имеет приоритет.</p>
-        <h3>HTTP headers</h3>
-        <pre><code>Content-Type: &lt;mime из file_types&gt;
-Etag: "&lt;md5 от file_id&gt;"
-Last-Modified: &lt;created_at&gt;
-Content-Disposition: attachment|inline; filename="..."</code></pre>
-        <div class="doc-note"><code>Content-Length</code> в предоставленном <code>GetFile</code> закомментирован и не выставляется.</div>
-      </section>
-
-      <section id="getfile2">
-        <h2>GET /restapi/getfile2/:filename</h2>
-        <p>Маршрут вызывает тот же <code>GetFile</code>. В предоставленном обработчике параметр <code>:filename</code> из <code>httprouter.Params</code> не читается — выбор файла всё равно выполняется по <code>?code=...</code>.</p>
-        <pre><code>/restapi/getfile2/contract.pdf?code=&lt;guid&gt;&amp;inline=true</code></pre>
-        <div class="doc-note">Path filename можно использовать как человекочитаемую часть URL, но по показанному коду это не идентификатор файла.</div>
-      </section>
-
-      <section id="frontend">
-        <h2>DamuBPM Frontend</h2>
-        <p>Для upload нужен настоящий multipart. Надёжный вариант в JIT frontend — стандартный <code>FormData + fetch</code>; это не JSON Lua REST-service.</p>
-        <h3>HTML</h3>
-        <pre><code>&lt;input
+</code></pre>
+<h2 id="показать-pdfизображение-inline">Показать PDF/изображение inline</h2>
+<pre><code class="language-text">/restapi/getfile?code=&lt;guid&gt;&amp;inline=true
+</code></pre>
+<h2 id="base64">Base64</h2>
+<pre><code class="language-bash">curl \
+  &quot;https://example.kz/restapi/getfile?code=&lt;guid&gt;&amp;base64=true&quot;
+</code></pre>
+<p>Сервер сохраняет <code>Content-Type</code> исходного файла, поэтому клиенту следует учитывать, что тело при <code>base64=true</code> уже является текстовым Base64-представлением.</p>
+<h2 id="заголовки-ответа">Заголовки ответа</h2>
+<p><code>GetFile</code> формирует:</p>
+<pre><code class="language-text">Content-Type: &lt;mime из file_types&gt;
+Etag: &quot;&lt;md5 от file_id&gt;&quot;
+Last-Modified: &lt;created_at файла&gt;
+</code></pre>
+<p>Дополнительно может выставляться <code>Content-Disposition</code>.</p>
+<p><code>Content-Length</code> в предоставленном коде не выставляется.</p>
+<hr />
+<h1 id="get-restapigetfile2filename">GET /restapi/getfile2/:filename</h1>
+<p>Маршрут зарегистрирован так:</p>
+<pre><code class="language-text">GET /restapi/getfile2/:filename
+</code></pre>
+<p>но передаётся в тот же обработчик <code>GetFile</code>.</p>
+<p>По предоставленной реализации сам <code>GetFile</code> не читает <code>:filename</code> из <code>httprouter.Params</code> и всё равно ищет файл по query-параметру <code>code</code>.</p>
+<p>Поэтому безопасный вариант вызова:</p>
+<pre><code class="language-text">/restapi/getfile2/contract.pdf?code=&lt;guid&gt;&amp;inline=true
+</code></pre>
+<p><code>contract.pdf</code> здесь полезен для человекочитаемого URL, но идентификация файла в показанном обработчике выполняется через <code>code</code>.</p>
+<hr />
+<h1 id="примеры-для-damubpm-frontend">Примеры для DamuBPM Frontend</h1>
+<p>Для <code>/restapi/upload</code> нужен настоящий multipart-запрос. Так как предоставленный endpoint не является обычным JSON Lua REST-service, надёжный клиентский вариант — стандартный Browser API <code>FormData + fetch</code>.</p>
+<h2 id="html">HTML</h2>
+<pre><code class="language-html">&lt;input
     #fileInput
-    type="file"
-    (change)="onFileSelected($event)"&gt;
+    type=&quot;file&quot;
+    (change)=&quot;onFileSelected($event)&quot;&gt;
 
 &lt;button
-    type="button"
-    (click)="uploadSelected()"
-    [disabled]="!selectedFile || uploading"&gt;
+    type=&quot;button&quot;
+    (click)=&quot;uploadSelected()&quot;
+    [disabled]=&quot;!selectedFile || uploading&quot;&gt;
     Загрузить
-&lt;/button&gt;</code></pre>
-        <h3>JIT logic</h3>
-        <pre><code>selectedFile = null;
+&lt;/button&gt;
+</code></pre>
+<h2 id="jit-logic">JIT logic</h2>
+<pre><code class="language-javascript">selectedFile = null;
 uploading = false;
 uploadedFile = null;
 
@@ -348,9 +394,23 @@ async uploadSelected() {
     } finally {
         this.uploading = false;
     }
-}</code></pre>
-        <h3>URL helpers</h3>
-        <pre><code>fileUrl(guid) {
+}
+</code></pre>
+<h2 id="загрузка-с-idref">Загрузка с idref</h2>
+<pre><code class="language-javascript">const form = new FormData();
+form.append('dir', 'contract_files');
+form.append('idref', String(this.contractId));
+form.append('id', String(this.contractId));
+form.append('file', this.selectedFile, this.selectedFile.name);
+
+const response = await fetch('/restapi/upload', {
+    method: 'POST',
+    body: form,
+    credentials: 'same-origin'
+});
+</code></pre>
+<h2 id="построение-url">Построение URL</h2>
+<pre><code class="language-javascript">fileUrl(guid) {
     return '/restapi/getfile?code=' + encodeURIComponent(guid);
 }
 
@@ -364,151 +424,270 @@ inlineUrl(guid) {
 
 thumbUrl(guid, size) {
     return this.fileUrl(guid) + '&amp;thumb=' + encodeURIComponent(size);
-}</code></pre>
-      </section>
-
-      <section id="storage">
-        <h2>Local / S3 storage</h2>
-        <div class="doc-grid">
-          <div class="doc-card">
-            <h3>Локальный диск</h3>
-            <p>Путь собирается из <code>dirs.unix_path</code>/<code>win_path</code>, date/path_expr и сформированного filepath. Файл создаётся с mode <code>0600</code>.</p>
-          </div>
-          <div class="doc-card">
-            <h3>S3-compatible</h3>
-            <p>Используются <code>endpoint</code>, <code>bucket</code>, <code>access_key_id</code>, <code>secret_access_key</code>, <code>usessl</code>. Ключи с префиксом <code>DAMU_S3</code> читаются из environment.</p>
-          </div>
-        </div>
-        <p>Обычная S3-загрузка выполняется через <code>PutObject</code>; скачивание — через <code>GetObject</code> и копирование в HTTP response.</p>
-      </section>
-
-      <section id="hooks">
-        <h2>Hooks каталогов</h2>
-        <div class="doc-grid">
-          <div class="doc-card">
-            <h3>on_upload_script</h3>
-            <p>После сохранения и INSERT получает:</p>
-            <pre><code>id
+}
+</code></pre>
+<h2 id="открыть-файл">Открыть файл</h2>
+<pre><code class="language-javascript">openFile(guid) {
+    window.open(this.inlineUrl(guid), '_blank');
+}
+</code></pre>
+<h2 id="скачать-файл_1">Скачать файл</h2>
+<pre><code class="language-javascript">downloadFile(guid) {
+    window.location.href = this.downloadUrl(guid);
+}
+</code></pre>
+<h2 id="показать-изображение">Показать изображение</h2>
+<pre><code class="language-html">&lt;img
+    *ngIf=&quot;uploadedFile?.guid&quot;
+    [src]=&quot;thumbUrl(uploadedFile.guid, '120-0')&quot;
+    alt=&quot;preview&quot;&gt;
+</code></pre>
+<hr />
+<h1 id="локальное-и-s3-хранилище">Локальное и S3-хранилище</h1>
+<p>Тип хранения определяется настройками каталога и записывается в <code>files</code>.</p>
+<h2 id="локальный-диск">Локальный диск</h2>
+<p>Физический путь строится из:</p>
+<pre><code class="language-text">dirs.unix_path / dirs.win_path
++
+path_expr или дата
++
+сформированный filepath
+</code></pre>
+<p>Файл создаётся с правами <code>0600</code>.</p>
+<h2 id="s3-совместимое-хранилище">S3-совместимое хранилище</h2>
+<p>Используются настройки <code>s3bucket</code>:</p>
+<pre><code class="language-text">endpoint
+bucket
+access_key_id
+secret_access_key
+usessl
+</code></pre>
+<p>Если <code>access_key_id</code> или <code>secret_access_key</code> начинается с <code>DAMU_S3</code>, значение читается из одноимённой переменной окружения.</p>
+<p>При обычной бинарной загрузке содержимое передаётся через <code>PutObject</code>.</p>
+<p>При скачивании используется <code>GetObject</code>, после чего данные копируются в HTTP response.</p>
+<hr />
+<h1 id="hooks-каталогов">Hooks каталогов</h1>
+<h2 id="on_upload_script">on_upload_script</h2>
+<p>Если у <code>dirs</code> заполнен <code>on_upload_script</code>, после записи файла и INSERT в <code>files</code> запускается Lua service script.</p>
+<p>В <code>request.input</code> передаются:</p>
+<pre><code class="language-text">id
 idref
 fileName
 uuid
 origFileName
-fileURL</code></pre>
-            <p>Результат возвращается клиенту в <code>restServiceOutput</code>.</p>
-          </div>
-          <div class="doc-card">
-            <h3>on_read_script</h3>
-            <p>После выдачи содержимого получает:</p>
-            <pre><code>id
-fileName</code></pre>
-            <p>Подходит для аудита чтения. Не стоит использовать для изменения уже начатого HTTP response.</p>
-          </div>
-        </div>
-      </section>
-
-      <section id="access">
-        <h2>Права доступа</h2>
-        <p>Если <code>dirs.access_control != 0</code>, <code>GetFile</code> выполняет grant check для entity <code>files</code> и текущего пользователя. При отсутствии права выдача прекращается с <code>Access Denied To File</code>.</p>
-        <div class="doc-warning">Внутри предоставленного <code>Upload</code> отдельного вызова <code>DetailEntityGrantCheck</code> нет. Доступ к upload endpoint должен обеспечиваться общим auth/middleware и правилами приложения.</div>
-      </section>
-
-      <section id="thumbs">
-        <h2>Миниатюры изображений</h2>
-        <p>Для локально сохранённых <code>JPG/JPEG/JFIF/PNG</code> upload генерирует JPEG-preview:</p>
-        <pre><code>120
+fileURL
+</code></pre>
+<p>Где:</p>
+<ul>
+<li><code>uuid</code> — <code>guid</code> файла;</li>
+<li><code>fileURL</code> — URL, собранный через <code>ecm_getfile_prefix</code>;</li>
+<li><code>origFileName</code> в текущей реализации содержит временный путь с исходным именем, а не только basename.</li>
+</ul>
+<p>Результат hook возвращается клиенту в:</p>
+<pre><code class="language-json">&quot;restServiceOutput&quot;: ...
+</code></pre>
+<h2 id="on_read_script">on_read_script</h2>
+<p>После выдачи файла может запускаться <code>on_read_script</code> каталога.</p>
+<p>В <code>request.input</code> передаются:</p>
+<pre><code class="language-text">id
+fileName
+</code></pre>
+<p><code>id</code> берётся из query-параметра <code>id</code> вызова <code>GetFile</code>.</p>
+<p>Такой hook хорошо подходит для аудита/логирования факта чтения. В текущей реализации он запускается уже после записи содержимого файла в HTTP response, поэтому использовать его для изменения самого ответа не следует.</p>
+<hr />
+<h1 id="права-доступа-и-заголовки">Права доступа и заголовки</h1>
+<p><code>GetFile</code> читает <code>dirs.access_control</code>.</p>
+<p>Если значение не равно <code>0</code>, выполняется:</p>
+<pre><code class="language-text">DetailEntityGrantCheck(..., &quot;files&quot;, file_id, current_user_id)
+</code></pre>
+<p>При отсутствии прав выдача прекращается с ошибкой <code>Access Denied To File</code>.</p>
+<p>То есть файл из защищённого каталога нельзя считать только по знанию <code>guid</code>, если серверная проверка прав для этой записи не пройдена.</p>
+<p>В предоставленном <code>Upload</code> аналогичного вызова <code>DetailEntityGrantCheck</code> внутри функции нет. Поэтому права на сам endpoint загрузки должны дополнительно обеспечиваться общим механизмом авторизации/маршрутизации DamuBPM и настройками приложения.</p>
+<hr />
+<h1 id="миниатюры-изображений">Миниатюры изображений</h1>
+<p>При локальной загрузке для форматов:</p>
+<pre><code class="language-text">JPG
+JPEG
+JFIF
+PNG
+</code></pre>
+<p>вызывается генерация JPEG-превью.</p>
+<p>Текущий <code>Upload</code> создаёт:</p>
+<pre><code class="language-text">120
 240
 320
 480
-1024</code></pre>
-        <p>Формат имени: <code>&lt;physical_file&gt;-thumb-&lt;width&gt;-0.jpg</code>.</p>
-        <div class="doc-warning"><strong>S3:</strong> в показанном коде <code>thumbImageAll</code> вызывается только для локальной ветки.</div>
-      </section>
-
-      <section id="errors">
-        <h2>Ошибки и диагностика</h2>
-        <div class="doc-table-wrap"><table>
-          <thead><tr><th>Ситуация</th><th>Ответ</th></tr></thead>
-          <tbody>
-            <tr><td>dir отсутствует</td><td><code>406</code> — <code>dir is required field</code></td></tr>
-            <tr><td>Request &gt; 2 GB</td><td><code>406</code> — <code>TOO LARGE FILE</code></td></tr>
-            <tr><td>Недопустимое имя</td><td><code>406</code> — <code>INCORRECT FILENAME</code></td></tr>
-            <tr><td>Тип запрещён</td><td><code>406</code> — <code>It is forbidden to upload a file with this type</code></td></tr>
-            <tr><td>max_size_byte превышен</td><td><code>406</code> — <code>File max size exceeded</code></td></tr>
-            <tr><td>S3 create/upload error</td><td><code>500</code> с текстом ошибки</td></tr>
-            <tr><td>Нет grant на файл</td><td><code>Access Denied To File</code> через общий error handler</td></tr>
-          </tbody>
-        </table></div>
-        <div class="doc-note">Клиенту лучше проверять <code>response.ok</code>, HTTP status и поле <code>result</code>, а не только факт получения JSON.</div>
-      </section>
-
-      <section id="issues">
-        <h2>Нюансы текущей реализации</h2>
-        <div class="doc-card">
-          <div class="issue"><div class="issue-n">1</div><div><strong>Thumbnail 320 / 360.</strong><br>Upload создаёт <code>320-0</code>, а предоставленный GetFile распознаёт <code>360-0</code>. Эти значения нужно синхронизировать.</div></div>
-          <div class="issue"><div class="issue-n">2</div><div><strong>SQL typo при FeatureFilesIdRef + FeatureFileSize.</strong><br>В INSERT присутствует <code>created_by.filesize</code>; по смыслу должно быть <code>created_by,filesize</code>.</div></div>
-          <div class="issue"><div class="issue-n">3</div><div><strong>max_size_byte проверяется после записи.</strong><br>При отказе возможен физический orphan-файл без записи в <code>files</code>.</div></div>
-          <div class="issue"><div class="issue-n">4</div><div><strong>Base64 + S3 stream.</strong><br>В предоставленной ветке raw stream сначала вычитывается в buffer, после чего decoder читает тот же stream. До исправления используйте обычный binary multipart для S3.</div></div>
-          <div class="issue"><div class="issue-n">5</div><div><strong>S3 TLS.</strong><br>Transport создаётся с <code>InsecureSkipVerify: true</code>. Для production лучше включить валидацию сертификата.</div></div>
-          <div class="issue"><div class="issue-n">6</div><div><strong>Local download загружает весь файл в RAM.</strong><br><code>ioutil.ReadFile</code> удобен, но для крупных файлов лучше потоковая отдача и при необходимости Range support.</div></div>
-          <div class="issue"><div class="issue-n">7</div><div><strong>on_read_script запускается после body.</strong><br>Используйте его как audit hook, а не как способ управлять выдаваемым response.</div></div>
-          <div class="issue"><div class="issue-n">8</div><div><strong>Нет явного error response при отсутствии multipart file.</strong><br>Ошибка <code>FormFile("file")</code> только печатается. Полезно возвращать единый <code>400</code> JSON.</div></div>
-        </div>
-      </section>
-
-      <section id="checklist">
-        <h2>Чек-лист интеграции</h2>
-        <ol class="checklist">
-          <li>Проверить каталог <code>dirs</code> и его storage settings.</li>
-          <li>Проверить allowed file types и <code>max_size_byte</code>.</li>
-          <li>Отправлять upload как multipart <code>dir + file</code>.</li>
-          <li>Сохранять <code>response.guid</code> как идентификатор файла.</li>
-          <li>При необходимости передавать <code>idref</code>.</li>
-          <li>Скачивать через <code>?code=&lt;guid&gt;</code>.</li>
-          <li>Использовать <code>attachment=true</code> или <code>inline=true</code> по сценарию.</li>
-          <li>Для audit включать hooks каталога.</li>
-          <li>Проверить thumbnail mismatch до использования 320/360.</li>
-          <li>Для S3 до исправления не использовать base64 transfer encoding.</li>
-        </ol>
-      </section>
-
-      <section id="index-link">
-        <h2>Добавление ссылки в index.html</h2>
-        <p>На главной странице справочника добавьте ссылку:</p>
-        <pre><code>&lt;a href="damubpm_file_api_guide.html"&gt;
+1024
+</code></pre>
+<p>Имена:</p>
+<pre><code class="language-text">&lt;physical_file&gt;-thumb-120-0.jpg
+&lt;physical_file&gt;-thumb-240-0.jpg
+...
+</code></pre>
+<p>Для S3-ветки <code>thumbImageAll</code> не вызывается.</p>
+<hr />
+<h1 id="ошибки-и-диагностика">Ошибки и диагностика</h1>
+<table>
+<thead>
+<tr>
+<th>Ситуация</th>
+<th>Ответ / поведение</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>dir</code> не передан</td>
+<td><code>406</code>, <code>{"result":"dir is required field"}</code></td>
+</tr>
+<tr>
+<td>Размер запроса &gt; 2 000 000 000</td>
+<td><code>406</code>, <code>TOO LARGE FILE</code></td>
+</tr>
+<tr>
+<td>Недопустимое имя</td>
+<td><code>406</code>, <code>INCORRECT FILENAME</code></td>
+</tr>
+<tr>
+<td>Тип запрещён каталогом</td>
+<td><code>406</code>, <code>It is forbidden to upload a file with this type</code></td>
+</tr>
+<tr>
+<td>Превышен <code>max_size_byte</code></td>
+<td><code>406</code>, <code>Error on upload: File max size exceeded</code></td>
+</tr>
+<tr>
+<td>Ошибка S3 клиента/PutObject</td>
+<td><code>500</code> с текстом ошибки</td>
+</tr>
+<tr>
+<td>Нет доступа к защищённому файлу</td>
+<td><code>Access Denied To File</code> через общий обработчик ошибок</td>
+</tr>
+</tbody>
+</table>
+<p>Клиенту рекомендуется всегда проверять одновременно:</p>
+<pre><code class="language-text">response.ok
+HTTP status
+JSON.result
+</code></pre>
+<hr />
+<h1 id="важные-замечания-по-текущей-реализации">Важные замечания по текущей реализации</h1>
+<p>Ниже — не контракт API, а найденные особенности конкретного предоставленного кода.</p>
+<h2 id="1-несоответствие-размера-320-360">1. Несоответствие размера 320 / 360</h2>
+<p><code>Upload.thumbImageAll()</code> создаёт миниатюру <code>320-0</code>, а предоставленный <code>GetFile</code> распознаёт <code>thumb=360-0</code>.</p>
+<p>Следствие:</p>
+<ul>
+<li><code>thumb=360-0</code> пытается открыть файл, который стандартная загрузка не создаёт;</li>
+<li><code>thumb=320-0</code> не обрабатывается веткой <code>GetFile</code> и, вероятно, вернёт оригинал.</li>
+</ul>
+<p>Рекомендуется привести обе стороны к одному размеру.</p>
+<h2 id="2-sql-опечатка-при-featurefilesidref-featurefilesize">2. SQL-опечатка при FeatureFilesIdRef + FeatureFileSize</h2>
+<p>В одной ветке INSERT присутствует:</p>
+<pre><code class="language-text">created_by.filesize
+</code></pre>
+<p>в списке колонок. По смыслу должно быть две колонки:</p>
+<pre><code class="language-text">created_by,filesize
+</code></pre>
+<p>Иначе комбинация <code>FeatureFilesIdRef=true</code>, непустой <code>idref</code> и <code>FeatureFileSize=true</code> может приводить к SQL-ошибке.</p>
+<h2 id="3-max_size_byte-проверяется-после-физической-записи">3. max_size_byte проверяется после физической записи</h2>
+<p>Сначала файл уже записывается на диск/S3, и только затем проверяется <code>dirs.max_size_byte</code>.</p>
+<p>При превышении лимита функция возвращает ошибку до INSERT в <code>files</code>, но физически созданный объект в показанном коде не удаляется. Возможны orphan-файлы.</p>
+<h2 id="4-base64-s3-требует-исправленияпроверки">4. Base64 + S3 требует исправления/проверки</h2>
+<p>В ветке <code>Content-Transfer-Encoding: base64</code> для S3 исходный <code>file</code> сначала копируется в буфер, а затем <code>PutObject</code> получает decoder, читающий тот же уже использованный stream. Такой путь выглядит некорректным.</p>
+<p>Для S3 рекомендуется использовать обычную бинарную multipart-загрузку до исправления этой ветки.</p>
+<h2 id="5-проверка-tls-s3-отключена">5. Проверка TLS S3 отключена</h2>
+<p>Создаваемый transport использует <code>InsecureSkipVerify: true</code>.</p>
+<p>Для production лучше валидировать сертификат S3 endpoint либо сделать этот режим явно конфигурируемым.</p>
+<h2 id="6-локальное-скачивание-читает-весь-файл-в-память">6. Локальное скачивание читает весь файл в память</h2>
+<p>Локальная ветка использует <code>ioutil.ReadFile(fullfileName)</code>, а затем <code>w.Write(b)</code>.</p>
+<p>Для крупных файлов эффективнее потоковая отдача через <code>os.Open</code> + <code>io.Copy</code>/<code>http.ServeContent</code>, особенно если нужны большие файлы и Range/resume.</p>
+<h2 id="7-on_read_script-запускается-после-выдачи-тела">7. on_read_script запускается после выдачи тела</h2>
+<p>Hook полезен для логирования, но HTTP response к этому моменту уже начат/отправлен. Ошибка hook не может надёжно заменить ранее выданный ответ.</p>
+<h2 id="8-отсутствующий-multipart-file-обрабатывается-неявно">8. Отсутствующий multipart <code>file</code> обрабатывается неявно</h2>
+<p>При ошибке <code>r.FormFile("file")</code> код только печатает ошибку и делает <code>return</code>, не задавая явный HTTP status/JSON. Клиент может получить неинформативный ответ. Лучше вернуть <code>400 Bad Request</code> с единым JSON-форматом.</p>
+<hr />
+<h1 id="чек-лист-интеграции">Чек-лист интеграции</h1>
+<ol>
+<li>Создайте/проверьте запись каталога в <code>dirs</code>.</li>
+<li>Проверьте <code>unix_path</code>/<code>win_path</code> или S3-настройки.</li>
+<li>Настройте разрешённые типы через <code>allowed_ftg_id</code>, если требуется.</li>
+<li>Настройте <code>max_size_byte</code>, если включён <code>FeatureFileSize</code>.</li>
+<li>Отправляйте <code>POST /restapi/upload</code> как <code>multipart/form-data</code>.</li>
+<li>Всегда передавайте <code>dir</code> и multipart part <code>file</code>.</li>
+<li>После успеха храните <code>response.guid</code> рядом с бизнес-объектом.</li>
+<li>Для связи с объектом используйте <code>idref</code>, если <code>FeatureFilesIdRef</code> включён.</li>
+<li>Для выдачи используйте <code>/restapi/getfile?code=&lt;guid&gt;</code>.</li>
+<li>Для скачивания добавляйте <code>attachment=true</code>.</li>
+<li>Для просмотра добавляйте <code>inline=true</code>.</li>
+<li>Для защищённых каталогов проверьте права на <code>files</code>.</li>
+<li>Если нужен audit, используйте <code>on_upload_script</code> / <code>on_read_script</code>.</li>
+<li>До исправления thumbnail mismatch не полагайтесь на <code>360-0</code> без проверки.</li>
+<li>Для S3 используйте обычный бинарный multipart, а не <code>Content-Transfer-Encoding: base64</code>.</li>
+</ol>
+<hr />
+<h1 id="добавление-ссылки-в-indexhtml">Добавление ссылки в index.html</h1>
+<p>Карточка/ссылка на этот справочник:</p>
+<pre><code class="language-html">&lt;a href=&quot;damubpm_file_api_guide.html&quot;&gt;
     Файлы: загрузка и скачивание
-&lt;/a&gt;</code></pre>
-        <p>Либо карточку:</p>
-        <pre><code>&lt;a class="guide-card" href="damubpm_file_api_guide.html"&gt;
+&lt;/a&gt;
+</code></pre>
+<p>Если главная страница построена карточками:</p>
+<pre><code class="language-html">&lt;a class=&quot;guide-card&quot; href=&quot;damubpm_file_api_guide.html&quot;&gt;
     &lt;strong&gt;File API&lt;/strong&gt;
     &lt;span&gt;Загрузка, скачивание, S3, Base64, thumbnails и hooks&lt;/span&gt;
-&lt;/a&gt;</code></pre>
-        <div class="doc-note">Эта страница уже содержит переход <a href="index.html">← Вернуться на Главную</a>.</div>
-      </section>
+&lt;/a&gt;
+</code></pre>
+<p>На самой странице справочника используйте:</p>
+<pre><code class="language-html">&lt;a href=&quot;index.html&quot;&gt;← Вернуться на Главную&lt;/a&gt;
+</code></pre>
+<hr />
+<h1 id="короткая-памятка">Короткая памятка</h1>
+<pre><code class="language-text">UPLOAD
+POST /restapi/upload
+multipart: dir + file [+ idref] [+ id]
+→ response.guid
 
-      <footer class="doc-footer">
-        DamuBPM Developer Guide • File API • Документация составлена по предоставленным исходникам Upload/GetFile.
-      </footer>
-    </div>
-  </main>
-</div>
-<script>
-  document.querySelectorAll('pre').forEach(function(pre) {
-    var button = document.createElement('button');
-    button.className = 'copy-btn';
-    button.type = 'button';
-    button.textContent = 'Copy';
-    button.addEventListener('click', async function() {
-      var code = pre.querySelector('code');
-      try {
-        await navigator.clipboard.writeText(code ? code.innerText : pre.innerText);
-        button.textContent = 'Copied';
-        setTimeout(function(){ button.textContent = 'Copy'; }, 1200);
-      } catch (e) {
-        button.textContent = 'Select';
-      }
-    });
-    pre.appendChild(button);
-  });
-</script>
-</body>
-</html>
+DOWNLOAD
+GET /restapi/getfile?code=&lt;response.guid&gt;
+
+DOWNLOAD AS FILE
+GET /restapi/getfile?code=&lt;guid&gt;&amp;attachment=true
+
+INLINE
+GET /restapi/getfile?code=&lt;guid&gt;&amp;inline=true
+
+BASE64
+GET /restapi/getfile?code=&lt;guid&gt;&amp;base64=true
+
+THUMB
+GET /restapi/getfile?code=&lt;guid&gt;&amp;thumb=120-0
+</code></pre></article></div><script src="search-index.js"></script><script>
+(function(){
+var INDEX = window.SEARCH_INDEX || [];
+var input = document.getElementById('q'), box = document.getElementById('res'), sel = -1;
+function norm(s){return (s||'').toLowerCase().replace(/ё/g,'е');}
+function esc(s){return s.replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
+function snippet(text, q){var t=norm(text),i=t.indexOf(q);if(i<0)return esc(text.slice(0,120));var a=Math.max(0,i-50),s=text.slice(a,i+q.length+70);var j=norm(s).indexOf(q);return (a?'…':'')+esc(s.slice(0,j))+'<b>'+esc(s.slice(j,j+q.length))+'</b>'+esc(s.slice(j+q.length))+'…';}
+function search(){
+  var q=norm(input.value.trim());sel=-1;
+  if(q.length<2){box.classList.remove('open');box.innerHTML='';return;}
+  var words=q.split(/\s+/),out=[];
+  INDEX.forEach(function(s){var hay=norm(s.doc+' '+s.title+' '+s.text);if(words.every(function(w){return hay.indexOf(w)>=0;})){var sc=norm(s.title).indexOf(words[0])>=0?2:1;out.push({s:s,sc:sc});}});
+  out.sort(function(a,b){return b.sc-a.sc;});
+  box.innerHTML=out.length?out.slice(0,40).map(function(o){return '<a href="'+o.s.url+'?q='+encodeURIComponent(input.value.trim())+'#'+o.s.id+'">'+esc(o.s.title)+'<small>'+esc(o.s.doc)+' · '+snippet(o.s.text,words[0])+'</small></a>';}).join(''):'<div class="none">Ничего не найдено</div>';
+  box.classList.add('open');
+}
+input.addEventListener('input',search);
+input.addEventListener('keydown',function(e){var items=box.querySelectorAll('a');if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();sel=Math.max(0,Math.min(items.length-1,sel+(e.key==='ArrowDown'?1:-1)));items.forEach(function(a,i){a.classList.toggle('sel',i===sel);});if(items[sel])items[sel].scrollIntoView({block:'nearest'});}
+  if(e.key==='Enter'&&items.length){location.href=(items[sel>=0?sel:0]).href;}if(e.key==='Escape'){box.classList.remove('open');input.blur();}});
+document.addEventListener('click',function(e){if(!e.target.closest('.search'))box.classList.remove('open');});
+document.addEventListener('keydown',function(e){if(e.key==='/'&&document.activeElement!==input){e.preventDefault();input.focus();}});
+var art=document.querySelector('article');var pq=new URLSearchParams(location.search).get('q');
+if(art&&pq){input.value=pq;var w=norm(pq).split(/\s+/).filter(function(x){return x.length>1;});var walker=document.createTreeWalker(art,NodeFilter.SHOW_TEXT,null),nodes=[],n;while(n=walker.nextNode())nodes.push(n);var cnt=0,first=null;
+  nodes.forEach(function(node){var t=node.nodeValue,lt=norm(t),hits=[];w.forEach(function(x){var i=0;while((i=lt.indexOf(x,i))>=0){hits.push([i,i+x.length]);i+=x.length;}});if(!hits.length)return;hits.sort(function(a,b){return a[0]-b[0];});
+    var frag=document.createDocumentFragment(),pos=0;hits.forEach(function(h){if(h[0]<pos)return;frag.appendChild(document.createTextNode(t.slice(pos,h[0])));var m=document.createElement('mark');m.textContent=t.slice(h[0],h[1]);frag.appendChild(m);if(!first)first=m;cnt++;pos=h[1];});frag.appendChild(document.createTextNode(t.slice(pos)));node.parentNode.replaceChild(frag,node);});
+  var ph=document.getElementById('pagehits');if(ph)ph.textContent=cnt?('Совпадений на странице: '+cnt+' · «'+pq+'»'):'';
+  if(!location.hash&&first)first.scrollIntoView({block:'center'});}
+if(location.hash){var t=document.getElementById(decodeURIComponent(location.hash.slice(1)));if(t){t.classList.add('hit');setTimeout(function(){t.classList.remove('hit');},2500);}}
+})();
+</script></body></html>

@@ -1,0 +1,29 @@
+{
+  "_comment": "Страницы help, которые собираются из damubpm/skills/references/*.md. Править md в skills, затем запускать tools/build_help.py. Страницы не из списка сделаны вручную и в сборку не входят.",
+  "groups": {
+    "pitfalls": {
+      "title": "DamuBPM: подводные камни",
+      "pages": ["damubpm_lua_runtime_pitfalls.html", "damubpm_mcp_tooling_pitfalls.html", "damubpm_jit_angular_pitfalls.html"]
+    },
+    "platform": {
+      "title": "DamuBPM: платформа",
+      "pages": ["damubpm_lua_contexts_guide.html", "damubpm_http_routes_guide.html", "damubpm_microservice_guide.html"]
+    }
+  },
+  "pages": [
+    {"md": "damubpm_lua_runtime_pitfalls.md", "html": "damubpm_lua_runtime_pitfalls.html", "short": "Lua: рантайм", "group": "pitfalls"},
+    {"md": "damubpm_mcp_tooling_pitfalls.md", "html": "damubpm_mcp_tooling_pitfalls.html", "short": "MCP: инструменты и деплой", "group": "pitfalls"},
+    {"md": "damubpm_jit_angular_pitfalls.md", "html": "damubpm_jit_angular_pitfalls.html", "short": "JIT Angular", "group": "pitfalls"},
+    {"md": "damubpm_lua_contexts_guide.md", "html": "damubpm_lua_contexts_guide.html", "short": "Контексты Lua", "group": "platform"},
+    {"md": "damubpm_http_routes_guide.md", "html": "damubpm_http_routes_guide.html", "short": "HTTP-маршруты", "group": "platform"},
+    {"md": "damubpm_microservice_guide.md", "html": "damubpm_microservice_guide.html", "short": "Микросервис", "group": "platform"},
+    {"md": "damubpm_approval_requests_guide.md", "html": "damubpm_approval_requests_guide.html", "short": "Заявки с согласованием"},
+    {"md": "damubpm_crud_jit_guide.md", "html": "damubpm_crud_jit_guide.html", "short": "CRUD в JIT"},
+    {"md": "damubpm_detail_page_blocks_guide.md", "html": "damubpm_detail_page_blocks_guide.html", "short": "Блоки details-страниц"},
+    {"md": "damubpm_file_api_guide.md", "html": "damubpm_file_api_guide.html", "short": "Файлы"},
+    {"md": "damubpm_widget_developer_guide.md", "html": "damubpm_widget_developer_guide.html", "short": "Виджеты"},
+    {"md": "damubpm_bpm_lua_guide.md", "html": "damubpm_bpm_lua_guide.html", "short": "Lua в БП"},
+    {"md": "parse_template.md", "html": "parse_template.html", "short": "ParseTemplate"},
+    {"md": "damubpm_grants_guide.md", "html": "damubpm_grants.html", "short": "Права доступа"}
+  ]
+}

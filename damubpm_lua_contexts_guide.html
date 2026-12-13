@@ -1,0 +1,304 @@
+<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Контексты выполнения Lua в DamuBPM</title><style>
+:root{--bg:#f4f5f9;--card:#fff;--ink:#171a2b;--muted:#5d6377;--line:#e1e4ec;--accent:#5b4ee6;--accent-soft:#eeecfd;--code:#151726;--code-ink:#e3e6f5;--mark:#ffe58a}
+@media (prefers-color-scheme:dark){:root{--bg:#0d0f19;--card:#151826;--ink:#e8eaf4;--muted:#a0a6bd;--line:#282d42;--accent:#9a90ff;--accent-soft:rgba(154,144,255,.15);--code:#0a0c15;--mark:#7a5d00}}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.6 Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+a{color:var(--accent)}
+.top{position:sticky;top:0;z-index:10;background:var(--card);border-bottom:1px solid var(--line);padding:10px 20px;display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.top .home{font-weight:700;text-decoration:none;color:var(--ink);display:flex;gap:8px;align-items:center}
+.top .home i{width:28px;height:28px;border-radius:8px;background:var(--accent);color:#fff;display:grid;place-items:center;font-style:normal;font-size:14px}
+.top nav{display:flex;gap:4px;flex-wrap:wrap}.top nav a{padding:5px 10px;border-radius:8px;text-decoration:none;color:var(--muted);font-size:13.5px}
+.top nav a.on,.top nav a:hover{background:var(--accent-soft);color:var(--accent)}
+.search{margin-left:auto;position:relative;min-width:260px;flex:0 1 380px}
+.search input{width:100%;padding:8px 12px 8px 34px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font:inherit;outline:none}
+.search input:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+.search::before{content:"⌕";position:absolute;left:11px;top:50%;transform:translateY(-52%);color:var(--muted);font-size:17px}
+.results{position:absolute;right:0;left:0;top:calc(100% + 6px);background:var(--card);border:1px solid var(--line);border-radius:12px;box-shadow:0 16px 40px rgba(0,0,0,.15);max-height:70vh;overflow:auto;display:none}
+.results.open{display:block}.results a{display:block;padding:10px 14px;text-decoration:none;color:var(--ink);border-bottom:1px solid var(--line)}
+.results a:hover,.results a.sel{background:var(--accent-soft)}.results small{display:block;color:var(--muted);font-size:12.5px}.results b{color:var(--accent);font-weight:600}
+.results .none{padding:14px;color:var(--muted)}
+.wrap{max-width:1180px;margin:0 auto;padding:24px 20px 60px;display:grid;grid-template-columns:240px minmax(0,1fr);gap:28px}
+.toc{position:sticky;top:70px;align-self:start;max-height:calc(100vh - 90px);overflow:auto;font-size:13.5px}
+.toc b{display:block;color:var(--muted);font-size:11.5px;text-transform:uppercase;letter-spacing:.06em;margin-bottom:6px}
+.toc a{display:block;padding:4px 8px;border-left:2px solid var(--line);color:var(--muted);text-decoration:none}.toc a:hover{color:var(--ink);border-color:var(--accent)}
+article{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:28px 34px;min-width:0}
+article [id]{scroll-margin-top:76px}article h1{font-size:26px;margin:0 0 16px;letter-spacing:-.02em}article h2{font-size:19px;margin:30px 0 10px;padding-top:6px;border-top:1px solid var(--line)}
+article h2:first-of-type{border-top:0}
+code{font:12.5px/1.5 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;background:var(--accent-soft);padding:1px 5px;border-radius:5px}
+pre{background:var(--code);color:var(--code-ink);padding:14px 16px;border-radius:10px;overflow:auto}pre code{background:none;padding:0;color:inherit}
+table{border-collapse:collapse;width:100%;font-size:14px;margin:10px 0;display:block;overflow:auto}th,td{border:1px solid var(--line);padding:7px 10px;text-align:left;vertical-align:top}th{background:var(--bg)}
+mark{background:var(--mark);color:inherit;border-radius:3px;padding:0 1px}
+.hit{outline:2px solid var(--accent);outline-offset:4px;border-radius:4px}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:16px;margin-top:18px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;text-decoration:none;color:var(--ink);display:block}
+.card:hover{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}.card h3{margin:0 0 6px}.card p{margin:0;color:var(--muted);font-size:14px}.card span{display:inline-block;margin-top:10px;font-size:12.5px;color:var(--accent)}
+.hero{max-width:1180px;margin:0 auto;padding:28px 20px 60px}.hero h1{margin:0 0 6px;font-size:28px}.hero p{color:var(--muted);margin:0}
+.pagehits{font-size:13px;color:var(--muted);margin:-6px 0 14px}
+@media(max-width:860px){.wrap{grid-template-columns:1fr}.toc{display:none}article{padding:20px}.search{flex:1 1 100%}}
+</style></head><body><header class="top"><a class="home" href="index.html"><i>D</i>DamuBPM: платформа</a><nav><a href="damubpm_lua_contexts_guide.html" class=on>Контексты Lua</a><a href="damubpm_http_routes_guide.html">HTTP-маршруты</a><a href="damubpm_microservice_guide.html">Микросервис</a></nav><div class="search"><input id="q" type="search" placeholder="Поиск по всем разделам ( / )" autocomplete="off"><div class="results" id="res"></div></div></header><div class="wrap"><aside class="toc"><b>Содержание</b><a href="#1-три-набора-функций">1. Три набора функций</a><a href="#2-таблица-контекстов">2. Таблица контекстов</a><a href="#3-что-значит-флаг-транзакции">3. Что значит «флаг транзакции»</a><a href="#4-commit-и-rollback">4. Commit и Rollback</a><a href="#5-глобальные-переменные-по-контекстам">5. Глобальные переменные по контекстам</a><a href="#6-проверка-в-коде">6. Проверка в коде</a><a href="#7-связанные-справочники">7. Связанные справочники</a></aside><article><div class="pagehits" id="pagehits"></div><h1 id="контексты-выполнения-lua-в-damubpm">Контексты выполнения Lua в DamuBPM</h1>
+<p>Lua-код платформы запускается из разных мест: REST-сервис, точка бизнес-процесса, крон, WebSocket, SOAP, автозагрузка, микросервис. В каждом месте свой набор функций и свои правила транзакции. Отсюда большинство «загадочных» ошибок: <code>SAVEPOINT can only be used in transaction blocks</code>, <code>unexpected transaction status idle</code>, <code>attempt to call a nil value (global 'BPMSStartProcess')</code>.</p>
+<p>Справочник составлен по исходникам <code>kz.bapps/damu</code> (сборка 2.0.16): <code>restapi/utils/luautils/lua_api.go</code> (<code>RegisterAPI</code>), <code>bpmlua.go</code> (<code>RegisterBPMLUaAPI</code>), <code>serviceRestApi.go</code>, <code>bpmRestApi.go</code>, <code>soapRestAPI.go</code>, <code>ws/wsMsgToRoom.go</code>, <code>autoloads.go</code>, <code>MicroserviceRestApi.go</code>.</p>
+<h2 id="1-три-набора-функций">1. Три набора функций</h2>
+<table>
+<thead>
+<tr>
+<th>Набор</th>
+<th>Где регистрируется</th>
+<th>Что входит</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Общий API</td>
+<td><code>RegisterAPI</code></td>
+<td>Все функции из <a href="lua_api.html"><code>lua_api_quotes.md</code></a>, кроме двух наборов ниже, плюс <code>array</code>, модули <code>require("pkg/...")</code>, <code>dbrequire</code>.</td>
+</tr>
+<tr>
+<td>API бизнес-процессов</td>
+<td><code>RegisterBPMLUaAPI</code></td>
+<td><code>BPMSStartProcess</code>, <code>BPMSStartProcess2</code>, <code>BPMSRunManualTask</code>, <code>TerminateByInstanceId</code>, <code>DML</code>, <code>DMLI</code>, <code>Upsert</code>, <code>UpsertI</code>.</td>
+</tr>
+<tr>
+<td>Только REST</td>
+<td><code>RunLuaServiceScript</code></td>
+<td><code>Login</code>, <code>LoginAs</code>, <code>SendEmailOTP</code>, <code>CheckOTP</code> — им нужен HTTP-запрос и cookie-сессия.</td>
+</tr>
+</tbody>
+</table>
+<p>Лицензия только для чтения (флаг <code>R</code> в <code>DAMU_LICENSE</code>) убирает из общего API <code>SqlCall</code>, <code>SqlCallExtDb</code>, <code>SqlExec</code>, <code>SqlExec2</code>, <code>SqlExec3</code>, <code>SqlInsert</code>, а у процессов, запущенных через <code>BPMSStartProcess</code>, — весь API бизнес-процессов. Вызов отсутствующей функции даёт <code>attempt to call a nil value (global '…')</code>.</p>
+<h2 id="2-таблица-контекстов">2. Таблица контекстов</h2>
+<table>
+<thead>
+<tr>
+<th>Контекст</th>
+<th>Как запускается</th>
+<th>Общий API</th>
+<th>API БП</th>
+<th>Только REST</th>
+<th>Транзакция</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>REST-сервис</td>
+<td><code>/restapi/services/run/&lt;code&gt;</code> (GET, POST, PUT)</td>
+<td>да</td>
+<td>да</td>
+<td>да</td>
+<td>Если в <code>rest_services</code> есть колонка <code>is_transaction</code>, берётся она; иначе всегда в транзакции. Коммит после скрипта.</td>
+</tr>
+<tr>
+<td>MCP-сервис</td>
+<td><code>/restapi/services/mcp/&lt;code&gt;</code></td>
+<td>да</td>
+<td>да</td>
+<td>да</td>
+<td><code>rest_services.is_transaction</code>, по умолчанию 1.</td>
+</tr>
+<tr>
+<td>REST <code>?async=1</code></td>
+<td>тот же REST, ответ <code>ASYNC OK</code> сразу</td>
+<td>да</td>
+<td>да</td>
+<td>да</td>
+<td>Как у REST; скрипт выполняется в фоне с копией запроса.</td>
+</tr>
+<tr>
+<td>Точка БП (scriptTask, условия, события)</td>
+<td><code>/restapi/bpms/start</code>, <code>runUserTaskBy*</code>, <code>BPMSStartProcess*</code></td>
+<td>да</td>
+<td>да</td>
+<td>нет</td>
+<td>При старте — флаг <code>is_transaction</code> процесса; при продолжении задачи — флаг <code>is_transaction</code> точки.</td>
+</tr>
+<tr>
+<td>Триггер сущности (<code>entityEvent</code> и др.)</td>
+<td><code>update_v_1_1</code>, <code>DML</code></td>
+<td>да</td>
+<td>да</td>
+<td>нет</td>
+<td>Всегда с флагом транзакции (<code>true</code>).</td>
+</tr>
+<tr>
+<td>Крон</td>
+<td>таблица <code>crontab</code>, функция <code>Cron(...)</code></td>
+<td>да</td>
+<td>да</td>
+<td>нет</td>
+<td>Только при <code>DAMU_CRON_TRANSACTION=1</code>: <code>Begin</code>, в конце <code>Commit</code>; при ошибке Lua — откат. Без переменной каждый оператор фиксируется сразу.</td>
+</tr>
+<tr>
+<td>WebSocket-комната</td>
+<td>сообщение в <code>/restapi/ws/ServeMsgToRoom/:room</code> при <code>DAMUCRM_SCRIPT_ON_WS_ROOM=1</code></td>
+<td>да</td>
+<td>да</td>
+<td>нет</td>
+<td>Флаг транзакции — <code>DAMU_WSS_TRANSACTION=1</code>; без него работать как без транзакции.</td>
+</tr>
+<tr>
+<td>SOAP</td>
+<td><code>/restapi/soap/:soap</code></td>
+<td>да</td>
+<td>да</td>
+<td>нет</td>
+<td>Только при <code>DAMU_SOAP_TRANSACTION=1</code> (<code>Begin</code>, в конце фиксация или откат).</td>
+</tr>
+<tr>
+<td>Автозагрузка</td>
+<td>таблица <code>lua_autoloads</code> при старте сервера</td>
+<td>да</td>
+<td>да</td>
+<td>нет</td>
+<td>Только при <code>DAMU_AUTOLOAD_TRANSACTION=1</code> (<code>Begin</code>, в конце <code>Commit</code>).</td>
+</tr>
+<tr>
+<td>Колбэк Kafka</td>
+<td><code>KafkaReaderCreate*</code>, <code>KafkaFetchCreate2</code></td>
+<td>да</td>
+<td>да</td>
+<td>нет</td>
+<td>Как у скрипта, создавшего читателя; на каждое сообщение отдельная транзакция.</td>
+</tr>
+<tr>
+<td><code>RunParallel</code> и другие колбэки</td>
+<td>функции общего API</td>
+<td>да</td>
+<td>да</td>
+<td>нет</td>
+<td>Как у вызывающего скрипта.</td>
+</tr>
+<tr>
+<td>Lua-валидатор сущности</td>
+<td>сохранение записи</td>
+<td>да</td>
+<td>нет</td>
+<td>нет</td>
+<td>Флаг транзакции не передаётся (<code>false</code>).</td>
+</tr>
+<tr>
+<td>Хуки <code>pkg/frontend_delete_event</code>, <code>pkg/dml_error_event</code></td>
+<td><code>DAMU_ENABLE_FRONTEND_DELETE_HOOK=1</code>, <code>DAMU_DML_ERROR_HOOK=1</code></td>
+<td>да</td>
+<td>да</td>
+<td>нет</td>
+<td>Общий API без транзакции, API БП с флагом <code>true</code>.</td>
+</tr>
+<tr>
+<td>Микросервис</td>
+<td><code>DAMU_MICROSERVICE_LUA_FILE</code>, <code>/restapi/microservice</code></td>
+<td>да, но без БД</td>
+<td>нет</td>
+<td>нет</td>
+<td>Нет: соединения с БД нет, SQL-функции падают.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="3-что-значит-флаг-транзакции">3. Что значит «флаг транзакции»</h2>
+<p>Флаг передаётся в <code>RegisterAPI(l, o, isTransaction)</code> и в <code>DML</code>. Он не открывает транзакцию сам — её открывает (или нет) код контекста через <code>o.Begin()</code>. Флаг только говорит функциям, что транзакция есть:</p>
+<ul>
+<li><code>DML</code>, <code>DMLI</code>, <code>Upsert</code>, <code>UpsertI</code> при флаге <code>true</code> ставят <code>SAVEPOINT</code> перед операцией и откатываются к нему при ошибке.</li>
+<li><code>Commit()</code> / <code>Rollback()</code> / <code>BeginTransaction()</code> / <code>CommitTransaction()</code> работают с тем же соединением.</li>
+</ul>
+<p>Если флаг <code>true</code>, а транзакция не открыта, <code>SAVEPOINT</code> падает: <code>SAVEPOINT can only be used in transaction blocks</code>. Типичный случай — крон без <code>DAMU_CRON_TRANSACTION=1</code> запускает <code>BPMSStartProcess</code> процесса с <code>is_transaction = 1</code>: процесс получает флаг <code>true</code>, а соединение крона работает без транзакции. Отсюда правило: импорт и другие транзакционные процессы из крона запускать через HTTP (<code>http.post</code> на <code>GetHTTPListenHostPort()</code> и REST-сервис), а не прямым <code>BPMSStartProcess</code>.</p>
+<h2 id="4-commit-и-rollback">4. Commit и Rollback</h2>
+<ul>
+<li>В крон-скрипте без <code>DAMU_CRON_TRANSACTION=1</code> платформа всё равно вызывает <code>Commit()</code> в конце. Явный <code>Commit()</code> в таком скрипте возвращает <code>unexpected transaction status idle</code>: данные уже записаны, ошибку можно игнорировать.</li>
+<li>В REST с транзакцией платформа коммитит после скрипта сама. Явный <code>Commit()</code> фиксирует сделанное раньше; дальнейшие изменения идут без транзакции, и <code>Rollback()</code> их уже не откатит.</li>
+<li>В скрипте точки БП <code>Commit()</code> и <code>Rollback()</code> не вызывать: экземпляр процесса сохраняет переменные в той же транзакции.</li>
+<li><code>BPMSRunManualTask</code> при ошибке поиска задачи или проверки переменных вызывает <code>Rollback()</code> всей транзакции вызывающего скрипта.</li>
+<li><code>BPMSStartProcess*</code> работает на том же соединении: всё, что сделал дочерний процесс, фиксируется или откатывается вместе с вызывающим скриптом.</li>
+</ul>
+<h2 id="5-глобальные-переменные-по-контекстам">5. Глобальные переменные по контекстам</h2>
+<table>
+<thead>
+<tr>
+<th>Контекст</th>
+<th>Вход</th>
+<th>Выход</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>REST, MCP</td>
+<td><code>request</code> (<code>input</code>, <code>input_raw</code>, <code>get</code>, <code>header</code>, <code>user_id</code>, <code>lang</code>, <code>method</code>, <code>host</code>, <code>RemoteAddr</code>, при <code>sys_ntlm_req=1</code> — <code>NTLM_DOMAIN</code>, <code>NTLM_USER</code>, <code>NTLM_HOST</code>); подробно — <a href="damubpm_restapi_lua_guide.html"><code>damubpm_restapi_lua_guide.md</code></a></td>
+<td><code>output</code>, <code>http_response_code</code>, <code>header</code></td>
+</tr>
+<tr>
+<td>Микросервис</td>
+<td><code>request</code> (<code>input</code>, <code>get</code>, <code>header</code>, <code>host</code>, <code>RemoteAddr</code>, <code>anonymous_session_id</code>, <code>user_id = 0</code>, NTLM-поля)</td>
+<td><code>output</code>, <code>http_response_code</code>, <code>header</code></td>
+</tr>
+<tr>
+<td>Точка БП</td>
+<td><code>var</code> (переменные экземпляра), <code>sys</code> (<code>user_id</code>, <code>instance_id</code> и др., см. <a href="damubpm_bpm_lua_guide.html"><code>damubpm_bpm_lua_guide.md</code></a>)</td>
+<td>изменённые <code>var.*</code>, выходные переменные точки</td>
+</tr>
+<tr>
+<td>Крон</td>
+<td><code>input</code> (таблица из <code>Cron(...)</code> или <code>crontab</code>)</td>
+<td>—</td>
+</tr>
+<tr>
+<td>Колбэк Kafka</td>
+<td>аргументы <code>cb(confString, offset, data, partition)</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td>Хук удаления</td>
+<td><code>tableName</code>, <code>id</code>, <code>user_id</code>, <code>x_real_ip</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td>Хук ошибки DML</td>
+<td><code>table_name</code>, <code>user_id</code>, <code>x_real_ip</code>, <code>error_text</code>, <code>value</code></td>
+<td>—</td>
+</tr>
+</tbody>
+</table>
+<h2 id="6-проверка-в-коде">6. Проверка в коде</h2>
+<pre><code class="language-lua">-- Есть ли API бизнес-процессов в этом контексте
+if BPMSStartProcess == nil then
+  error(&quot;Скрипт должен выполняться в REST, БП или кроне, а не в микросервисе&quot;)
+end
+
+-- Есть ли только-REST функции
+local canLogin = (Login ~= nil)
+</code></pre>
+<h2 id="7-связанные-справочники">7. Связанные справочники</h2>
+<ul>
+<li><a href="lua_api.html"><code>lua_api_quotes.md</code></a> — сигнатуры всех функций.</li>
+<li><a href="damubpm_lua_runtime_pitfalls.html"><code>damubpm_lua_runtime_pitfalls.md</code></a> — урезанная стандартная библиотека, JSON, транзакции.</li>
+<li><a href="damubpm_bpm_lua_guide.html"><code>damubpm_bpm_lua_guide.md</code></a> — <code>var</code>, <code>sys</code>, запуск процессов.</li>
+<li><a href="damubpm_restapi_lua_guide.html"><code>damubpm_restapi_lua_guide.md</code></a> — REST-сервисы.</li>
+<li><a href="damu_environment_variables.html"><code>damubpm_environment_variables.md</code></a> — переменные <code>DAMU_*_TRANSACTION</code>, <code>CRONTAB_ENABLE</code>.</li>
+<li><a href="damubpm_microservice_guide.html"><code>damubpm_microservice_guide.md</code></a> — режим микросервиса.</li>
+</ul></article></div><script src="search-index.js"></script><script>
+(function(){
+var INDEX = window.SEARCH_INDEX || [];
+var input = document.getElementById('q'), box = document.getElementById('res'), sel = -1;
+function norm(s){return (s||'').toLowerCase().replace(/ё/g,'е');}
+function esc(s){return s.replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
+function snippet(text, q){var t=norm(text),i=t.indexOf(q);if(i<0)return esc(text.slice(0,120));var a=Math.max(0,i-50),s=text.slice(a,i+q.length+70);var j=norm(s).indexOf(q);return (a?'…':'')+esc(s.slice(0,j))+'<b>'+esc(s.slice(j,j+q.length))+'</b>'+esc(s.slice(j+q.length))+'…';}
+function search(){
+  var q=norm(input.value.trim());sel=-1;
+  if(q.length<2){box.classList.remove('open');box.innerHTML='';return;}
+  var words=q.split(/\s+/),out=[];
+  INDEX.forEach(function(s){var hay=norm(s.doc+' '+s.title+' '+s.text);if(words.every(function(w){return hay.indexOf(w)>=0;})){var sc=norm(s.title).indexOf(words[0])>=0?2:1;out.push({s:s,sc:sc});}});
+  out.sort(function(a,b){return b.sc-a.sc;});
+  box.innerHTML=out.length?out.slice(0,40).map(function(o){return '<a href="'+o.s.url+'?q='+encodeURIComponent(input.value.trim())+'#'+o.s.id+'">'+esc(o.s.title)+'<small>'+esc(o.s.doc)+' · '+snippet(o.s.text,words[0])+'</small></a>';}).join(''):'<div class="none">Ничего не найдено</div>';
+  box.classList.add('open');
+}
+input.addEventListener('input',search);
+input.addEventListener('keydown',function(e){var items=box.querySelectorAll('a');if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();sel=Math.max(0,Math.min(items.length-1,sel+(e.key==='ArrowDown'?1:-1)));items.forEach(function(a,i){a.classList.toggle('sel',i===sel);});if(items[sel])items[sel].scrollIntoView({block:'nearest'});}
+  if(e.key==='Enter'&&items.length){location.href=(items[sel>=0?sel:0]).href;}if(e.key==='Escape'){box.classList.remove('open');input.blur();}});
+document.addEventListener('click',function(e){if(!e.target.closest('.search'))box.classList.remove('open');});
+document.addEventListener('keydown',function(e){if(e.key==='/'&&document.activeElement!==input){e.preventDefault();input.focus();}});
+var art=document.querySelector('article');var pq=new URLSearchParams(location.search).get('q');
+if(art&&pq){input.value=pq;var w=norm(pq).split(/\s+/).filter(function(x){return x.length>1;});var walker=document.createTreeWalker(art,NodeFilter.SHOW_TEXT,null),nodes=[],n;while(n=walker.nextNode())nodes.push(n);var cnt=0,first=null;
+  nodes.forEach(function(node){var t=node.nodeValue,lt=norm(t),hits=[];w.forEach(function(x){var i=0;while((i=lt.indexOf(x,i))>=0){hits.push([i,i+x.length]);i+=x.length;}});if(!hits.length)return;hits.sort(function(a,b){return a[0]-b[0];});
+    var frag=document.createDocumentFragment(),pos=0;hits.forEach(function(h){if(h[0]<pos)return;frag.appendChild(document.createTextNode(t.slice(pos,h[0])));var m=document.createElement('mark');m.textContent=t.slice(h[0],h[1]);frag.appendChild(m);if(!first)first=m;cnt++;pos=h[1];});frag.appendChild(document.createTextNode(t.slice(pos)));node.parentNode.replaceChild(frag,node);});
+  var ph=document.getElementById('pagehits');if(ph)ph.textContent=cnt?('Совпадений на странице: '+cnt+' · «'+pq+'»'):'';
+  if(!location.hash&&first)first.scrollIntoView({block:'center'});}
+if(location.hash){var t=document.getElementById(decodeURIComponent(location.hash.slice(1)));if(t){t.classList.add('hit');setTimeout(function(){t.classList.remove('hit');},2500);}}
+})();
+</script></body></html>

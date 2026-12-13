@@ -1,191 +1,507 @@
-<!doctype html>
-<html lang="ru">
-<head>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>DamuBPM — Detail-страницы по UI-блокам</title>
-  <link rel="stylesheet" href="/cms/css/new_design_damubpm.css" type="text/css" />
-  <style>
-    :root{--doc-bg:#f5f7fb;--doc-card:#fff;--doc-text:#202632;--doc-muted:#677386;--doc-line:#dfe5ee;--doc-accent:#1467c7;--doc-accent-soft:#eaf3ff;--doc-code:#172033;--doc-code-text:#e7eef9;--doc-ok:#16794b;--doc-warn:#9a5b00}
-    *{box-sizing:border-box} html{scroll-behavior:smooth} body{margin:0;background:var(--doc-bg);color:var(--doc-text);font-family:Inter,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;line-height:1.55}
-    a{color:var(--doc-accent)} code{font-family:"SFMono-Regular",Consolas,"Liberation Mono",monospace}
-    .doc-shell{display:grid;grid-template-columns:290px minmax(0,1fr);min-height:100vh}
-    .doc-side{position:sticky;top:0;height:100vh;overflow:auto;border-right:1px solid var(--doc-line);background:#fff;padding:22px 18px}
-    .doc-brand{font-weight:800;font-size:20px;margin-bottom:4px}.doc-sub{font-size:12px;color:var(--doc-muted);margin-bottom:16px}
-    .home-link{display:inline-flex;align-items:center;gap:7px;padding:8px 10px;border:1px solid var(--doc-line);border-radius:9px;text-decoration:none;margin-bottom:14px;background:#fff}
-    .search{width:100%;border:1px solid var(--doc-line);border-radius:9px;padding:10px 11px;font-size:14px;margin-bottom:14px;background:#f9fbfd}
-    .toc a{display:block;text-decoration:none;color:#344054;padding:7px 9px;border-radius:8px;font-size:13px;margin:2px 0}.toc a:hover{background:var(--doc-accent-soft);color:var(--doc-accent)}
-    .doc-main{max-width:1180px;width:100%;padding:34px 42px 90px;margin:0 auto}.hero{background:linear-gradient(135deg,#0f2747,#174b84);color:#fff;border-radius:18px;padding:30px 32px;margin-bottom:24px;box-shadow:0 14px 35px rgba(15,39,71,.16)}
-    .hero h1{margin:0 0 9px;font-size:34px;line-height:1.15}.hero p{margin:0;max-width:850px;color:#dbe8f7}.hero .meta{display:flex;gap:8px;flex-wrap:wrap;margin-top:18px}.chip{border:1px solid rgba(255,255,255,.22);background:rgba(255,255,255,.08);border-radius:999px;padding:5px 9px;font-size:12px}
-    .quick{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:18px 0 26px}.qcard{background:var(--doc-card);border:1px solid var(--doc-line);border-radius:14px;padding:15px}.qcard strong{display:block;font-size:18px}.qcard span{font-size:12px;color:var(--doc-muted)}
-    .doc-section{background:var(--doc-card);border:1px solid var(--doc-line);border-radius:16px;padding:24px 26px;margin:0 0 18px;box-shadow:0 3px 10px rgba(25,36,52,.025)}
-    .doc-section h2{margin:0 0 14px;font-size:23px}.doc-section h3{margin:24px 0 10px;font-size:17px}.doc-section p:first-of-type{margin-top:0}.lead{font-size:16px;color:#3a4656}
-    .callout{border-left:4px solid var(--doc-accent);background:var(--doc-accent-soft);padding:13px 15px;border-radius:0 10px 10px 0;margin:14px 0}.callout.warn{border-color:#e39a21;background:#fff7e8}.callout.ok{border-color:#25a66a;background:#ecfaf3}
-    .tree,.codebox{position:relative;background:var(--doc-code);color:var(--doc-code-text);border-radius:12px;padding:18px;overflow:auto;font-family:"SFMono-Regular",Consolas,"Liberation Mono",monospace;font-size:13px;line-height:1.58;white-space:pre}
-    .copy-btn{position:absolute;right:9px;top:9px;border:1px solid #52627a;background:#253049;color:#fff;border-radius:7px;padding:5px 8px;font-size:11px;cursor:pointer}.copy-btn:hover{background:#33435f}
-    .table-wrap{overflow:auto;border:1px solid var(--doc-line);border-radius:12px} table{width:100%;border-collapse:collapse;background:#fff;font-size:13px} th,td{padding:10px 12px;border-bottom:1px solid var(--doc-line);text-align:left;vertical-align:top} th{background:#f3f6fa;font-weight:700;white-space:nowrap} tr:last-child td{border-bottom:none}
-    .flow{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:13px 0}.flow span{background:#f8fafc;border:1px solid var(--doc-line);border-radius:9px;padding:8px 10px;font-family:Consolas,monospace;font-size:12px}.flow b{color:var(--doc-accent)}
-    .steps{counter-reset:s}.step{counter-increment:s;display:grid;grid-template-columns:34px 1fr;gap:10px;margin:13px 0}.step:before{content:counter(s);display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--doc-accent);color:#fff;font-weight:800;font-size:13px}.step h3{margin:2px 0 4px}.step p{margin:0;color:#4d5969}
-    details{border:1px solid var(--doc-line);border-radius:10px;margin:8px 0;background:#fbfcfe} summary{cursor:pointer;font-weight:700;padding:11px 13px} details>div{padding:0 13px 13px}
-    .checkgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.check{padding:10px 12px;border:1px solid var(--doc-line);border-radius:9px;background:#fbfcfe}.small{font-size:12px;color:var(--doc-muted)}
-    .footer{color:var(--doc-muted);font-size:12px;text-align:center;margin-top:24px}.hidden-by-search{display:none!important}
-    @media(max-width:980px){.doc-shell{grid-template-columns:1fr}.doc-side{position:relative;height:auto;border-right:0;border-bottom:1px solid var(--doc-line)}.toc{display:none}.doc-main{padding:22px 16px 70px}.quick{grid-template-columns:1fr 1fr}.hero h1{font-size:28px}.checkgrid{grid-template-columns:1fr}}
-    @media(max-width:560px){.quick{grid-template-columns:1fr}.hero{padding:23px 20px}.doc-section{padding:20px 16px}.doc-main{padding-left:10px;padding-right:10px}}
-  </style>
-</head>
-<body>
-<div class="doc-shell">
-  <aside class="doc-side">
-    <a class="home-link" href="index.html">← Главная</a>
-    <div class="doc-brand">DamuBPM Docs</div>
-    <div class="doc-sub">Detail pages / UI blocks</div>
-    <input id="docSearch" class="search" type="search" placeholder="Поиск по справке…" />
-    <nav class="toc">
-      <a href="#model">1. Модель страницы</a>
-      <a href="#types">2. Типы элементов</a>
-      <a href="#tree">3. pagesdetails</a>
-      <a href="#generation">4. Генерация</a>
-      <a href="#render">5. Рендер блоков</a>
-      <a href="#recipe">6. Рецепт новой страницы</a>
-      <a href="#sql">7. Диагностика SQL</a>
-      <a href="#ai">8. Алгоритм для ИИ</a>
-      <a href="#errors">9. Ошибки</a>
-      <a href="#check">10. Чек-лист</a>
-    </nav>
-  </aside>
-
-  <main class="doc-main">
-    <section class="hero">
-      <h1>DamuBPM: detail-страницы по UI-блокам</h1>
-      <p>Практическая схема построения автогенерируемой карточки через <code>pages_ui_blocks</code> и <code>pages_ui_blocks_n</code> на реальном примере <code>pagesdetails</code>.</p>
-      <div class="meta"><span class="chip">test-helpdeskv19</span><span class="chip">pagesdetails · id 4478</span><span class="chip">is_auto = 1</span><span class="chip">pkg/page → ParseTemplate</span></div>
-    </section>
-
-    <div class="quick">
-      <div class="qcard"><strong>9</strong><span>UI-блоков в примере</span></div>
-      <div class="qcard"><strong>6</strong><span>поддерживаемых типов узлов</span></div>
-      <div class="qcard"><strong>4</strong><span>вкладки в TabView</span></div>
-      <div class="qcard"><strong>1</strong><span>источник истины: метаданные</span></div>
-    </div>
-
-    <section class="doc-section" id="model">
-      <h2>1. Модель страницы</h2>
-      <p class="lead">Страница — это дерево контейнеров. <code>pages_ui_blocks</code> хранит сами контейнеры, а <code>pages_ui_blocks_n</code> — содержимое и связи между ними.</p>
-      <div class="codebox"><button class="copy-btn">Копировать</button>pages
-└── pages_ui_blocks
-    └── pages_ui_blocks_n
-        ├── attr
-        ├── block
-        ├── tp
-        ├── html
-        ├── logic
-        └── ui_component</div>
-      <div class="callout"><strong>Критически важно:</strong> узел типа <code>block</code> — это не дочерний блок как запись. Это элемент родительского блока, который ссылается на другую запись <code>pages_ui_blocks</code>.</div>
-      <div class="table-wrap"><table><thead><tr><th>Слой</th><th>Роль</th><th>Пример</th></tr></thead><tbody>
-        <tr><td><code>pages</code></td><td>Общий шаблон страницы и параметры</td><td><code>pagesdetails</code></td></tr>
-        <tr><td><code>pages_ui_blocks</code></td><td>Контейнер, секция, вкладка, TabView</td><td><code>tabview</code>, <code>tabview_tab</code></td></tr>
-        <tr><td><code>pages_ui_blocks_n</code></td><td>Узел внутри блока</td><td><code>attr</code>, <code>block</code>, <code>tp</code></td></tr>
-        <tr><td><code>ui_block_tpl</code></td><td>HTML-шаблон блока</td><td><code>default_page</code></td></tr>
-      </tbody></table></div>
-    </section>
-
-    <section class="doc-section" id="types">
-      <h2>2. Типы элементов блока</h2>
-      <div class="table-wrap"><table><thead><tr><th>Тип</th><th>Назначение</th><th>Основная связь</th></tr></thead><tbody>
-        <tr><td><code>attr</code></td><td>Поле основной сущности</td><td><code>entity_attrs</code></td></tr>
-        <tr><td><code>block</code></td><td>Подключение дочернего UI-блока</td><td><code>pages_ui_blocks</code></td></tr>
-        <tr><td><code>tp</code></td><td>Табличная часть</td><td><code>table_parts</code></td></tr>
-        <tr><td><code>html</code></td><td>Произвольный HTML</td><td>HTML элемента</td></tr>
-        <tr><td><code>logic</code></td><td>Логика / шаблонный фрагмент</td><td>logic/angular template</td></tr>
-        <tr><td><code>ui_component</code></td><td>Явный компонент</td><td>UI component</td></tr>
-      </tbody></table></div>
-      <p class="small">В текущем <code>pagesdetails</code> используются block, attr, tp и logic.</p>
-    </section>
-
-    <section class="doc-section" id="tree">
-      <h2>3. Реальный пример: `pagesdetails`</h2>
-      <p>Корень страницы — <code>default_page</code>. В него элементом <code>block</code> подключён <code>TabView</code>, затем каждая вкладка подключается отдельным узлом типа <code>block</code>.</p>
-      <div class="tree"><button class="copy-btn">Копировать</button>pagesdetails
-└── default_page  pagesdetails_udsdsad
+<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>DamuBPM — детализированные страницы по UI-блокам</title><style>
+:root{--bg:#f4f5f9;--card:#fff;--ink:#171a2b;--muted:#5d6377;--line:#e1e4ec;--accent:#5b4ee6;--accent-soft:#eeecfd;--code:#151726;--code-ink:#e3e6f5;--mark:#ffe58a}
+@media (prefers-color-scheme:dark){:root{--bg:#0d0f19;--card:#151826;--ink:#e8eaf4;--muted:#a0a6bd;--line:#282d42;--accent:#9a90ff;--accent-soft:rgba(154,144,255,.15);--code:#0a0c15;--mark:#7a5d00}}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.6 Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+a{color:var(--accent)}
+.top{position:sticky;top:0;z-index:10;background:var(--card);border-bottom:1px solid var(--line);padding:10px 20px;display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.top .home{font-weight:700;text-decoration:none;color:var(--ink);display:flex;gap:8px;align-items:center}
+.top .home i{width:28px;height:28px;border-radius:8px;background:var(--accent);color:#fff;display:grid;place-items:center;font-style:normal;font-size:14px}
+.top nav{display:flex;gap:4px;flex-wrap:wrap}.top nav a{padding:5px 10px;border-radius:8px;text-decoration:none;color:var(--muted);font-size:13.5px}
+.top nav a.on,.top nav a:hover{background:var(--accent-soft);color:var(--accent)}
+.search{margin-left:auto;position:relative;min-width:260px;flex:0 1 380px}
+.search input{width:100%;padding:8px 12px 8px 34px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font:inherit;outline:none}
+.search input:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+.search::before{content:"⌕";position:absolute;left:11px;top:50%;transform:translateY(-52%);color:var(--muted);font-size:17px}
+.results{position:absolute;right:0;left:0;top:calc(100% + 6px);background:var(--card);border:1px solid var(--line);border-radius:12px;box-shadow:0 16px 40px rgba(0,0,0,.15);max-height:70vh;overflow:auto;display:none}
+.results.open{display:block}.results a{display:block;padding:10px 14px;text-decoration:none;color:var(--ink);border-bottom:1px solid var(--line)}
+.results a:hover,.results a.sel{background:var(--accent-soft)}.results small{display:block;color:var(--muted);font-size:12.5px}.results b{color:var(--accent);font-weight:600}
+.results .none{padding:14px;color:var(--muted)}
+.wrap{max-width:1180px;margin:0 auto;padding:24px 20px 60px;display:grid;grid-template-columns:240px minmax(0,1fr);gap:28px}
+.toc{position:sticky;top:70px;align-self:start;max-height:calc(100vh - 90px);overflow:auto;font-size:13.5px}
+.toc b{display:block;color:var(--muted);font-size:11.5px;text-transform:uppercase;letter-spacing:.06em;margin-bottom:6px}
+.toc a{display:block;padding:4px 8px;border-left:2px solid var(--line);color:var(--muted);text-decoration:none}.toc a:hover{color:var(--ink);border-color:var(--accent)}
+article{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:28px 34px;min-width:0}
+article [id]{scroll-margin-top:76px}article h1{font-size:26px;margin:0 0 16px;letter-spacing:-.02em}article h2{font-size:19px;margin:30px 0 10px;padding-top:6px;border-top:1px solid var(--line)}
+article h2:first-of-type{border-top:0}
+code{font:12.5px/1.5 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;background:var(--accent-soft);padding:1px 5px;border-radius:5px}
+pre{background:var(--code);color:var(--code-ink);padding:14px 16px;border-radius:10px;overflow:auto}pre code{background:none;padding:0;color:inherit}
+table{border-collapse:collapse;width:100%;font-size:14px;margin:10px 0;display:block;overflow:auto}th,td{border:1px solid var(--line);padding:7px 10px;text-align:left;vertical-align:top}th{background:var(--bg)}
+mark{background:var(--mark);color:inherit;border-radius:3px;padding:0 1px}
+.hit{outline:2px solid var(--accent);outline-offset:4px;border-radius:4px}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:16px;margin-top:18px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;text-decoration:none;color:var(--ink);display:block}
+.card:hover{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}.card h3{margin:0 0 6px}.card p{margin:0;color:var(--muted);font-size:14px}.card span{display:inline-block;margin-top:10px;font-size:12.5px;color:var(--accent)}
+.hero{max-width:1180px;margin:0 auto;padding:28px 20px 60px}.hero h1{margin:0 0 6px;font-size:28px}.hero p{color:var(--muted);margin:0}
+.pagehits{font-size:13px;color:var(--muted);margin:-6px 0 14px}
+@media(max-width:860px){.wrap{grid-template-columns:1fr}.toc{display:none}article{padding:20px}.search{flex:1 1 100%}}
+</style></head><body><header class="top"><a class="home" href="index.html"><i>D</i>DamuBPM: документация</a><nav></nav><div class="search"><input id="q" type="search" placeholder="Поиск по всем разделам ( / )" autocomplete="off"><div class="results" id="res"></div></div></header><div class="wrap"><aside class="toc"><b>Содержание</b><a href="#1-модель-страницы">1. Модель страницы</a><a href="#2-типы-элементов-pages_ui_blocks_n">2. Типы элементов pages_ui_blocks_n</a><a href="#3-как-определяется-корневой-блок">3. Как определяется корневой блок</a><a href="#4-фактическое-дерево-pagesdetails">4. Фактическое дерево pagesdetails</a><a href="#5-зачем-внутри-вкладки-ещё-один-default_page">5. Зачем внутри вкладки ещё один default_page</a><a href="#6-как-pkgpage-собирает-страницу">6. Как pkg/page собирает страницу</a><a href="#7-какие-данные-получает-шаблон-страницы">7. Какие данные получает шаблон страницы</a><a href="#8-как-блок-получает-свой-html">8. Как блок получает свой HTML</a><a href="#9-как-default_page-собирает-содержимое">9. Как default_page собирает содержимое</a><a href="#10-рекурсивная-логика-построения-дерева">10. Рекурсивная логика построения дерева</a><a href="#11-порядок-элементов">11. Порядок элементов</a><a href="#12-ширина-элементов">12. Ширина элементов</a><a href="#13-выбор-ui-компонента-атрибута">13. Выбор UI-компонента атрибута</a><a href="#14-практический-рецепт-новой-detail-страницы">14. Практический рецепт новой detail-страницы</a><a href="#15-что-редактировать-а-что-не-редактировать">15. Что редактировать, а что не редактировать</a><a href="#16-custom-blocks">16. Custom Blocks</a><a href="#17-быстрый-sql-для-просмотра-дерева-страницы">17. Быстрый SQL для просмотра дерева страницы</a><a href="#18-алгоритм-анализа-страницы-для-ии">18. Алгоритм анализа страницы для ИИ</a><a href="#19-типовые-конструкции">19. Типовые конструкции</a><a href="#20-типовые-ошибки">20. Типовые ошибки</a><a href="#21-проверочный-чек-лист">21. Проверочный чек-лист</a><a href="#22-короткая-памятка">22. Короткая памятка</a><a href="#23-источники-истины">23. Источники истины</a></aside><article><div class="pagehits" id="pagehits"></div><h1 id="damubpm-детализированные-страницы-по-ui-блокам">DamuBPM — детализированные страницы по UI-блокам</h1>
+<p>Практическая справка по построению автогенерируемых detail-страниц DamuBPM через <code>pages_ui_blocks</code> и <code>pages_ui_blocks_n</code>. Документ основан на фактической странице <code>pagesdetails</code> (<code>pages.id=4478</code>, <code>is_auto=1</code>) и текущем механизме <code>pkg/page → pages_for_gen_ng → ParseTemplate</code> в <code>test-helpdeskv19</code>.</p>
+<blockquote>
+<p>Главная идея: <strong>страница задаёт общий шаблон, <code>pages_ui_blocks</code> задаёт контейнеры, а <code>pages_ui_blocks_n</code> задаёт содержимое и связи между контейнерами.</strong> Сгенерированные <code>pages.angular_template</code> и <code>pages.angular_json</code> являются результатом генерации, а не основным местом ручного редактирования.</p>
+</blockquote>
+<hr />
+<h2 id="1-модель-страницы">1. Модель страницы</h2>
+<p>Автогенерируемая detail-страница строится как дерево.</p>
+<pre><code class="language-text">pages
+└── pages_ui_blocks                  ← реальные UI-контейнеры
+    └── pages_ui_blocks_n            ← элементы внутри контейнера
+        ├── attr                     ← атрибут сущности
+        ├── block                    ← ссылка на другой UI-блок
+        ├── tp                       ← табличная часть
+        ├── html                     ← HTML-фрагмент
+        ├── logic                    ← логика / код шаблона
+        └── ui_component             ← UI-компонент
+</code></pre>
+<h3 id="что-является-чем">Что является чем</h3>
+<table>
+<thead>
+<tr>
+<th>Уровень</th>
+<th>Назначение</th>
+<th>Пример из <code>pagesdetails</code></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>pages</code></td>
+<td>Сама страница и её общий шаблон</td>
+<td><code>pagesdetails</code></td>
+</tr>
+<tr>
+<td><code>pages_ui_blocks</code></td>
+<td>Контейнер/секция/вкладка/TabView</td>
+<td><code>pages_4c18492d...</code> — <code>TabView</code></td>
+</tr>
+<tr>
+<td><code>pages_ui_blocks_n</code></td>
+<td>Узел внутри контейнера</td>
+<td><code>pages_17981</code> — элемент типа <code>block</code></td>
+</tr>
+<tr>
+<td><code>ui_block_tpl</code></td>
+<td>Шаблон отображения блока</td>
+<td><code>default_page</code>, <code>tabview</code>, <code>tabview_tab</code></td>
+</tr>
+</tbody>
+</table>
+<p><strong>Важно:</strong> элемент типа <code>block</code> не является самим дочерним блоком. Он является <strong>ссылкой из родительского блока на дочерний <code>pages_ui_blocks</code></strong>.</p>
+<hr />
+<h2 id="2-типы-элементов-pages_ui_blocks_n">2. Типы элементов <code>pages_ui_blocks_n</code></h2>
+<p>В текущей системе подтверждены следующие типы:</p>
+<table>
+<thead>
+<tr>
+<th>Код</th>
+<th>Назначение</th>
+<th>Что хранит/связывает</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>attr</code></td>
+<td>Поле основной сущности</td>
+<td><code>entity_attrs</code></td>
+</tr>
+<tr>
+<td><code>block</code></td>
+<td>Вложенный UI-блок</td>
+<td>другой <code>pages_ui_blocks</code></td>
+</tr>
+<tr>
+<td><code>tp</code></td>
+<td>Табличная часть</td>
+<td><code>table_parts</code></td>
+</tr>
+<tr>
+<td><code>html</code></td>
+<td>Произвольный HTML-фрагмент</td>
+<td>HTML элемента</td>
+</tr>
+<tr>
+<td><code>logic</code></td>
+<td>Логический/шаблонный фрагмент</td>
+<td><code>logic</code> / Angular-шаблон элемента</td>
+</tr>
+<tr>
+<td><code>ui_component</code></td>
+<td>Явно заданный компонент</td>
+<td>UI component</td>
+</tr>
+</tbody>
+</table>
+<p>На странице <code>pagesdetails</code> реально используются <code>block</code>, <code>attr</code>, <code>tp</code> и <code>logic</code>.</p>
+<hr />
+<h2 id="3-как-определяется-корневой-блок">3. Как определяется корневой блок</h2>
+<p>При подготовке данных <code>pages_for_gen_ng</code> набор <code>ui_blocks</code> содержит блоки страницы, которые <strong>не подключены как дочерние через элемент типа <code>block</code></strong>.</p>
+<p>То есть логически:</p>
+<pre><code class="language-text">Корневой блок = pages_ui_blocks страницы,
+который не встречается как child block
+в pages_ui_blocks_n с типом block.
+</code></pre>
+<p>Вложенные связи попадают в <code>ui_blocks2</code>.</p>
+<p>Это позволяет шаблону страницы начать с корневых блоков, а затем рекурсивно разобрать дочерние контейнеры.</p>
+<hr />
+<h2 id="4-фактическое-дерево-pagesdetails">4. Фактическое дерево <code>pagesdetails</code></h2>
+<pre><code class="language-text">pagesdetails — «Страницы»
+│
+└── BLOCK pagesdetails_udsdsad
+    │  template: default_page
+    │
     ├── [logic] pages_18153
-    └── [block]
-        └── TabView
-            ├── [block nn=50]  → tabview_tab «Информация»
-            │   └── default_page
-            │       ├── [attr] code
-            │       ├── [attr] entity_id
-            │       ├── [attr] module_id
-            │       ├── [attr] db_template
-            │       ├── [attr] title
-            │       ├── [attr] page_type_id
-            │       ├── [attr] url
-            │       └── [attr] is_auto
-            ├── [block nn=100] → tabview_tab «Логика»
-            │   └── default_page
-            │       └── [attr] angular_json
-            ├── [block nn=200] → tabview_tab «HTML»
-            │   └── default_page
-            │       └── [attr] angular_template
-            └── [block nn=300] → tabview_tab «Custom Blocks»
-                └── [tp] page_cus_blocks</div>
-      <div class="callout ok"><strong>Полезный паттерн:</strong> <code>TabView → tabview_tab → default_page → attr/tp</code>. Он хорошо разделяет навигацию, вкладку и раскладку содержимого.</div>
-    </section>
+    │      logic: //
+    │      nn: 100
+    │
+    └── [block] pages_17973
+        │  nn: 200
+        │
+        └── BLOCK pages_4c18492d_f81b_4952_9890_083acfa4d486
+            │  template: tabview
+            │  title: TabView
+            │
+            ├── [block] pages_17981, nn=50
+            │   └── BLOCK ...c956
+            │       │  template: tabview_tab
+            │       │  header: Информация
+            │       │
+            │       └── [block] pages_17982
+            │           └── BLOCK pages_17982
+            │               │  template: default_page
+            │               ├── [attr] code            — Код
+            │               ├── [attr] entity_id       — Entity
+            │               ├── [attr] module_id       — Модуль
+            │               ├── [attr] db_template     — Шаблон в базе
+            │               ├── [attr] title           — Наименование
+            │               ├── [attr] page_type_id    — Вид страницы
+            │               ├── [attr] url             — Ссылка
+            │               └── [attr] is_auto         — Автогенерация
+            │
+            ├── [block] pages_17975, nn=100
+            │   └── BLOCK ...e8431
+            │       │  template: tabview_tab
+            │       │  header: Логика
+            │       └── [block] pages_17974
+            │           └── BLOCK ...eaed
+            │               │  template: default_page
+            │               └── [attr] angular_json — Логика
+            │
+            ├── [block] pages_17978, nn=200
+            │   └── BLOCK ...5687c
+            │       │  template: tabview_tab
+            │       │  header: HTML
+            │       └── [block] pages_17979
+            │           └── BLOCK pages_17979
+            │               │  template: default_page
+            │               └── [attr] angular_template — HTML
+            │
+            └── [block] pages_18126, nn=300
+                └── BLOCK ...1dc1
+                    │  template: tabview_tab
+                    │  header: Custom Blocks
+                    └── [tp] pages_18127
+                        └── page_cus_blocks — Кастомные блоки
+</code></pre>
+<h3 id="визуальное-представление">Визуальное представление</h3>
+<pre><code class="language-text">Главный default_page
+└── TabView
+    ├── Информация
+    │   └── default_page
+    │       ├── Код
+    │       ├── Entity
+    │       ├── Модуль
+    │       ├── Шаблон в базе
+    │       ├── Наименование
+    │       ├── Вид страницы
+    │       ├── Ссылка
+    │       └── Автогенерация
+    ├── Логика
+    │   └── default_page
+    │       └── angular_json
+    ├── HTML
+    │   └── default_page
+    │       └── angular_template
+    └── Custom Blocks
+        └── page_cus_blocks
+</code></pre>
+<hr />
+<h2 id="5-зачем-внутри-вкладки-ещё-один-default_page">5. Зачем внутри вкладки ещё один <code>default_page</code></h2>
+<p><code>tabview_tab</code> отвечает за вкладку и её заголовок, но поля удобно размещать не прямо в ней, а во вложенном <code>default_page</code>.</p>
+<p>Паттерн:</p>
+<pre><code class="language-text">TabView
+└── tabview_tab «Информация»
+    └── default_page
+        ├── attr
+        ├── attr
+        └── attr
+</code></pre>
+<p>Так разделяются ответственности:</p>
+<ul>
+<li><code>tabview</code> — переключатель вкладок;</li>
+<li><code>tabview_tab</code> — одна вкладка и её заголовок;</li>
+<li><code>default_page</code> — сетка/контейнер обычных полей;</li>
+<li><code>attr</code> — конкретное поле.</li>
+</ul>
+<p>Этот же паттерн позволяет вместо полей положить внутрь вкладки другой блок или табличную часть.</p>
+<hr />
+<h2 id="6-как-pkgpage-собирает-страницу">6. Как <code>pkg/page</code> собирает страницу</h2>
+<p>Для автогенерируемых страниц основная последовательность выглядит так:</p>
+<pre><code class="language-text">genPages(entity_id, user_id)
+│
+├── выбирает pages по entity_id и is_auto=1
+│
+├── для каждой страницы:
+│   └── Detail(page_id, &quot;pages_for_gen_ng&quot;, user_id)
+│
+├── подготавливает наборы данных
+│   ├── ui_blocks
+│   ├── ui_blocks2
+│   ├── ui_attrs
+│   ├── table_parts
+│   ├── table_part_cols
+│   └── ...
+│
+├── добавляет component_param
+├── добавляет параметры table parts
+├── формирует val.param страницы
+├── формирует val.custom_block
+│
+├── ParseTemplate(page template HTML, val, user_id)
+├── ParseTemplate(page template JS,   val, 1)
+│
+├── заменяет {[{ → {{
+│
+└── сохраняет результат в:
+    ├── pages.angular_template
+    └── pages.angular_json
+</code></pre>
+<p><code>genPages</code> принимает <strong>ID сущности</strong>, а не ID страницы.</p>
+<hr />
+<h2 id="7-какие-данные-получает-шаблон-страницы">7. Какие данные получает шаблон страницы</h2>
+<p>Для блочной генерации особенно важны четыре набора.</p>
+<h3 id="ui_blocks"><code>ui_blocks</code></h3>
+<p>Корневые блоки страницы.</p>
+<h3 id="ui_blocks2"><code>ui_blocks2</code></h3>
+<p>Вложенные связи типов <code>block</code> и <code>tp</code>.</p>
+<p>Используются для построения дерева блоков.</p>
+<h3 id="ui_attrs"><code>ui_attrs</code></h3>
+<p>Элементы типов:</p>
+<ul>
+<li><code>attr</code>;</li>
+<li><code>html</code>;</li>
+<li><code>ui_component</code>;</li>
+<li><code>logic</code>.</li>
+</ul>
+<p>Для атрибутов сюда уже попадает рассчитанный Angular template компонента.</p>
+<h3 id="table_parts"><code>table_parts</code></h3>
+<p>Табличные части, размещённые в блоках страницы.</p>
+<hr />
+<h2 id="8-как-блок-получает-свой-html">8. Как блок получает свой HTML</h2>
+<p>У каждого <code>pages_ui_blocks</code> есть собственный <code>is_auto</code>.</p>
+<pre><code class="language-text">pages_ui_blocks.is_auto = 1
+    → используется ui_block_tpl.angular_template
 
-    <section class="doc-section" id="generation">
-      <h2>4. Как выполняется генерация</h2>
-      <div class="flow"><span>genPages(entity_id)</span><b>→</b><span>Detail(page_id, pages_for_gen_ng)</span><b>→</b><span>ui_blocks / ui_attrs / table_parts</span><b>→</b><span>ParseTemplate</span><b>→</b><span>pages.angular_*</span></div>
-      <div class="steps">
-        <div class="step"><div><h3>Выбор страниц</h3><p>Берутся страницы сущности с <code>is_auto=1</code>.</p></div></div>
-        <div class="step"><div><h3>Контекст генерации</h3><p>Для каждой страницы вызывается Detail <code>pages_for_gen_ng</code>.</p></div></div>
-        <div class="step"><div><h3>Подготовка блоков и полей</h3><p>Формируются <code>ui_blocks</code>, <code>ui_blocks2</code>, <code>ui_attrs</code>, <code>table_parts</code> и связанные наборы.</p></div></div>
-        <div class="step"><div><h3>Параметры</h3><p>Добавляются component params, table part params, page params и custom blocks.</p></div></div>
-        <div class="step"><div><h3>ParseTemplate</h3><p>Шаблоны страницы и вложенных блоков превращаются в итоговый HTML/JS.</p></div></div>
-        <div class="step"><div><h3>Сохранение</h3><p>Результат записывается в <code>pages.angular_template</code> и <code>pages.angular_json</code>.</p></div></div>
-      </div>
-      <div class="callout warn"><strong>Не редактируйте результат как источник.</strong> У страницы <code>is_auto=1</code> следующая генерация может перезаписать ручные изменения в <code>angular_template</code> и <code>angular_json</code>.</div>
-    </section>
+pages_ui_blocks.is_auto != 1
+    → используется pages_ui_blocks.angular_template
+</code></pre>
+<p>Это отдельно от <code>pages.is_auto</code>.</p>
+<p>Если <code>pages.is_auto=0</code>, страница целиком исключается из обычной <code>genPages</code>.</p>
+<hr />
+<h2 id="9-как-default_page-собирает-содержимое">9. Как <code>default_page</code> собирает содержимое</h2>
+<p>Концептуально <code>default_page</code> делает три вещи:</p>
+<pre><code class="language-text">default_page(block)
+│
+├── вывести ui_attrs, принадлежащие этому block
+├── вывести table_parts, размещённые в этом block
+└── разобрать дочерние block-узлы этого block
+</code></pre>
+<p>Для полей используется связь <code>pages_ui_blocks_id</code>.</p>
+<p>Для табличных частей генератор использует <code>_tp_ui_block_id</code>.</p>
+<p>Для вложенных блоков используется связь родительского <code>pages_ui_blocks_n</code> типа <code>block</code> с <code>block_id</code> дочернего <code>pages_ui_blocks</code>.</p>
+<hr />
+<h2 id="10-рекурсивная-логика-построения-дерева">10. Рекурсивная логика построения дерева</h2>
+<p>Для ИИ или генератора полезно мыслить так:</p>
+<pre><code class="language-pseudo">renderBlock(block):
+    template = resolveBlockTemplate(block)
 
-    <section class="doc-section" id="render">
-      <h2>5. Как рендерится блок</h2>
-      <h3>Корневые блоки</h3>
-      <p><code>ui_blocks</code> содержит блоки страницы, которые не подключены как дочерние через узел типа <code>block</code>. Связи дочерних блоков попадают в <code>ui_blocks2</code>.</p>
-      <h3>Автоматический шаблон блока</h3>
-      <div class="codebox"><button class="copy-btn">Копировать</button>pages_ui_blocks.is_auto = 1
-    → ui_block_tpl.angular_template
+    nodes = all nodes where nodes.parent_block_id == block.id
+    sort nodes by nn
 
-иначе
-    → pages_ui_blocks.angular_template</div>
-      <h3>Рекурсивный обход</h3>
-      <div class="codebox"><button class="copy-btn">Копировать</button>renderBlock(block):
-    nodes = nodes of block sorted by nn
+    for node in nodes:
+        if node.type == &quot;attr&quot;:
+            render attribute component
 
-    attr → render field component
-    tp   → render table part
-    block→ renderBlock(child block)
-    logic/html/ui_component → render own template</div>
-      <p>Для рекурсивной обработки полезно хранить множество посещённых блоков и прекращать обход при обнаружении цикла.</p>
-      <h3>Порядок и ширина</h3>
-      <p>Порядок задаётся <code>nn</code>. Для ширины действует приоритет размещения элемента, затем ширины атрибута, затем default CSS-класс.</p>
-    </section>
+        if node.type == &quot;tp&quot;:
+            render table part
 
-    <section class="doc-section" id="recipe">
-      <h2>6. Рецепт новой detail-страницы</h2>
-      <div class="steps">
-        <div class="step"><div><h3>Страница</h3><p>Привязать страницу к сущности, выбрать detail template, включить <code>is_auto=1</code>, задать code и URL.</p></div></div>
-        <div class="step"><div><h3>Корневой контейнер</h3><p>Создать <code>default_page</code> либо другой корневой UI block.</p></div></div>
-        <div class="step"><div><h3>TabView при необходимости</h3><p>Создать блок с template <code>tabview</code> и подключить его в корень узлом типа <code>block</code>.</p></div></div>
-        <div class="step"><div><h3>Вкладки</h3><p>Для каждой вкладки создать <code>tabview_tab</code>, заполнить <code>header_title</code> и подключить к TabView через <code>block</code>.</p></div></div>
-        <div class="step"><div><h3>Содержимое вкладок</h3><p>Обычно добавить внутрь вкладки <code>default_page</code>, а в него элементы <code>attr</code> и/или <code>tp</code>.</p></div></div>
-        <div class="step"><div><h3>Порядок</h3><p>Явно заполнить <code>nn</code>, при необходимости переопределить ширину конкретного элемента.</p></div></div>
-        <div class="step"><div><h3>Генерация</h3><p>Запустить <code>genPages(entity_id, user_id)</code>. Важно: передаётся ID сущности.</p></div></div>
-        <div class="step"><div><h3>Проверка</h3><p>Проверить HTML/JS, вкладки, поля, readonly/required, табличные части и повторную генерацию.</p></div></div>
-      </div>
-    </section>
+        if node.type == &quot;block&quot;:
+            child = node.block_id
+            renderBlock(child)
 
-    <section class="doc-section" id="sql">
-      <h2>7. Диагностика структуры SQL</h2>
-      <p>Запрос ниже даёт плоский список блоков и узлов, из которого дерево строится по <code>parent_block_code → child_block_code</code>.</p>
-      <div class="codebox"><button class="copy-btn">Копировать</button>select
+        if node.type == &quot;logic&quot;:
+            render logic template
+
+        if node.type == &quot;html&quot;:
+            render html template
+
+        if node.type == &quot;ui_component&quot;:
+            render explicit component
+</code></pre>
+<p>При обходе нужно хранить <code>visited block ids</code>, чтобы не допустить бесконечный цикл при ошибочной конфигурации.</p>
+<hr />
+<h2 id="11-порядок-элементов">11. Порядок элементов</h2>
+<p>Для узлов страницы ключевое поле порядка — <code>nn</code>.</p>
+<p>В <code>pagesdetails</code> порядок вкладок такой:</p>
+<table>
+<thead>
+<tr>
+<th style="text-align: right;"><code>nn</code></th>
+<th>Вкладка</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: right;">50</td>
+<td>Информация</td>
+</tr>
+<tr>
+<td style="text-align: right;">100</td>
+<td>Логика</td>
+</tr>
+<tr>
+<td style="text-align: right;">200</td>
+<td>HTML</td>
+</tr>
+<tr>
+<td style="text-align: right;">300</td>
+<td>Custom Blocks</td>
+</tr>
+</tbody>
+</table>
+<p>Рекомендуется всегда явно заполнять <code>nn</code>, если порядок имеет значение.</p>
+<p>Не стоит рассчитывать на ID записи как на бизнес-порядок.</p>
+<hr />
+<h2 id="12-ширина-элементов">12. Ширина элементов</h2>
+<p>Для обычного UI-элемента приоритет ширины следующий:</p>
+<pre><code class="language-text">pages_ui_blocks_n.ui_width_id
+        ↓
+entity_attr.ui_width_id
+        ↓
+col-md-4 mb-3
+</code></pre>
+<p>То есть ширину можно переопределить на уровне конкретного размещения поля, не меняя сам атрибут сущности глобально.</p>
+<hr />
+<h2 id="13-выбор-ui-компонента-атрибута">13. Выбор UI-компонента атрибута</h2>
+<p>Для <code>ui_attrs.angular_template</code> текущая логика делает fallback между компонентами.</p>
+<p>Концептуально:</p>
+<pre><code class="language-text">компонент элемента страницы
+        ↓
+компонент атрибута
+        ↓
+компонент типа данных
+        ↓
+HTML/logic самого элемента
+</code></pre>
+<p>Поэтому внешний вид одного и того же атрибута можно менять на конкретной странице, не обязательно меняя глобальный компонент атрибута.</p>
+<p><strong>Осторожно:</strong> пустая строка и <code>NULL</code> ведут себя по-разному при <code>coalesce</code>.</p>
+<hr />
+<h2 id="14-практический-рецепт-новой-detail-страницы">14. Практический рецепт новой detail-страницы</h2>
+<h3 id="шаг-1-создатьнастроить-страницу">Шаг 1. Создать/настроить страницу</h3>
+<p>Нужны:</p>
+<ul>
+<li><code>pages.entity_id</code>;</li>
+<li>шаблон detail-страницы;</li>
+<li><code>pages.is_auto=1</code>;</li>
+<li>URL страницы;</li>
+<li>код страницы.</li>
+</ul>
+<h3 id="шаг-2-создать-корневой-блок">Шаг 2. Создать корневой блок</h3>
+<p>Типичный вариант:</p>
+<pre><code class="language-text">root
+└── ui_block_tpl = default_page
+</code></pre>
+<h3 id="шаг-3-если-нужны-вкладки-создать-tabview">Шаг 3. Если нужны вкладки — создать <code>TabView</code></h3>
+<p>Создать блок:</p>
+<pre><code class="language-text">ui_block_tpl = tabview
+</code></pre>
+<p>И добавить его в корневой блок через <code>pages_ui_blocks_n</code> типа <code>block</code>.</p>
+<h3 id="шаг-4-создать-вкладки">Шаг 4. Создать вкладки</h3>
+<p>Для каждой вкладки создать отдельный <code>pages_ui_blocks</code>:</p>
+<pre><code class="language-text">ui_block_tpl = tabview_tab
+header_title = &quot;...&quot;
+</code></pre>
+<p>Каждую вкладку подключить элементом типа <code>block</code> внутрь <code>TabView</code>.</p>
+<h3 id="шаг-5-создать-внутренний-default_page">Шаг 5. Создать внутренний <code>default_page</code></h3>
+<p>Если вкладка содержит обычные поля, создать внутри неё дочерний блок <code>default_page</code>.</p>
+<pre><code class="language-text">tabview_tab
+└── default_page
+</code></pre>
+<h3 id="шаг-6-добавить-поля">Шаг 6. Добавить поля</h3>
+<p>В <code>default_page</code> добавить элементы <code>pages_ui_blocks_n</code> типа <code>attr</code>.</p>
+<p>Каждый узел должен ссылаться на нужный <code>entity_attr</code>.</p>
+<h3 id="шаг-7-добавить-табличные-части">Шаг 7. Добавить табличные части</h3>
+<p>Если нужна ТЧ:</p>
+<pre><code class="language-text">[tp] → table_parts.code
+</code></pre>
+<p>Пример <code>pagesdetails</code>:</p>
+<pre><code class="language-text">Custom Blocks
+└── [tp] page_cus_blocks
+</code></pre>
+<h3 id="шаг-8-настроить-nn-и-ширины">Шаг 8. Настроить <code>nn</code> и ширины</h3>
+<p>Задать порядок и при необходимости <code>ui_width_id</code>.</p>
+<h3 id="шаг-9-перегенерировать-страницу">Шаг 9. Перегенерировать страницу</h3>
+<p>После изменения метаданных вызвать генерацию для <strong>сущности</strong>:</p>
+<pre><code class="language-text">genPages(entity_id, user_id)
+</code></pre>
+<h3 id="шаг-10-проверить-результат">Шаг 10. Проверить результат</h3>
+<p>Проверить:</p>
+<ul>
+<li><code>pages.angular_template</code>;</li>
+<li><code>pages.angular_json</code>;</li>
+<li>наличие нужных блоков;</li>
+<li>порядок вкладок;</li>
+<li>поля;</li>
+<li>табличные части;</li>
+<li>readonly/required;</li>
+<li>работу страницы в браузере.</li>
+</ul>
+<hr />
+<h2 id="15-что-редактировать-а-что-не-редактировать">15. Что редактировать, а что не редактировать</h2>
+<h3 id="правильно">Правильно</h3>
+<p>Редактировать источник генерации:</p>
+<ul>
+<li><code>pages_ui_blocks</code>;</li>
+<li><code>pages_ui_blocks_n</code>;</li>
+<li><code>ui_block_tpl</code>;</li>
+<li>UI component;</li>
+<li>параметры элементов;</li>
+<li><code>table_parts</code>;</li>
+<li><code>page_params</code>;</li>
+<li><code>page_cus_blocks</code>;</li>
+<li>общий <code>page_tpls.detail</code>, если изменение должно затронуть все detail-страницы.</li>
+</ul>
+<h3 id="нежелательно">Нежелательно</h3>
+<p>Ручное редактирование:</p>
+<pre><code class="language-text">pages.angular_template
+pages.angular_json
+</code></pre>
+<p>для страницы <code>is_auto=1</code>.</p>
+<p>Следующая генерация может полностью перезаписать изменения.</p>
+<hr />
+<h2 id="16-custom-blocks">16. Custom Blocks</h2>
+<p><code>page_cus_blocks</code> — это не то же самое, что <code>pages_ui_blocks</code>.</p>
+<ul>
+<li><code>pages_ui_blocks</code> определяют <strong>структуру интерфейса</strong>;</li>
+<li><code>page_cus_blocks</code> добавляют фрагменты в предусмотренные шаблоном точки расширения.</li>
+</ul>
+<p>В <code>pagesdetails</code> табличная часть <code>page_cus_blocks</code> вынесена в отдельную вкладку <code>Custom Blocks</code>, чтобы можно было редактировать расширения конкретной страницы.</p>
+<p>Генератор формирует:</p>
+<pre><code class="language-text">val.custom_block[place_code]
+</code></pre>
+<p>из custom blocks страницы и типа сущности.</p>
+<hr />
+<h2 id="17-быстрый-sql-для-просмотра-дерева-страницы">17. Быстрый SQL для просмотра дерева страницы</h2>
+<p>Для диагностики удобно получить связи блоков и элементов одним запросом:</p>
+<pre><code class="language-sql">select
     p.code as page_code,
     b.code as parent_block_code,
     ubt.code as block_tpl_code,
@@ -205,76 +521,199 @@ left join entity_attrs ea on ea.id = n.attr_id
 left join table_parts tp on tp.id = n.tp_id
 left join pages_ui_blocks cb on cb.id = n.block_id
 where p.code = 'pagesdetails'
-order by coalesce(b.nn,b.id), coalesce(n.nn,n.id);</div>
-    </section>
-
-    <section class="doc-section" id="ai">
-      <h2>8. Алгоритм для ИИ/автоматизации</h2>
-      <div class="checkgrid">
-        <div class="check">1. Найти страницу и проверить <code>is_auto</code>.</div>
-        <div class="check">2. Загрузить все блоки страницы.</div>
-        <div class="check">3. Загрузить все элементы блоков.</div>
-        <div class="check">4. Разделить элементы по типам.</div>
-        <div class="check">5. Для <code>block</code> определить child block.</div>
-        <div class="check">6. Найти блоки, не используемые как child — корни.</div>
-        <div class="check">7. Построить adjacency map <code>parent → nodes</code>.</div>
-        <div class="check">8. Сортировать каждый список по <code>nn</code>.</div>
-        <div class="check">9. Рекурсивно построить дерево.</div>
-        <div class="check">10. Контролировать циклы.</div>
-        <div class="check">11. После изменения — генерация по <code>entity_id</code>.</div>
-        <div class="check">12. Проверить сгенерированный результат.</div>
-      </div>
-    </section>
-
-    <section class="doc-section" id="errors">
-      <h2>9. Типовые ошибки</h2>
-      <details open><summary>Блок создан, но не отображается</summary><div>Проверьте принадлежность странице, связь через узел <code>block</code>, корневой статус, шаблон, <code>is_auto</code> блока и <code>ng_if</code>.</div></details>
-      <details><summary>Вкладка есть, но пустая</summary><div>Внутри вкладки должен быть <code>attr</code>, <code>tp</code> или дочерний блок, обычно <code>default_page</code>.</div></details>
-      <details><summary>Поле есть в сущности, но не видно</summary><div>Проверьте узел <code>attr</code>, правильный атрибут, <code>ng_if</code>, hide-field, компонент и результат генерации.</div></details>
-      <details><summary>Порядок «плавает»</summary><div>Явно задайте <code>nn</code> у блоков и элементов.</div></details>
-      <details><summary>После генерации пропали ручные HTML-изменения</summary><div>Для <code>is_auto=1</code> правьте метаданные, UI block template или page template, а не итоговый HTML/JS.</div></details>
-      <details><summary>Рекурсивное зацикливание</summary><div>Проверьте цепочку child blocks. Связь вида <code>A → B → A</code> недопустима.</div></details>
-    </section>
-
-    <section class="doc-section" id="check">
-      <h2>10. Чек-лист</h2>
-      <h3>Перед генерацией</h3>
-      <div class="checkgrid">
-        <div class="check">☐ правильная сущность</div><div class="check">☐ <code>pages.is_auto=1</code></div>
-        <div class="check">☐ есть корневой блок</div><div class="check">☐ дочерние блоки подключены через <code>block</code></div>
-        <div class="check">☐ нет циклов</div><div class="check">☐ у вкладок есть <code>header_title</code></div>
-        <div class="check">☐ attr ссылаются на нужные поля</div><div class="check">☐ tp ссылаются на нужные table parts</div>
-        <div class="check">☐ задан <code>nn</code></div><div class="check">☐ выбран правильный <code>ui_block_tpl</code></div>
-      </div>
-      <h3>После генерации</h3>
-      <div class="checkgrid">
-        <div class="check">☐ создан <code>angular_template</code></div><div class="check">☐ создан <code>angular_json</code></div>
-        <div class="check">☐ структура совпадает с деревом</div><div class="check">☐ порядок вкладок правильный</div>
-        <div class="check">☐ readonly/required работают</div><div class="check">☐ табличные части загружаются</div>
-        <div class="check">☐ custom blocks вставились</div><div class="check">☐ повторная генерация стабильна</div>
-      </div>
-      <div class="callout ok"><strong>Главное правило:</strong> структура detail-страницы живёт в <code>pages_ui_blocks</code> + <code>pages_ui_blocks_n</code>. Итоговый Angular HTML/JS — скомпилированный результат этой структуры.</div>
-    </section>
-
-    <div class="footer"><a href="index.html">← Главная</a> · DamuBPM detail-page blocks reference · 29.09.2026</div>
-  </main>
-</div>
-<script>
+order by coalesce(b.nn,b.id), coalesce(n.nn,n.id);
+</code></pre>
+<p>Дальше дерево строится по паре:</p>
+<pre><code class="language-text">parent_block_code → child_block_code
+</code></pre>
+<p>для элементов <code>element_type='block'</code>.</p>
+<hr />
+<h2 id="18-алгоритм-анализа-страницы-для-ии">18. Алгоритм анализа страницы для ИИ</h2>
+<p>Если нужно автоматически понять существующую автогенерируемую страницу:</p>
+<ol>
+<li>Получить страницу по <code>code</code>/UUID.</li>
+<li>Проверить <code>is_auto</code>.</li>
+<li>Получить все <code>pages_ui_blocks</code> страницы.</li>
+<li>Получить все <code>pages_ui_blocks_n</code>.</li>
+<li>Для каждого узла определить тип.</li>
+<li>Для <code>block</code> определить дочерний <code>pages_ui_blocks</code>.</li>
+<li>Найти блоки, на которые никто не ссылается как на child — это корни.</li>
+<li>Построить adjacency map:</li>
+</ol>
+<pre><code class="language-text">parent_block_id → [nodes]
+</code></pre>
+<ol start="9">
+<li>Отсортировать каждый набор по <code>nn</code>.</li>
+<li>Рекурсивно вывести дерево.</li>
+<li>Для <code>attr</code> показывать <code>entity_attrs.code/title</code>.</li>
+<li>Для <code>tp</code> показывать <code>table_parts.code/title</code>.</li>
+<li>Для вкладок показывать <code>header_title</code>.</li>
+<li>Контролировать циклы.</li>
+<li>После изменений запускать генерацию по <code>entity_id</code>.</li>
+</ol>
+<hr />
+<h2 id="19-типовые-конструкции">19. Типовые конструкции</h2>
+<h3 id="обычная-карточка">Обычная карточка</h3>
+<pre><code class="language-text">default_page
+├── attr
+├── attr
+├── attr
+└── tp
+</code></pre>
+<h3 id="карточка-с-вкладками">Карточка с вкладками</h3>
+<pre><code class="language-text">default_page
+└── tabview
+    ├── tabview_tab
+    │   └── default_page
+    │       ├── attr
+    │       └── attr
+    └── tabview_tab
+        └── default_page
+            └── tp
+</code></pre>
+<h3 id="вложенные-секции">Вложенные секции</h3>
+<pre><code class="language-text">default_page
+├── default_page
+│   ├── attr
+│   └── attr
+└── default_page
+    ├── attr
+    └── tp
+</code></pre>
+<h3 id="вкладка-с-несколькими-секциями">Вкладка с несколькими секциями</h3>
+<pre><code class="language-text">tabview_tab
+├── default_page «Основное»
+│   ├── attr
+│   └── attr
+└── default_page «Дополнительно»
+    ├── attr
+    └── tp
+</code></pre>
+<hr />
+<h2 id="20-типовые-ошибки">20. Типовые ошибки</h2>
+<h3 id="блок-создан-но-не-отображается">Блок создан, но не отображается</h3>
+<p>Проверить:</p>
+<ul>
+<li>принадлежит ли он нужной <code>pages</code>;</li>
+<li>подключён ли через <code>pages_ui_blocks_n</code> типа <code>block</code>;</li>
+<li>является ли он корневым;</li>
+<li>заполнен ли шаблон блока;</li>
+<li><code>is_auto</code> блока;</li>
+<li><code>ng_if</code>.</li>
+</ul>
+<h3 id="вкладка-есть-но-пустая">Вкладка есть, но пустая</h3>
+<p>Проверить, есть ли внутри <code>tabview_tab</code>:</p>
+<ul>
+<li><code>attr</code>;</li>
+<li><code>tp</code>;</li>
+<li>либо дочерний <code>default_page</code>.</li>
+</ul>
+<h3 id="поле-существует-но-не-видно">Поле существует, но не видно</h3>
+<p>Проверить:</p>
+<ul>
+<li>есть ли узел типа <code>attr</code>;</li>
+<li>правильный ли <code>attr_id</code>;</li>
+<li><code>ng_if</code>;</li>
+<li><code>hide_field</code>;</li>
+<li>компонент;</li>
+<li>результат генерации.</li>
+</ul>
+<h3 id="порядок-нестабильный">Порядок нестабильный</h3>
+<p>Заполнить <code>nn</code> у элементов и блоков.</p>
+<h3 id="после-ручной-правки-html-всё-исчезло">После ручной правки HTML всё исчезло</h3>
+<p>Если страница <code>is_auto=1</code>, изменение было внесено в результат генерации. Нужно исправлять источник и повторно выполнять <code>genPages</code>.</p>
+<h3 id="генерация-уходит-в-рекурсию">Генерация уходит в рекурсию</h3>
+<p>Проверить циклы:</p>
+<pre><code class="language-text">Block A → Block B → Block A
+</code></pre>
+<p>Такие связи создавать нельзя.</p>
+<hr />
+<h2 id="21-проверочный-чек-лист">21. Проверочный чек-лист</h2>
+<p>Перед генерацией:</p>
+<ul>
+<li>[ ] страница привязана к правильной сущности;</li>
+<li>[ ] <code>pages.is_auto=1</code>;</li>
+<li>[ ] есть корневой блок;</li>
+<li>[ ] каждый дочерний блок подключён узлом <code>block</code>;</li>
+<li>[ ] нет циклов;</li>
+<li>[ ] у вкладок есть <code>header_title</code>;</li>
+<li>[ ] поля ссылаются на правильные <code>entity_attrs</code>;</li>
+<li>[ ] табличные части ссылаются на правильные <code>table_parts</code>;</li>
+<li>[ ] задан <code>nn</code>;</li>
+<li>[ ] при необходимости задан <code>ui_width_id</code>;</li>
+<li>[ ] блоки используют правильный <code>ui_block_tpl</code>.</li>
+</ul>
+<p>После генерации:</p>
+<ul>
+<li>[ ] сгенерирован <code>angular_template</code>;</li>
+<li>[ ] сгенерирован <code>angular_json</code>;</li>
+<li>[ ] дерево визуально соответствует метаданным;</li>
+<li>[ ] вкладки идут в правильном порядке;</li>
+<li>[ ] поля редактируются/блокируются корректно;</li>
+<li>[ ] required/readonly работают;</li>
+<li>[ ] табличные части загружаются;</li>
+<li>[ ] custom blocks вставились в нужные места;</li>
+<li>[ ] повторная генерация не ломает страницу.</li>
+</ul>
+<hr />
+<h2 id="22-короткая-памятка">22. Короткая памятка</h2>
+<pre><code class="language-text">PAGE
+└── ROOT BLOCK
+    └── BLOCK NODE
+        └── TABVIEW
+            ├── BLOCK NODE → TAB
+            │   └── BLOCK NODE → DEFAULT_PAGE
+            │       ├── ATTR
+            │       ├── ATTR
+            │       └── TP
+            └── BLOCK NODE → TAB
+                └── BLOCK NODE → DEFAULT_PAGE
+                    └── ATTR
+</code></pre>
+<p>Если нужно изменить <strong>структуру страницы</strong> — работайте с <code>pages_ui_blocks</code> и <code>pages_ui_blocks_n</code>.</p>
+<p>Если нужно изменить <strong>общий внешний вид блока</strong> — работайте с <code>ui_block_tpl</code>.</p>
+<p>Если нужно изменить <strong>вид одного поля</strong> — работайте с UI component конкретного элемента/атрибута.</p>
+<p>Если нужно добавить <strong>список связанных записей</strong> — размещайте <code>tp</code>.</p>
+<p>Если нужно изменить <strong>все detail-страницы</strong> — меняйте общий шаблон <code>page_tpls.detail</code> и затем перегенерируйте затронутые сущности.</p>
+<hr />
+<h2 id="23-источники-истины">23. Источники истины</h2>
+<p>Для автогенерируемой страницы приоритетно анализировать:</p>
+<pre><code class="language-text">pages
+pages_ui_blocks
+pages_ui_blocks_n
+ui_block_tpl
+entity_attrs
+table_parts
+page_params
+page_cus_blocks
+</code></pre>
+<p>А <code>pages.angular_template</code> и <code>pages.angular_json</code> рассматривать как <strong>скомпилированный результат</strong> этих настроек.</p></article></div><script src="search-index.js"></script><script>
 (function(){
-  const input=document.getElementById('docSearch');
-  const sections=[...document.querySelectorAll('.doc-section')];
-  input.addEventListener('input',()=>{
-    const q=input.value.trim().toLowerCase();
-    sections.forEach(s=>s.classList.toggle('hidden-by-search',q && !s.innerText.toLowerCase().includes(q)));
-  });
-  document.querySelectorAll('.copy-btn').forEach(btn=>{
-    btn.addEventListener('click',async()=>{
-      const box=btn.parentElement;
-      const text=[...box.childNodes].filter(n=>n!==btn).map(n=>n.textContent).join('').trim();
-      try{await navigator.clipboard.writeText(text);btn.textContent='Скопировано';setTimeout(()=>btn.textContent='Копировать',1200)}catch(e){btn.textContent='Ошибка'}
-    });
-  });
+var INDEX = window.SEARCH_INDEX || [];
+var input = document.getElementById('q'), box = document.getElementById('res'), sel = -1;
+function norm(s){return (s||'').toLowerCase().replace(/ё/g,'е');}
+function esc(s){return s.replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
+function snippet(text, q){var t=norm(text),i=t.indexOf(q);if(i<0)return esc(text.slice(0,120));var a=Math.max(0,i-50),s=text.slice(a,i+q.length+70);var j=norm(s).indexOf(q);return (a?'…':'')+esc(s.slice(0,j))+'<b>'+esc(s.slice(j,j+q.length))+'</b>'+esc(s.slice(j+q.length))+'…';}
+function search(){
+  var q=norm(input.value.trim());sel=-1;
+  if(q.length<2){box.classList.remove('open');box.innerHTML='';return;}
+  var words=q.split(/\s+/),out=[];
+  INDEX.forEach(function(s){var hay=norm(s.doc+' '+s.title+' '+s.text);if(words.every(function(w){return hay.indexOf(w)>=0;})){var sc=norm(s.title).indexOf(words[0])>=0?2:1;out.push({s:s,sc:sc});}});
+  out.sort(function(a,b){return b.sc-a.sc;});
+  box.innerHTML=out.length?out.slice(0,40).map(function(o){return '<a href="'+o.s.url+'?q='+encodeURIComponent(input.value.trim())+'#'+o.s.id+'">'+esc(o.s.title)+'<small>'+esc(o.s.doc)+' · '+snippet(o.s.text,words[0])+'</small></a>';}).join(''):'<div class="none">Ничего не найдено</div>';
+  box.classList.add('open');
+}
+input.addEventListener('input',search);
+input.addEventListener('keydown',function(e){var items=box.querySelectorAll('a');if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();sel=Math.max(0,Math.min(items.length-1,sel+(e.key==='ArrowDown'?1:-1)));items.forEach(function(a,i){a.classList.toggle('sel',i===sel);});if(items[sel])items[sel].scrollIntoView({block:'nearest'});}
+  if(e.key==='Enter'&&items.length){location.href=(items[sel>=0?sel:0]).href;}if(e.key==='Escape'){box.classList.remove('open');input.blur();}});
+document.addEventListener('click',function(e){if(!e.target.closest('.search'))box.classList.remove('open');});
+document.addEventListener('keydown',function(e){if(e.key==='/'&&document.activeElement!==input){e.preventDefault();input.focus();}});
+var art=document.querySelector('article');var pq=new URLSearchParams(location.search).get('q');
+if(art&&pq){input.value=pq;var w=norm(pq).split(/\s+/).filter(function(x){return x.length>1;});var walker=document.createTreeWalker(art,NodeFilter.SHOW_TEXT,null),nodes=[],n;while(n=walker.nextNode())nodes.push(n);var cnt=0,first=null;
+  nodes.forEach(function(node){var t=node.nodeValue,lt=norm(t),hits=[];w.forEach(function(x){var i=0;while((i=lt.indexOf(x,i))>=0){hits.push([i,i+x.length]);i+=x.length;}});if(!hits.length)return;hits.sort(function(a,b){return a[0]-b[0];});
+    var frag=document.createDocumentFragment(),pos=0;hits.forEach(function(h){if(h[0]<pos)return;frag.appendChild(document.createTextNode(t.slice(pos,h[0])));var m=document.createElement('mark');m.textContent=t.slice(h[0],h[1]);frag.appendChild(m);if(!first)first=m;cnt++;pos=h[1];});frag.appendChild(document.createTextNode(t.slice(pos)));node.parentNode.replaceChild(frag,node);});
+  var ph=document.getElementById('pagehits');if(ph)ph.textContent=cnt?('Совпадений на странице: '+cnt+' · «'+pq+'»'):'';
+  if(!location.hash&&first)first.scrollIntoView({block:'center'});}
+if(location.hash){var t=document.getElementById(decodeURIComponent(location.hash.slice(1)));if(t){t.classList.add('hit');setTimeout(function(){t.classList.remove('hit');},2500);}}
 })();
-</script>
-</body>
-</html>
+</script></body></html>

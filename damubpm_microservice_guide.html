@@ -1,0 +1,231 @@
+<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Режим микросервиса DamuBPM</title><style>
+:root{--bg:#f4f5f9;--card:#fff;--ink:#171a2b;--muted:#5d6377;--line:#e1e4ec;--accent:#5b4ee6;--accent-soft:#eeecfd;--code:#151726;--code-ink:#e3e6f5;--mark:#ffe58a}
+@media (prefers-color-scheme:dark){:root{--bg:#0d0f19;--card:#151826;--ink:#e8eaf4;--muted:#a0a6bd;--line:#282d42;--accent:#9a90ff;--accent-soft:rgba(154,144,255,.15);--code:#0a0c15;--mark:#7a5d00}}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.6 Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+a{color:var(--accent)}
+.top{position:sticky;top:0;z-index:10;background:var(--card);border-bottom:1px solid var(--line);padding:10px 20px;display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.top .home{font-weight:700;text-decoration:none;color:var(--ink);display:flex;gap:8px;align-items:center}
+.top .home i{width:28px;height:28px;border-radius:8px;background:var(--accent);color:#fff;display:grid;place-items:center;font-style:normal;font-size:14px}
+.top nav{display:flex;gap:4px;flex-wrap:wrap}.top nav a{padding:5px 10px;border-radius:8px;text-decoration:none;color:var(--muted);font-size:13.5px}
+.top nav a.on,.top nav a:hover{background:var(--accent-soft);color:var(--accent)}
+.search{margin-left:auto;position:relative;min-width:260px;flex:0 1 380px}
+.search input{width:100%;padding:8px 12px 8px 34px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font:inherit;outline:none}
+.search input:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+.search::before{content:"⌕";position:absolute;left:11px;top:50%;transform:translateY(-52%);color:var(--muted);font-size:17px}
+.results{position:absolute;right:0;left:0;top:calc(100% + 6px);background:var(--card);border:1px solid var(--line);border-radius:12px;box-shadow:0 16px 40px rgba(0,0,0,.15);max-height:70vh;overflow:auto;display:none}
+.results.open{display:block}.results a{display:block;padding:10px 14px;text-decoration:none;color:var(--ink);border-bottom:1px solid var(--line)}
+.results a:hover,.results a.sel{background:var(--accent-soft)}.results small{display:block;color:var(--muted);font-size:12.5px}.results b{color:var(--accent);font-weight:600}
+.results .none{padding:14px;color:var(--muted)}
+.wrap{max-width:1180px;margin:0 auto;padding:24px 20px 60px;display:grid;grid-template-columns:240px minmax(0,1fr);gap:28px}
+.toc{position:sticky;top:70px;align-self:start;max-height:calc(100vh - 90px);overflow:auto;font-size:13.5px}
+.toc b{display:block;color:var(--muted);font-size:11.5px;text-transform:uppercase;letter-spacing:.06em;margin-bottom:6px}
+.toc a{display:block;padding:4px 8px;border-left:2px solid var(--line);color:var(--muted);text-decoration:none}.toc a:hover{color:var(--ink);border-color:var(--accent)}
+article{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:28px 34px;min-width:0}
+article [id]{scroll-margin-top:76px}article h1{font-size:26px;margin:0 0 16px;letter-spacing:-.02em}article h2{font-size:19px;margin:30px 0 10px;padding-top:6px;border-top:1px solid var(--line)}
+article h2:first-of-type{border-top:0}
+code{font:12.5px/1.5 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;background:var(--accent-soft);padding:1px 5px;border-radius:5px}
+pre{background:var(--code);color:var(--code-ink);padding:14px 16px;border-radius:10px;overflow:auto}pre code{background:none;padding:0;color:inherit}
+table{border-collapse:collapse;width:100%;font-size:14px;margin:10px 0;display:block;overflow:auto}th,td{border:1px solid var(--line);padding:7px 10px;text-align:left;vertical-align:top}th{background:var(--bg)}
+mark{background:var(--mark);color:inherit;border-radius:3px;padding:0 1px}
+.hit{outline:2px solid var(--accent);outline-offset:4px;border-radius:4px}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:16px;margin-top:18px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;text-decoration:none;color:var(--ink);display:block}
+.card:hover{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}.card h3{margin:0 0 6px}.card p{margin:0;color:var(--muted);font-size:14px}.card span{display:inline-block;margin-top:10px;font-size:12.5px;color:var(--accent)}
+.hero{max-width:1180px;margin:0 auto;padding:28px 20px 60px}.hero h1{margin:0 0 6px;font-size:28px}.hero p{color:var(--muted);margin:0}
+.pagehits{font-size:13px;color:var(--muted);margin:-6px 0 14px}
+@media(max-width:860px){.wrap{grid-template-columns:1fr}.toc{display:none}article{padding:20px}.search{flex:1 1 100%}}
+</style></head><body><header class="top"><a class="home" href="index.html"><i>D</i>DamuBPM: платформа</a><nav><a href="damubpm_lua_contexts_guide.html">Контексты Lua</a><a href="damubpm_http_routes_guide.html">HTTP-маршруты</a><a href="damubpm_microservice_guide.html" class=on>Микросервис</a></nav><div class="search"><input id="q" type="search" placeholder="Поиск по всем разделам ( / )" autocomplete="off"><div class="results" id="res"></div></div></header><div class="wrap"><aside class="toc"><b>Содержание</b><a href="#1-запуск">1. Запуск</a><a href="#2-маршруты">2. Маршруты</a><a href="#3-lua-окружение">3. Lua-окружение</a><a href="#4-пример">4. Пример</a><a href="#5-связанные-справочники">5. Связанные справочники</a></aside><article><div class="pagehits" id="pagehits"></div><h1 id="режим-микросервиса-damubpm">Режим микросервиса DamuBPM</h1>
+<p>Тот же бинарник DamuBPM можно запустить как лёгкий HTTP-микросервис: он не подключается к базе, не поднимает интерфейс и все маршруты платформы, а выполняет один Lua-файл на каждый запрос. Подходит для шлюзов, прокси к внешним API, преобразования форматов — там, где база DamuBPM не нужна.</p>
+<p>Справочник составлен по исходникам <code>kz.bapps/damu</code> (сборка 2.0.16): <code>web-*.go</code>, <code>restapi/routesMicroservices.go</code>, <code>restapi/MicroserviceRestApi.go</code>, <code>restapi/utils/luautils/microservices.go</code>.</p>
+<h2 id="1-запуск">1. Запуск</h2>
+<table>
+<thead>
+<tr>
+<th>Переменная</th>
+<th>Обязательна</th>
+<th>Значение</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>DAMU_MICROSERVICE_LUA_FILE</code></td>
+<td>да</td>
+<td>Путь к Lua-файлу. Если задана, сервер стартует в режиме микросервиса. Файл читается один раз при старте; после правки нужен перезапуск. Нет файла — паника при старте.</td>
+</tr>
+<tr>
+<td><code>DAMUCRM_SALT</code></td>
+<td>да</td>
+<td>Проверяется до выбора режима; без неё сервер не стартует.</td>
+</tr>
+<tr>
+<td><code>OPENSHIFT_GO_IP</code>, <code>OPENSHIFT_GO_PORT</code></td>
+<td>да</td>
+<td>Адрес и порт.</td>
+</tr>
+<tr>
+<td><code>DAMUCRM_MICROSERVICE_NO_PARALLEL</code></td>
+<td>нет</td>
+<td><code>1</code> — запрет параллельного выполнения (второй запрос получает <code>resultCode: "7"</code>, <code>Service already started</code>).</td>
+</tr>
+<tr>
+<td><code>DAMUCRM_VERBOSE_RESTAPI</code></td>
+<td>нет</td>
+<td><code>1</code> — писать тело POST в журнал.</td>
+</tr>
+<tr>
+<td><code>DAMU_MICROSERVICE_AUTOSTART_LUA_FILE</code></td>
+<td>—</td>
+<td>Читается функцией <code>MicroserviceAutoLoads</code>, но эта функция нигде не вызывается: переменная сейчас ни на что не влияет.</td>
+</tr>
+</tbody>
+</table>
+<pre><code class="language-bash">export DAMUCRM_SALT=…
+export OPENSHIFT_GO_IP=0.0.0.0
+export OPENSHIFT_GO_PORT=8081
+export DAMU_MICROSERVICE_LUA_FILE=/opt/damu/gateway.lua
+./damubpm
+</code></pre>
+<h2 id="2-маршруты">2. Маршруты</h2>
+<table>
+<thead>
+<tr>
+<th>Метод</th>
+<th>Маршрут</th>
+<th>Поведение</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>GET</td>
+<td><code>/restapi/microservice</code></td>
+<td>Выполняет Lua-файл. <code>request.input</code> — пустая строка, параметры — в <code>request.get</code>. Ответ: если <code>output</code> — таблица, она отдаётся JSON; иначе строкой.</td>
+</tr>
+<tr>
+<td>POST</td>
+<td><code>/restapi/microservice?async=1</code></td>
+<td>Тело — JSON в <code>request.input</code>. Lua-файл выполняется в фоне, сразу возвращается <code>{"output":"ASYNC OK","resultText":"ASYNC OK","resultCode":"0","hasError":false}</code>.</td>
+</tr>
+<tr>
+<td>POST</td>
+<td><code>/restapi/microservice</code> (без <code>async</code>)</td>
+<td><strong>Не выполняет Lua-файл.</strong> В текущем коде синхронный POST вызывает обработчик обычных REST-сервисов с пустым телом скрипта и без соединения с БД. Для синхронных вызовов использовать GET или доработать обработчик.</td>
+</tr>
+<tr>
+<td>GET</td>
+<td><code>/restapi/test</code></td>
+<td>Тестовый обработчик.</td>
+</tr>
+</tbody>
+</table>
+<p>Других маршрутов (<code>/restapi/services/run</code>, <code>/static</code>, <code>/restapi/login</code> и т. д.) в этом режиме нет.</p>
+<h2 id="3-lua-окружение">3. Lua-окружение</h2>
+<p>Регистрируется общий API (<code>RegisterAPI</code>) <strong>без соединения с БД</strong>:</p>
+<ul>
+<li>работают строковые, JSON/XML/YAML, HTTP (<code>HttpGet2</code>, <code>httpPost2</code>, <code>require("pkg/http")</code>), криптография, файлы, <code>WriteLog</code>, Kafka-продюсер;</li>
+<li>SQL-функции (<code>SqlQueryRow*</code>, <code>SqlQueryRows</code>, <code>Query</code>, <code>GetParamValue</code>, <code>Detail</code> и др.) обращаются к пустому соединению и завершаются ошибкой Lua;</li>
+<li>API бизнес-процессов (<code>BPMSStartProcess*</code>, <code>DML*</code>, <code>Upsert*</code>) и функции только для REST (<code>Login</code>, OTP) не регистрируются.</li>
+</ul>
+<p>Входная переменная <code>request</code>:</p>
+<table>
+<thead>
+<tr>
+<th>Поле</th>
+<th>Значение</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>input</code></td>
+<td>Разобранный JSON тела (POST) или <code>""</code> (GET).</td>
+</tr>
+<tr>
+<td><code>get</code></td>
+<td>Параметры строки запроса и формы <code>{имя = первое значение}</code>.</td>
+</tr>
+<tr>
+<td><code>header</code></td>
+<td>Заголовки <code>{имя = первое значение}</code>.</td>
+</tr>
+<tr>
+<td><code>host</code></td>
+<td>Заголовок Host.</td>
+</tr>
+<tr>
+<td><code>RemoteAddr</code></td>
+<td>Адрес клиента.</td>
+</tr>
+<tr>
+<td><code>user_id</code></td>
+<td>Всегда 0: пользователей в этом режиме нет.</td>
+</tr>
+<tr>
+<td><code>anonymous_session_id</code></td>
+<td>Идентификатор анонимной сессии.</td>
+</tr>
+<tr>
+<td><code>NTLM_DOMAIN</code>, <code>NTLM_USER</code>, <code>NTLM_HOST</code></td>
+<td>При <code>?sys_ntlm_req=1</code>.</td>
+</tr>
+</tbody>
+</table>
+<p>Выходные переменные — как у REST-сервиса: <code>output</code>, <code>http_response_code</code>, <code>header</code> (таблица заголовков ответа).</p>
+<h2 id="4-пример">4. Пример</h2>
+<pre><code class="language-lua">-- /opt/damu/gateway.lua
+local unpack = unpack or table.unpack
+local pkg = require(&quot;pkg/http&quot;)
+
+local inn = request.get.inn or &quot;&quot;
+if not RegexpCheck(inn, &quot;^[0-9]{12}$&quot;) then
+  http_response_code = 400
+  output = { success = false, error = &quot;inn: 12 цифр&quot; }
+  return
+end
+
+local body, err, code = pkg.get(&quot;https://api.example.kz/company/&quot; .. inn, { Accept = &quot;application/json&quot; }, 20)
+if code ~= 0 then
+  http_response_code = 502
+  output = { success = false, error = err }
+  return
+end
+
+header = { [&quot;Cache-Control&quot;] = &quot;max-age=60&quot; }
+output = { success = true, data = StringToJson(body) }
+</code></pre>
+<pre><code class="language-bash">curl &quot;http://127.0.0.1:8081/restapi/microservice?inn=123456789012&quot;
+</code></pre>
+<h2 id="5-связанные-справочники">5. Связанные справочники</h2>
+<ul>
+<li><a href="damubpm_lua_contexts_guide.html"><code>damubpm_lua_contexts_guide.md</code></a> — сравнение с другими контекстами.</li>
+<li><a href="damubpm_restapi_lua_guide.html"><code>damubpm_restapi_lua_guide.md</code></a> — те же <code>output</code>, <code>http_response_code</code>, <code>header</code> в обычных REST-сервисах.</li>
+<li><a href="damu_environment_variables.html"><code>damubpm_environment_variables.md</code></a> — все переменные окружения.</li>
+</ul></article></div><script src="search-index.js"></script><script>
+(function(){
+var INDEX = window.SEARCH_INDEX || [];
+var input = document.getElementById('q'), box = document.getElementById('res'), sel = -1;
+function norm(s){return (s||'').toLowerCase().replace(/ё/g,'е');}
+function esc(s){return s.replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
+function snippet(text, q){var t=norm(text),i=t.indexOf(q);if(i<0)return esc(text.slice(0,120));var a=Math.max(0,i-50),s=text.slice(a,i+q.length+70);var j=norm(s).indexOf(q);return (a?'…':'')+esc(s.slice(0,j))+'<b>'+esc(s.slice(j,j+q.length))+'</b>'+esc(s.slice(j+q.length))+'…';}
+function search(){
+  var q=norm(input.value.trim());sel=-1;
+  if(q.length<2){box.classList.remove('open');box.innerHTML='';return;}
+  var words=q.split(/\s+/),out=[];
+  INDEX.forEach(function(s){var hay=norm(s.doc+' '+s.title+' '+s.text);if(words.every(function(w){return hay.indexOf(w)>=0;})){var sc=norm(s.title).indexOf(words[0])>=0?2:1;out.push({s:s,sc:sc});}});
+  out.sort(function(a,b){return b.sc-a.sc;});
+  box.innerHTML=out.length?out.slice(0,40).map(function(o){return '<a href="'+o.s.url+'?q='+encodeURIComponent(input.value.trim())+'#'+o.s.id+'">'+esc(o.s.title)+'<small>'+esc(o.s.doc)+' · '+snippet(o.s.text,words[0])+'</small></a>';}).join(''):'<div class="none">Ничего не найдено</div>';
+  box.classList.add('open');
+}
+input.addEventListener('input',search);
+input.addEventListener('keydown',function(e){var items=box.querySelectorAll('a');if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();sel=Math.max(0,Math.min(items.length-1,sel+(e.key==='ArrowDown'?1:-1)));items.forEach(function(a,i){a.classList.toggle('sel',i===sel);});if(items[sel])items[sel].scrollIntoView({block:'nearest'});}
+  if(e.key==='Enter'&&items.length){location.href=(items[sel>=0?sel:0]).href;}if(e.key==='Escape'){box.classList.remove('open');input.blur();}});
+document.addEventListener('click',function(e){if(!e.target.closest('.search'))box.classList.remove('open');});
+document.addEventListener('keydown',function(e){if(e.key==='/'&&document.activeElement!==input){e.preventDefault();input.focus();}});
+var art=document.querySelector('article');var pq=new URLSearchParams(location.search).get('q');
+if(art&&pq){input.value=pq;var w=norm(pq).split(/\s+/).filter(function(x){return x.length>1;});var walker=document.createTreeWalker(art,NodeFilter.SHOW_TEXT,null),nodes=[],n;while(n=walker.nextNode())nodes.push(n);var cnt=0,first=null;
+  nodes.forEach(function(node){var t=node.nodeValue,lt=norm(t),hits=[];w.forEach(function(x){var i=0;while((i=lt.indexOf(x,i))>=0){hits.push([i,i+x.length]);i+=x.length;}});if(!hits.length)return;hits.sort(function(a,b){return a[0]-b[0];});
+    var frag=document.createDocumentFragment(),pos=0;hits.forEach(function(h){if(h[0]<pos)return;frag.appendChild(document.createTextNode(t.slice(pos,h[0])));var m=document.createElement('mark');m.textContent=t.slice(h[0],h[1]);frag.appendChild(m);if(!first)first=m;cnt++;pos=h[1];});frag.appendChild(document.createTextNode(t.slice(pos)));node.parentNode.replaceChild(frag,node);});
+  var ph=document.getElementById('pagehits');if(ph)ph.textContent=cnt?('Совпадений на странице: '+cnt+' · «'+pq+'»'):'';
+  if(!location.hash&&first)first.scrollIntoView({block:'center'});}
+if(location.hash){var t=document.getElementById(decodeURIComponent(location.hash.slice(1)));if(t){t.classList.add('hit');setTimeout(function(){t.classList.remove('hit');},2500);}}
+})();
+</script></body></html>

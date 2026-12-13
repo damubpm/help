@@ -1,0 +1,482 @@
+<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Системные HTTP-маршруты DamuBPM</title><style>
+:root{--bg:#f4f5f9;--card:#fff;--ink:#171a2b;--muted:#5d6377;--line:#e1e4ec;--accent:#5b4ee6;--accent-soft:#eeecfd;--code:#151726;--code-ink:#e3e6f5;--mark:#ffe58a}
+@media (prefers-color-scheme:dark){:root{--bg:#0d0f19;--card:#151826;--ink:#e8eaf4;--muted:#a0a6bd;--line:#282d42;--accent:#9a90ff;--accent-soft:rgba(154,144,255,.15);--code:#0a0c15;--mark:#7a5d00}}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.6 Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+a{color:var(--accent)}
+.top{position:sticky;top:0;z-index:10;background:var(--card);border-bottom:1px solid var(--line);padding:10px 20px;display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.top .home{font-weight:700;text-decoration:none;color:var(--ink);display:flex;gap:8px;align-items:center}
+.top .home i{width:28px;height:28px;border-radius:8px;background:var(--accent);color:#fff;display:grid;place-items:center;font-style:normal;font-size:14px}
+.top nav{display:flex;gap:4px;flex-wrap:wrap}.top nav a{padding:5px 10px;border-radius:8px;text-decoration:none;color:var(--muted);font-size:13.5px}
+.top nav a.on,.top nav a:hover{background:var(--accent-soft);color:var(--accent)}
+.search{margin-left:auto;position:relative;min-width:260px;flex:0 1 380px}
+.search input{width:100%;padding:8px 12px 8px 34px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font:inherit;outline:none}
+.search input:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+.search::before{content:"⌕";position:absolute;left:11px;top:50%;transform:translateY(-52%);color:var(--muted);font-size:17px}
+.results{position:absolute;right:0;left:0;top:calc(100% + 6px);background:var(--card);border:1px solid var(--line);border-radius:12px;box-shadow:0 16px 40px rgba(0,0,0,.15);max-height:70vh;overflow:auto;display:none}
+.results.open{display:block}.results a{display:block;padding:10px 14px;text-decoration:none;color:var(--ink);border-bottom:1px solid var(--line)}
+.results a:hover,.results a.sel{background:var(--accent-soft)}.results small{display:block;color:var(--muted);font-size:12.5px}.results b{color:var(--accent);font-weight:600}
+.results .none{padding:14px;color:var(--muted)}
+.wrap{max-width:1180px;margin:0 auto;padding:24px 20px 60px;display:grid;grid-template-columns:240px minmax(0,1fr);gap:28px}
+.toc{position:sticky;top:70px;align-self:start;max-height:calc(100vh - 90px);overflow:auto;font-size:13.5px}
+.toc b{display:block;color:var(--muted);font-size:11.5px;text-transform:uppercase;letter-spacing:.06em;margin-bottom:6px}
+.toc a{display:block;padding:4px 8px;border-left:2px solid var(--line);color:var(--muted);text-decoration:none}.toc a:hover{color:var(--ink);border-color:var(--accent)}
+article{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:28px 34px;min-width:0}
+article [id]{scroll-margin-top:76px}article h1{font-size:26px;margin:0 0 16px;letter-spacing:-.02em}article h2{font-size:19px;margin:30px 0 10px;padding-top:6px;border-top:1px solid var(--line)}
+article h2:first-of-type{border-top:0}
+code{font:12.5px/1.5 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;background:var(--accent-soft);padding:1px 5px;border-radius:5px}
+pre{background:var(--code);color:var(--code-ink);padding:14px 16px;border-radius:10px;overflow:auto}pre code{background:none;padding:0;color:inherit}
+table{border-collapse:collapse;width:100%;font-size:14px;margin:10px 0;display:block;overflow:auto}th,td{border:1px solid var(--line);padding:7px 10px;text-align:left;vertical-align:top}th{background:var(--bg)}
+mark{background:var(--mark);color:inherit;border-radius:3px;padding:0 1px}
+.hit{outline:2px solid var(--accent);outline-offset:4px;border-radius:4px}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:16px;margin-top:18px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;text-decoration:none;color:var(--ink);display:block}
+.card:hover{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}.card h3{margin:0 0 6px}.card p{margin:0;color:var(--muted);font-size:14px}.card span{display:inline-block;margin-top:10px;font-size:12.5px;color:var(--accent)}
+.hero{max-width:1180px;margin:0 auto;padding:28px 20px 60px}.hero h1{margin:0 0 6px;font-size:28px}.hero p{color:var(--muted);margin:0}
+.pagehits{font-size:13px;color:var(--muted);margin:-6px 0 14px}
+@media(max-width:860px){.wrap{grid-template-columns:1fr}.toc{display:none}article{padding:20px}.search{flex:1 1 100%}}
+</style></head><body><header class="top"><a class="home" href="index.html"><i>D</i>DamuBPM: платформа</a><nav><a href="damubpm_lua_contexts_guide.html">Контексты Lua</a><a href="damubpm_http_routes_guide.html" class=on>HTTP-маршруты</a><a href="damubpm_microservice_guide.html">Микросервис</a></nav><div class="search"><input id="q" type="search" placeholder="Поиск по всем разделам ( / )" autocomplete="off"><div class="results" id="res"></div></div></header><div class="wrap"><aside class="toc"><b>Содержание</b><a href="#1-авторизация-запросов">1. Авторизация запросов</a><a href="#2-лицензия-только-для-чтения">2. Лицензия только для чтения</a><a href="#3-вход-выход-язык">3. Вход, выход, язык</a><a href="#4-данные">4. Данные</a><a href="#5-файлы">5. Файлы</a><a href="#6-страницы-меню-интерфейс">6. Страницы, меню, интерфейс</a><a href="#7-бизнес-процессы">7. Бизнес-процессы</a><a href="#8-пользовательские-сервисы-и-интеграции">8. Пользовательские сервисы и интеграции</a><a href="#9-websocket">9. WebSocket</a><a href="#10-служебные-маршруты">10. Служебные маршруты</a><a href="#11-чего-нет-среди-маршрутов">11. Чего нет среди маршрутов</a></aside><article><div class="pagehits" id="pagehits"></div><h1 id="системные-http-маршруты-damubpm">Системные HTTP-маршруты DamuBPM</h1>
+<p>Все маршруты, которые регистрирует сервер (<code>restapi/routes.go</code>, сборка 2.0.16), с назначением и ссылками на подробные справочники. Пользовательские REST-сервисы на Lua живут под одним маршрутом <code>/restapi/services/run/&lt;code&gt;</code> — см. <a href="damubpm_restapi_lua_guide.html"><code>damubpm_restapi_lua_guide.md</code></a>.</p>
+<p>Сервер слушает <code>OPENSHIFT_GO_IP:OPENSHIFT_GO_PORT</code>. В режиме микросервиса (<code>DAMU_MICROSERVICE_LUA_FILE</code>) регистрируются только три маршрута — см. <a href="damubpm_microservice_guide.html"><code>damubpm_microservice_guide.md</code></a>.</p>
+<h2 id="1-авторизация-запросов">1. Авторизация запросов</h2>
+<p>Пользователь запроса определяется в таком порядке:</p>
+<table>
+<thead>
+<tr>
+<th>Способ</th>
+<th>Как передать</th>
+<th>Выключается</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Cookie-сессия</td>
+<td>после <code>POST /restapi/login</code> или <code>loginByToken</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td>Токен в заголовке</td>
+<td><code>Authorization: &lt;токен&gt;</code> (не <code>Basic</code>, не <code>NTLM</code>)</td>
+<td><code>DAMUCRM_DISABLE_TOKEN_LOGIN=1</code></td>
+</tr>
+<tr>
+<td>Basic</td>
+<td><code>Authorization: Basic base64(login:password)</code></td>
+<td><code>DAMUCRM_DISABLE_PASSWORD_LOGIN=1</code></td>
+</tr>
+<tr>
+<td>Параметр</td>
+<td><code>?access_token=&lt;токен&gt;</code></td>
+<td><code>DAMUCRM_DISABLE_TOKEN_LOGIN=1</code></td>
+</tr>
+</tbody>
+</table>
+<p>Вход с внешних IP ограничивают <code>DAMU_ALLOW_INTERNET_AUTH</code>, <code>DAMU_ALLOW_INTERNET_AUTH_ROLES</code>, <code>DAMU_DENY_INTERNET_AUTH_ROLES</code> (см. <a href="damu_environment_variables.html"><code>damubpm_environment_variables.md</code></a>).</p>
+<h2 id="2-лицензия-только-для-чтения">2. Лицензия только для чтения</h2>
+<p>Если лицензия имеет флаг <code>R</code>, сервер <strong>не регистрирует</strong> маршруты записи и БП: <code>upload</code>, <code>update_v_1_1</code>, <code>update_prevalidate_v_1_1</code>, все <code>/restapi/bpms/*</code>, все <code>/ws/*</code> и <code>/restapi/ws/*</code>, <code>telegram/*</code>, <code>soap/*</code>, <code>acccls/pub/</code>, <code>dav/*</code>. Запросы к ним получают 404.</p>
+<h2 id="3-вход-выход-язык">3. Вход, выход, язык</h2>
+<table>
+<thead>
+<tr>
+<th>Метод</th>
+<th>Маршрут</th>
+<th>Назначение</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>POST</td>
+<td><code>/restapi/login</code></td>
+<td>Вход по логину и паролю (JSON). Rate limit: 5 неверных за 15 мин с IP, 3 попытки за 5 с; блокировка (403) после <code>DAMU_LOGIN_LOG_FAIL_CNT_LOCK</code> неудач с того же IP за 15 мин (PostgreSQL, журнал входов включён). При <code>DAMU_2FA=email</code> первый ответ — 402 <code>{"result":"2fa","email":"m***@…"}</code> и письмо с кодом; повторный запрос с <code>otp</code> завершает вход. При <code>getToken</code> и <code>DAMU_LOGIN_GETTOKEN=1</code> выдаёт токен <code>auth_tokens</code> на 45 дней. Нет при <code>DAMUCRM_DISABLE_PASSWORD_LOGIN=1</code>.</td>
+</tr>
+<tr>
+<td>GET</td>
+<td><code>/restapi/loginByToken/:token</code></td>
+<td>Вход по одноразовому токену <code>auth_tokens.sys$uuid</code> (многоразовому, если <code>reusable=1</code>), ответ — HTML-редирект на домашнюю страницу или <code>loginpage#invalidlogin…</code>. Не более 100 попыток за 5 мин с IP. Нет при <code>DAMUCRM_DISABLE_TOKEN_LOGIN=1</code>.</td>
+</tr>
+<tr>
+<td>GET, POST</td>
+<td><code>/restapi/logout</code></td>
+<td>Выход.</td>
+</tr>
+<tr>
+<td>GET</td>
+<td><code>/restapi/getlanguage</code></td>
+<td>Текущий язык сессии (по умолчанию <code>DAMU_DEFAULT_LANG</code> или <code>ru</code>).</td>
+</tr>
+<tr>
+<td>POST</td>
+<td><code>/restapi/setLanguage</code></td>
+<td>Смена языка сессии.</td>
+</tr>
+<tr>
+<td>GET</td>
+<td><code>/restapi/kerberos</code></td>
+<td>Вход по Kerberos (SPNEGO). Есть только при <code>DAMUCRM_KRBKEYTAB_PATH</code>.</td>
+</tr>
+<tr>
+<td>GET</td>
+<td><code>/</code></td>
+<td>Редирект: авторизованному — на <code>static_root#homepage</code> (мобильному — <code>static_mobile_root</code>), иначе на <code>loginpage</code> (параметры домена).</td>
+</tr>
+</tbody>
+</table>
+<h2 id="4-данные">4. Данные</h2>
+<table>
+<thead>
+<tr>
+<th>Метод</th>
+<th>Маршрут</th>
+<th>Назначение</th>
+<th>Подробно</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>GET</td>
+<td><code>/restapi/query/get</code></td>
+<td>Выполнение query (<code>?code=…</code> и параметры фильтров, страниц, сортировки).</td>
+<td><a href="damubpm_query_guide.html"><code>damubpm_query_guide.md</code></a></td>
+</tr>
+<tr>
+<td>GET</td>
+<td><code>/restapi/query2/:code</code></td>
+<td>То же, код query в пути.</td>
+<td><a href="damubpm_query_guide.html"><code>damubpm_query_guide.md</code></a></td>
+</tr>
+<tr>
+<td>GET</td>
+<td><code>/restapi/detail?id=&lt;id&gt;&amp;code=&lt;details.code&gt;</code></td>
+<td>Датасеты detail (<code>details</code>/<code>detail_queries</code>) одной записи, JSON. Без авторизации — только если <code>details.is_public = 1</code>. Ошибка — 500 <code>{"error": …}</code>.</td>
+<td><a href="damubpm_exp_templates_guide.html"><code>damubpm_exp_templates_guide.md</code></a> (источник <code>detail</code>)</td>
+</tr>
+<tr>
+<td>GET</td>
+<td><code>/restapi/list/simple/get?code=&lt;entity&gt;</code></td>
+<td>Простой список записей сущности по <code>entities.lookup_expr</code> (поиск <code>ilike</code>). Требует авторизации. В коде помечен на удаление — в новом коде использовать query.</td>
+<td>—</td>
+</tr>
+<tr>
+<td>POST</td>
+<td><code>/restapi/update_v_1_1</code></td>
+<td>Пакетный insert/update/delete записей сущностей с правами, валидациями и триггерами. Тело: <code>{"items":[{"table_name":"…","action":"insert","values":[{…}]}]}</code>; ответ: <code>error</code>, <code>error_text</code>, <code>items</code>, <code>last_insert_id</code>.</td>
+<td><a href="damubpm_crud_jit_guide.html"><code>damubpm_crud_jit_guide.md</code></a></td>
+</tr>
+<tr>
+<td>POST</td>
+<td><code>/restapi/update_prevalidate_v_1_1</code></td>
+<td>Та же проверка без записи (предварительная валидация формы).</td>
+<td><a href="damubpm_crud_jit_guide.html"><code>damubpm_crud_jit_guide.md</code></a></td>
+</tr>
+<tr>
+<td>POST</td>
+<td><code>/restapi/importStandartReference/</code></td>
+<td>Импорт справочника (стандартный формат).</td>
+<td>—</td>
+</tr>
+<tr>
+<td>POST</td>
+<td><code>/restapi/importAdvancedReference/</code></td>
+<td>Импорт справочника (расширенный формат).</td>
+<td>—</td>
+</tr>
+<tr>
+<td>POST</td>
+<td><code>/restapi/acccls/pub/</code></td>
+<td>Публикация классов старого бухучёта (<code>acc$*</code>). Для its_coa не нужен.</td>
+<td><a href="damubpm_accounting_guide.html"><code>damubpm_accounting_guide.md</code></a></td>
+</tr>
+</tbody>
+</table>
+<h2 id="5-файлы">5. Файлы</h2>
+<table>
+<thead>
+<tr>
+<th>Метод</th>
+<th>Маршрут</th>
+<th>Назначение</th>
+<th>Подробно</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>POST</td>
+<td><code>/restapi/upload</code></td>
+<td>Загрузка файла (multipart). Без авторизации — 401, если не задан <code>DAMU_FILE_UPLOAD_ANONYMOUS=1</code>.</td>
+<td><a href="damubpm_file_api_guide.html"><code>damubpm_file_api_guide.md</code></a></td>
+</tr>
+<tr>
+<td>GET</td>
+<td><code>/restapi/getfile?…</code></td>
+<td>Выдача файла по коду.</td>
+<td><a href="damubpm_file_api_guide.html"><code>damubpm_file_api_guide.md</code></a></td>
+</tr>
+<tr>
+<td>GET</td>
+<td><code>/restapi/getfile2/:filename?…</code></td>
+<td>То же, имя файла в пути (для браузера и офисных программ).</td>
+<td><a href="damubpm_file_api_guide.html"><code>damubpm_file_api_guide.md</code></a></td>
+</tr>
+<tr>
+<td>PUT, GET, HEAD, COPY, MOVE, OPTIONS, DELETE, PROPFIND, LOCK, MKCOL</td>
+<td><code>/restapi/dav/:dir/:uuid/:filename</code></td>
+<td>WebDAV для редактирования файлов в офисных программах. Только при <code>DAMU_DAV_ENABLE=1</code>.</td>
+<td>—</td>
+</tr>
+</tbody>
+</table>
+<h2 id="6-страницы-меню-интерфейс">6. Страницы, меню, интерфейс</h2>
+<table>
+<thead>
+<tr>
+<th>Метод</th>
+<th>Маршрут</th>
+<th>Назначение</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>GET</td>
+<td><code>/restapi/pages/get</code>, <code>/restapi/pages/getV2</code></td>
+<td>Описание страницы (старый формат).</td>
+</tr>
+<tr>
+<td>GET</td>
+<td><code>/restapi/pagetemplate</code></td>
+<td>Шаблон страницы.</td>
+</tr>
+<tr>
+<td>GET</td>
+<td><code>/restapi/pages/angular/template</code>, <code>/restapi/pages/angular/templateByCode</code></td>
+<td>Шаблон Angular/JIT-страницы по id или коду.</td>
+</tr>
+<tr>
+<td>GET</td>
+<td><code>/restapi/widgettemplate</code>, <code>/restapi/widget/:code</code></td>
+<td>Шаблон и код виджета.</td>
+</tr>
+<tr>
+<td>GET</td>
+<td><code>/restapi/menus/tree</code>, <code>tree_v2</code>, <code>tree_v3</code></td>
+<td>Дерево меню пользователя.</td>
+</tr>
+<tr>
+<td>GET</td>
+<td><code>/restapi/translates/get</code></td>
+<td>Переводы интерфейса.</td>
+</tr>
+<tr>
+<td>GET</td>
+<td><code>/cms/page/*</code>, <code>/cms/css/*</code>, <code>/cms/svg/*</code>, <code>/cms/js/*</code></td>
+<td>Публичная выдача CMS-страниц, CSS, SVG и JS из БД (например <code>/cms/js/gost-kz.js</code>).</td>
+</tr>
+<tr>
+<td>GET</td>
+<td><code>/static/*</code>, <code>/static2/*</code> … <code>/static5/*</code></td>
+<td>Статика из одноимённых папок сервера.</td>
+</tr>
+</tbody>
+</table>
+<p>Подробно: <a href="damubpm_page_generation_guide.html"><code>damubpm_page_generation_guide.md</code></a>, <a href="damubpm_widget_developer_guide.html"><code>damubpm_widget_developer_guide.md</code></a>, <a href="page-menu.html"><code>page-menu.md</code></a>.</p>
+<h2 id="7-бизнес-процессы">7. Бизнес-процессы</h2>
+<table>
+<thead>
+<tr>
+<th>Метод</th>
+<th>Маршрут</th>
+<th>Вход</th>
+<th>Выход</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>POST, OPTIONS</td>
+<td><code>/restapi/bpms/start</code></td>
+<td><code>{"processCode":"…","input":{…}}</code></td>
+<td><code>{"ok":true,"instance":"&lt;uuid&gt;","task":"&lt;uuid&gt;","errorText":"","output":{},"instanceIsFinished":false}</code></td>
+</tr>
+<tr>
+<td>POST</td>
+<td><code>/restapi/bpms/runUserTaskByTask/</code></td>
+<td><code>{"task":"&lt;uuid&gt;","input":{…}}</code></td>
+<td><code>ok</code>, <code>errorVars</code>, <code>errorText</code>, <code>task</code>, <code>output</code>, <code>instance</code>, <code>instanceIsFinished</code></td>
+</tr>
+<tr>
+<td>POST, OPTIONS</td>
+<td><code>/restapi/bpms/runUserTaskByInstance</code> (и с <code>/</code> на конце)</td>
+<td>экземпляр и данные user task</td>
+<td>как выше</td>
+</tr>
+<tr>
+<td>POST</td>
+<td><code>/restapi/bpms/runUserTask</code></td>
+<td>код точки user task и данные</td>
+<td>как выше</td>
+</tr>
+<tr>
+<td>POST</td>
+<td><code>/restapi/bpms/manualExecByInstance/</code></td>
+<td>экземпляр и данные manual task</td>
+<td>как выше</td>
+</tr>
+<tr>
+<td>GET</td>
+<td><code>/restapi/bpms/ShowUserTaskForm/:task</code></td>
+<td>UUID задачи</td>
+<td>форма, переменные, шаги</td>
+</tr>
+<tr>
+<td>GET</td>
+<td><code>/restapi/bpms/ShowUserTaskFormAngular/:task</code></td>
+<td>UUID задачи</td>
+<td>Angular-форма user task</td>
+</tr>
+<tr>
+<td>GET</td>
+<td><code>/restapi/bpms/ShowInstanceForm/:instance</code></td>
+<td>UUID экземпляра</td>
+<td>форма экземпляра</td>
+</tr>
+<tr>
+<td>GET</td>
+<td><code>/restapi/bpms/ShowInstanceAngularClass/:instance</code>, <code>/ShowInstanceAngularForm/:instance</code></td>
+<td>UUID экземпляра</td>
+<td>Angular-класс и форма экземпляра</td>
+</tr>
+<tr>
+<td>POST</td>
+<td><code>/restapi/bpms/publish</code> (и с <code>/</code>)</td>
+<td>процесс</td>
+<td>публикация процесса из редактора</td>
+</tr>
+</tbody>
+</table>
+<p><code>instance</code> в ответах — UUID экземпляра, а не числовой <code>sys.instance_id</code>. Транзакция берётся из <code>is_transaction</code> процесса (старт) или точки (продолжение). Подробно: <a href="damubpm_bpm_lua_guide.html"><code>damubpm_bpm_lua_guide.md</code></a>, <a href="damubpm_user_task_guide.html"><code>damubpm_user_task_guide.md</code></a>, <a href="rest_api_damubpm_flutter_mobile.html"><code>rest_api_damubpm_flutter_mobile.md</code></a>.</p>
+<h2 id="8-пользовательские-сервисы-и-интеграции">8. Пользовательские сервисы и интеграции</h2>
+<table>
+<thead>
+<tr>
+<th>Метод</th>
+<th>Маршрут</th>
+<th>Назначение</th>
+<th>Подробно</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>GET, POST, PUT, OPTIONS</td>
+<td><code>/restapi/services/run/&lt;code&gt;</code></td>
+<td>Lua REST-сервис из <code>rest_services</code>. <code>?async=1</code> — запуск в фоне, ответ <code>ASYNC OK</code>.</td>
+<td><a href="damubpm_restapi_lua_guide.html"><code>damubpm_restapi_lua_guide.md</code></a></td>
+</tr>
+<tr>
+<td>POST, PUT</td>
+<td><code>/restapi/services/mcp/&lt;code&gt;</code></td>
+<td>MCP-сервер (Streamable HTTP/SSE) на Lua-сервисе с <code>rest_services.mcp = 1</code>. Учитываются <code>only_auth</code>, <code>is_public</code>, роли <code>role_rest_services</code>. Запросы из браузера с чужим <code>Origin</code> отклоняются, кроме перечисленных в <code>DAMU_MCP_ALLOWED_ORIGINS</code>.</td>
+<td><code>damubpm_mcp_methods_guide.html</code></td>
+</tr>
+<tr>
+<td>GET, POST</td>
+<td><code>/restapi/soap/:soap</code></td>
+<td>SOAP-сервис на Lua (GET и POST обрабатываются разными функциями: описание и вызов). Транзакция — <code>DAMU_SOAP_TRANSACTION=1</code>.</td>
+<td><a href="damubpm_lua_contexts_guide.html"><code>damubpm_lua_contexts_guide.md</code></a></td>
+</tr>
+<tr>
+<td>POST</td>
+<td><code>/restapi/telegram/webhook</code></td>
+<td>Вебхук Telegram-бота.</td>
+<td>—</td>
+</tr>
+<tr>
+<td>GET</td>
+<td><code>/restapi/telegram/resetwebhooks</code></td>
+<td>Переустановка вебхуков ботов.</td>
+<td>—</td>
+</tr>
+</tbody>
+</table>
+<h2 id="9-websocket">9. WebSocket</h2>
+<table>
+<thead>
+<tr>
+<th>Маршрут</th>
+<th>Назначение</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>/restapi/ws/ServeMsgToUser</code></td>
+<td>Сообщения конкретному пользователю (уведомления, <code>bp_progress</code>).</td>
+</tr>
+<tr>
+<td><code>/restapi/ws/ServeMsgToRoom/:room</code></td>
+<td>Сообщения комнате; при <code>DAMUCRM_SCRIPT_ON_WS_ROOM=1</code> на сообщение выполняется Lua.</td>
+</tr>
+<tr>
+<td><code>/restapi/ws/ServeAccountChat</code></td>
+<td>Чат.</td>
+</tr>
+<tr>
+<td><code>/ws/ServeMsgToUser</code>, <code>/ws/ServeMsgToRoom/:room</code>, <code>/ws/ServeAccountChat</code></td>
+<td>Устаревшие пути, те же обработчики.</td>
+</tr>
+</tbody>
+</table>
+<p>Подробно: <a href="damubpm_websocket_guide.html"><code>damubpm_websocket_guide.md</code></a>, <a href="damubpm_bp_progress_guide.html"><code>damubpm_bp_progress_guide.md</code></a>.</p>
+<h2 id="10-служебные-маршруты">10. Служебные маршруты</h2>
+<table>
+<thead>
+<tr>
+<th>Маршрут</th>
+<th>Назначение</th>
+<th>Внимание</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>GET /debug/pprof/*</code></td>
+<td>Профилирование Go (<code>/cmdline</code>, <code>/profile</code>, <code>/symbol</code>, <code>/mem</code>, индекс).</td>
+<td><strong>Без авторизации.</strong> Закрывать на прокси (nginx <code>location /debug/ { deny all; }</code>).</td>
+</tr>
+<tr>
+<td><code>GET /gc</code></td>
+<td>Принудительная сборка мусора, ответ <code>GC OK</code>.</td>
+<td><strong>Без авторизации.</strong> Закрывать на прокси.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="11-чего-нет-среди-маршрутов">11. Чего нет среди маршрутов</h2>
+<ul>
+<li><code>/restapi/microservice</code> и <code>/restapi/test</code> — только в режиме микросервиса.</li>
+<li><code>/update_v_1_1</code> без префикса <code>/restapi</code> не существует: правильный путь — <code>/restapi/update_v_1_1</code>.</li>
+<li><code>/restapi/BPMCreateInstance</code>, <code>/restapi/ExportEntity*</code>, <code>/restapi/generateddl</code>, <code>/auth/*</code> — удалены (в коде закомментированы).</li>
+</ul></article></div><script src="search-index.js"></script><script>
+(function(){
+var INDEX = window.SEARCH_INDEX || [];
+var input = document.getElementById('q'), box = document.getElementById('res'), sel = -1;
+function norm(s){return (s||'').toLowerCase().replace(/ё/g,'е');}
+function esc(s){return s.replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
+function snippet(text, q){var t=norm(text),i=t.indexOf(q);if(i<0)return esc(text.slice(0,120));var a=Math.max(0,i-50),s=text.slice(a,i+q.length+70);var j=norm(s).indexOf(q);return (a?'…':'')+esc(s.slice(0,j))+'<b>'+esc(s.slice(j,j+q.length))+'</b>'+esc(s.slice(j+q.length))+'…';}
+function search(){
+  var q=norm(input.value.trim());sel=-1;
+  if(q.length<2){box.classList.remove('open');box.innerHTML='';return;}
+  var words=q.split(/\s+/),out=[];
+  INDEX.forEach(function(s){var hay=norm(s.doc+' '+s.title+' '+s.text);if(words.every(function(w){return hay.indexOf(w)>=0;})){var sc=norm(s.title).indexOf(words[0])>=0?2:1;out.push({s:s,sc:sc});}});
+  out.sort(function(a,b){return b.sc-a.sc;});
+  box.innerHTML=out.length?out.slice(0,40).map(function(o){return '<a href="'+o.s.url+'?q='+encodeURIComponent(input.value.trim())+'#'+o.s.id+'">'+esc(o.s.title)+'<small>'+esc(o.s.doc)+' · '+snippet(o.s.text,words[0])+'</small></a>';}).join(''):'<div class="none">Ничего не найдено</div>';
+  box.classList.add('open');
+}
+input.addEventListener('input',search);
+input.addEventListener('keydown',function(e){var items=box.querySelectorAll('a');if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();sel=Math.max(0,Math.min(items.length-1,sel+(e.key==='ArrowDown'?1:-1)));items.forEach(function(a,i){a.classList.toggle('sel',i===sel);});if(items[sel])items[sel].scrollIntoView({block:'nearest'});}
+  if(e.key==='Enter'&&items.length){location.href=(items[sel>=0?sel:0]).href;}if(e.key==='Escape'){box.classList.remove('open');input.blur();}});
+document.addEventListener('click',function(e){if(!e.target.closest('.search'))box.classList.remove('open');});
+document.addEventListener('keydown',function(e){if(e.key==='/'&&document.activeElement!==input){e.preventDefault();input.focus();}});
+var art=document.querySelector('article');var pq=new URLSearchParams(location.search).get('q');
+if(art&&pq){input.value=pq;var w=norm(pq).split(/\s+/).filter(function(x){return x.length>1;});var walker=document.createTreeWalker(art,NodeFilter.SHOW_TEXT,null),nodes=[],n;while(n=walker.nextNode())nodes.push(n);var cnt=0,first=null;
+  nodes.forEach(function(node){var t=node.nodeValue,lt=norm(t),hits=[];w.forEach(function(x){var i=0;while((i=lt.indexOf(x,i))>=0){hits.push([i,i+x.length]);i+=x.length;}});if(!hits.length)return;hits.sort(function(a,b){return a[0]-b[0];});
+    var frag=document.createDocumentFragment(),pos=0;hits.forEach(function(h){if(h[0]<pos)return;frag.appendChild(document.createTextNode(t.slice(pos,h[0])));var m=document.createElement('mark');m.textContent=t.slice(h[0],h[1]);frag.appendChild(m);if(!first)first=m;cnt++;pos=h[1];});frag.appendChild(document.createTextNode(t.slice(pos)));node.parentNode.replaceChild(frag,node);});
+  var ph=document.getElementById('pagehits');if(ph)ph.textContent=cnt?('Совпадений на странице: '+cnt+' · «'+pq+'»'):'';
+  if(!location.hash&&first)first.scrollIntoView({block:'center'});}
+if(location.hash){var t=document.getElementById(decodeURIComponent(location.hash.slice(1)));if(t){t.classList.add('hit');setTimeout(function(){t.classList.remove('hit');},2500);}}
+})();
+</script></body></html>
