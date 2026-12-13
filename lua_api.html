@@ -23,9 +23,9 @@ details{border-top:1px solid var(--line);padding-top:9px;margin-top:11px}summary
 </style>
 </head>
 <body>
-<header class="topbar"><div class="topbar-inner"><a class="home" href="index.html">← Главная</a><div class="search"><input autocomplete="off" id="search" placeholder="Поиск по функции, описанию, параметрам или примеру…" type="search"/></div><div class="count"><span id="visibleCount">211</span> / 211</div></div></header>
+<header class="topbar"><div class="topbar-inner"><a class="home" href="index.html">← Главная</a><div class="search"><input autocomplete="off" id="search" placeholder="Поиск по функции, описанию, параметрам или примеру…" type="search"/></div><div class="count"><span id="visibleCount">214</span> / 214</div></div></header>
 <main class="wrap">
-<section class="hero"><div class="hero-box"><h1>DamuBPM Lua API</h1><p class="lead">Практический справочник Lua-вызовов функций, зарегистрированных Go-окружением. Для каждой функции отдельно указаны входящие параметры и все возвращаемые переменные в фактическом порядке. В каждом примере после вызова явно выводятся значения всех результирующих переменных через <code>print(...)</code>. В SQL-функциях значения после SQL соответствуют <code>?</code> по порядку.</p></div><div class="hero-box stats"><div class="stat"><b>211</b><span>Lua-функций</span></div><div class="stat"><b>2–3</b><span>примера на функцию</span></div></div></section>
+<section class="hero"><div class="hero-box"><h1>DamuBPM Lua API</h1><p class="lead">Практический справочник Lua-вызовов функций, зарегистрированных Go-окружением. Для каждой функции отдельно указаны входящие параметры и все возвращаемые переменные в фактическом порядке. В каждом примере после вызова явно выводятся значения всех результирующих переменных через <code>print(...)</code>. В SQL-функциях значения после SQL соответствуют <code>?</code> по порядку.</p></div><div class="hero-box stats"><div class="stat"><b>214</b><span>Lua-функций</span></div><div class="stat"><b>2–3</b><span>примера на функцию</span></div></div></section>
 <div class="chips"><button class="chip active" data-cat="">Все</button><button class="chip" data-cat="Прочее">Прочее</button><button class="chip" data-cat="DamuBPM API">DamuBPM API</button><button class="chip" data-cat="Файлы и S3">Файлы и S3</button><button class="chip" data-cat="Форматы и кодирование">Форматы и кодирование</button><button class="chip" data-cat="SQL и данные">SQL и данные</button><button class="chip" data-cat="Безопасность и LDAP">Безопасность и LDAP</button><button class="chip" data-cat="Система и выполнение">Система и выполнение</button><button class="chip" data-cat="Строки и утилиты">Строки и утилиты</button><button class="chip" data-cat="HTTP / WebSocket">HTTP / WebSocket</button><button class="chip" data-cat="Почта и сообщения">Почта и сообщения</button><button class="chip" data-cat="Очереди и Kafka">Очереди и Kafka</button></div>
 <section class="grid" id="grid"><article class="fn-card" data-category="Прочее" data-search='прочее прочее encodeqrcode # создаёт png qr-кода и загружает его в файловое хранилище, возвращая идентификатор загруженного файла. lua result, err, code = encodeqrcode(str, level, size, dir, userid) входящие параметры # параметр тип описание 1 str string строковое значение. 2 level integer уровень коррекции qr: 0 low, 1 medium, 2 high, 3 highest 3 size integer размер qr png в пикселях 4 dir string каталог файлового хранилища 5 userid integer идентификатор пользователя 3 возвращаемых знач. result err code результирующие параметры (возвращаемые переменные) # параметр тип описание 1 result string uuid/идентификатор загруженного qr-файла. 2 err string пустая строка при успехе; текст ошибки при неуспехе. 3 code integer 0 при успехе; ненулевое значение — код ошибки/состояния. примеры пример 1 копировать local result, err, code = encodeqrcode("demo", 1, 256, "documents/qr", 101)
 if code ~= 0 then
@@ -128,6 +128,76 @@ end
 print("base64Png:", base64Png)
 print("err:", err)
 print("code:", code)
+-- /Значения всех результирующих переменных</code></pre></div></section>
+</article>
+<article class="fn-card" data-category="Прочее" data-search='прочее прочее qrdecode # распознаёт qr-коды на картинке (png, jpeg или gif в строке) библиотекой gozxing. вокруг картинки добавляется белое поле, поэтому коды у самого края тоже читаются. если на картинке несколько кодов, возвращаются все, сверху вниз и слева направо. нет ни одного кода — пустой список и code = 0. появилась в версии 2.0.16. lua codes, err, code = qrdecode(imagedata) входящие параметры # параметр тип описание 1 imagedata string содержимое картинки (png, jpeg, gif), например readfile(path) или поле data из pdfimages. 3 возвращаемых знач. codes err code результирующие параметры (возвращаемые переменные) # параметр тип описание 1 codes table список {data, text, x, y}: data — сырые байты кода (байтовый режим), text — текст, как его декодировал gozxing, x, y — левый верхний угол кода в пикселях исходной картинки. при ошибке — пустая таблица. 2 err string пустая строка при успехе; текст ошибки при неуспехе. 3 code integer 0 — успех; 1 — не передан imagedata; 2 — картинка не распознана как png/jpeg/gif; 3 — ошибка разбора qr. примеры пример 1 копировать local png = readfile("/tmp/qr.png")
+local codes, err, code = qrdecode(png)
+if code ~= 0 then
+  print("error:", err, "code:", code)
+else
+  for i, q in ipairs(codes) do
+    print(i, q.x, q.y, #q.data, q.text)
+  end
+end
+
+-- значения всех результирующих переменных
+print("codes:", jsontostring(codes))
+print("err:", err)
+print("code:", code)
+-- /значения всех результирующих переменных пример 2 копировать -- qr-коды из картинок pdf (справка egov): ссылки отдельно, части данных склеиваются по порядку
+local imgs, ierr, icode = pdfimages("/tmp/spravka.pdf")
+local parts, links = {}, {}
+for _, im in ipairs(imgs) do
+  if im.err == "" and im.width &gt;= 21 and im.height &gt;= 21 then
+    local codes, err, code = qrdecode(im.data)
+    if code == 0 then
+      for _, q in ipairs(codes) do
+        if hasprefix(q.data, "http") then links[#links + 1] = q.data else parts[#parts + 1] = q.data end
+      end
+    end
+  end
+end
+local xml = table.concat(parts)
+
+-- значения всех результирующих переменных
+print("links:", #links, "parts:", #parts, "xml:", #xml)
+-- /значения всех результирующих переменных' id="QRDecode">
+<div class="fn-top"><div><div class="eyebrow">Прочее</div><h2><a href="#QRDecode">QRDecode</a></h2></div><a class="anchor" href="#QRDecode" title="Ссылка на функцию">#</a></div>
+<p class="desc">Распознаёт QR-коды на картинке (PNG, JPEG или GIF в строке) библиотекой gozxing. Вокруг картинки добавляется белое поле, поэтому коды у самого края тоже читаются. Если на картинке несколько кодов, возвращаются все, сверху вниз и слева направо. Нет ни одного кода — пустой список и <code>code = 0</code>. Появилась в версии 2.0.16.</p>
+<div class="signature"><span>Lua</span><code>codes, err, code = QRDecode(imageData)</code></div>
+<details open=""><summary>Входящие параметры</summary><div class="table-wrap"><table><thead><tr><th>#</th><th>Параметр</th><th>Тип</th><th>Описание</th></tr></thead><tbody><tr><td><code>1</code></td><td><code>imageData</code></td><td><code>string</code></td><td>Содержимое картинки (PNG, JPEG, GIF), например <code>ReadFile(path)</code> или поле <code>data</code> из <code>PDFImages</code>.</td></tr></tbody></table></div></details>
+<div class="result-meta"><span class="result-pill"><b>3</b> возвращаемых знач.</span><span class="result-pill">codes</span><span class="result-pill">err</span><span class="result-pill">code</span></div><details open=""><summary>Результирующие параметры (возвращаемые переменные)</summary><div class="table-wrap"><table><thead><tr><th>#</th><th>Параметр</th><th>Тип</th><th>Описание</th></tr></thead><tbody><tr><td><code>1</code></td><td><code>codes</code></td><td><code>table</code></td><td>Список <code>{data, text, x, y}</code>: <code>data</code> — сырые байты кода (байтовый режим), <code>text</code> — текст, как его декодировал gozxing, <code>x</code>, <code>y</code> — левый верхний угол кода в пикселях исходной картинки. При ошибке — пустая таблица.</td></tr><tr><td><code>2</code></td><td><code>err</code></td><td><code>string</code></td><td>Пустая строка при успехе; текст ошибки при неуспехе.</td></tr><tr><td><code>3</code></td><td><code>code</code></td><td><code>integer</code></td><td>0 — успех; 1 — не передан imageData; 2 — картинка не распознана как PNG/JPEG/GIF; 3 — ошибка разбора QR.</td></tr></tbody></table></div></details>
+<section class="examples"><h3>Примеры</h3><div class="example"><div class="example-head"><span>Пример 1</span><button class="copy" data-copy="code-QRDecode-1">Копировать</button></div><pre><code id="code-QRDecode-1">local png = ReadFile("/tmp/qr.png")
+local codes, err, code = QRDecode(png)
+if code ~= 0 then
+  print("error:", err, "code:", code)
+else
+  for i, q in ipairs(codes) do
+    print(i, q.x, q.y, #q.data, q.text)
+  end
+end
+
+-- Значения всех результирующих переменных
+print("codes:", JsonToString(codes))
+print("err:", err)
+print("code:", code)
+-- /Значения всех результирующих переменных</code></pre></div><div class="example"><div class="example-head"><span>Пример 2</span><button class="copy" data-copy="code-QRDecode-2">Копировать</button></div><pre><code id="code-QRDecode-2">-- QR-коды из картинок PDF (справка eGov): ссылки отдельно, части данных склеиваются по порядку
+local imgs, ierr, icode = PDFImages("/tmp/spravka.pdf")
+local parts, links = {}, {}
+for _, im in ipairs(imgs) do
+  if im.err == "" and im.width &gt;= 21 and im.height &gt;= 21 then
+    local codes, err, code = QRDecode(im.data)
+    if code == 0 then
+      for _, q in ipairs(codes) do
+        if HasPrefix(q.data, "http") then links[#links + 1] = q.data else parts[#parts + 1] = q.data end
+      end
+    end
+  end
+end
+local xml = table.concat(parts)
+
+-- Значения всех результирующих переменных
+print("links:", #links, "parts:", #parts, "xml:", #xml)
 -- /Значения всех результирующих переменных</code></pre></div></section>
 </article><article class="fn-card" data-category="DamuBPM API" data-search='damubpm api damubpm api accclspublish # публикует бухгалтерский класс по его идентификатору. lua err, code = accclspublish(accclsid) входящие параметры # параметр тип описание 1 accclsid integer идентификатор бухгалтерского класса. 2 возвращаемых знач. err code результирующие параметры (возвращаемые переменные) # параметр тип описание 1 err string пустая строка при успехе; текст ошибки при неуспехе. 2 code integer 0 при успехе; ненулевое значение — код ошибки/состояния. примеры пример 1 копировать local err, code = accclspublish(1)
 if code ~= 0 then
@@ -2857,62 +2927,62 @@ print(result)
 -- Значения всех результирующих переменных
 print("result:", result)
 -- /Значения всех результирующих переменных</code></pre></div></section>
-</article><article class="fn-card" data-category="Файлы и S3" data-search='файлы и s3 файлы и s3 filecontent # читает содержимое файла из файлового/s3-хранилища с учётом пользователя и опциональной миниатюры. lua data, filename, contenttype, err, code = filecontent(fileid, userid, thumb?) входящие параметры # параметр тип описание 1 fileid integer идентификатор файла 2 userid integer идентификатор пользователя 3 thumb string опциональный суффикс миниатюры вида -thumb-… опционально 5 возвращаемых знач. data filename contenttype err code результирующие параметры (возвращаемые переменные) # параметр тип описание 1 data string|nil содержимое файла. 2 filename string имя файла. 3 contenttype string mime type. 4 err string ошибка. 5 code integer 0 при успехе. примеры пример 1 копировать local data, filename, contenttype, err, code = filecontent(1, 101, "-thumb-small")
+</article><article class="fn-card" data-category="Файлы и S3" data-search='файлы и s3 файлы и s3 filecontent # читает содержимое файла из файлового/s3-хранилища с учётом пользователя и опциональной миниатюры. порядок результатов: имя файла, тип, содержимое (сверено с исходником luafilecontent). lua filename, contenttype, data, err, code = filecontent(fileid, userid, thumb?) входящие параметры # параметр тип описание 1 fileid integer идентификатор файла 2 userid integer идентификатор пользователя 3 thumb string опциональный суффикс миниатюры вида -thumb-… опционально 5 возвращаемых знач. filename contenttype data err code результирующие параметры (возвращаемые переменные) # параметр тип описание 1 filename string|nil имя файла; при ошибке — nil. 2 contenttype string mime type; при ошибке — пустая строка. 3 data string содержимое файла; при ошибке — пустая строка. 4 err string ошибка. 5 code integer 0 при успехе. примеры пример 1 копировать local filename, contenttype, data, err, code = filecontent(1, 101, "-thumb-small")
 if code ~= 0 then
   print("error:", err, "code:", code)
 else
-  print("ok:", data)
+  print("ok:", filename, contenttype, #data)
 end
 
 -- значения всех результирующих переменных
-print("data:", data)
 print("filename:", filename)
 print("contenttype:", contenttype)
+print("data:", #(data or ""))
 print("err:", err)
 print("code:", code)
--- /значения всех результирующих переменных пример 2 копировать local data, filename, contenttype, err, code = filecontent(2, 101, "-thumb-small")
+-- /значения всех результирующих переменных пример 2 копировать local filename, contenttype, data, err, code = filecontent(2, 101, "-thumb-small")
 if code ~= 0 then
   print("error:", err, "code:", code)
 else
-  print("ok:", data)
+  print("ok:", filename, contenttype, #data)
 end
 
 -- значения всех результирующих переменных
-print("data:", data)
 print("filename:", filename)
 print("contenttype:", contenttype)
+print("data:", #(data or ""))
 print("err:", err)
 print("code:", code)
 -- /значения всех результирующих переменных' id="FileContent">
 <div class="fn-top"><div><div class="eyebrow">Файлы и S3</div><h2><a href="#FileContent">FileContent</a></h2></div><a class="anchor" href="#FileContent" title="Ссылка на функцию">#</a></div>
-<p class="desc">Читает содержимое файла из файлового/S3-хранилища с учётом пользователя и опциональной миниатюры.</p>
-<div class="signature"><span>Lua</span><code>data, filename, contentType, err, code = FileContent(fileId, userId, thumb?)</code></div>
-<details open=""><summary>Входящие параметры</summary><div class="table-wrap"><table><thead><tr><th>#</th><th>Параметр</th><th>Тип</th><th>Описание</th></tr></thead><tbody><tr><td><code>1</code></td><td><code>fileId</code></td><td><code>integer</code></td><td>Идентификатор файла</td></tr><tr><td><code>2</code></td><td><code>userId</code></td><td><code>integer</code></td><td>Идентификатор пользователя</td></tr><tr><td><code>3</code></td><td><code>thumb</code></td><td><code>string</code></td><td>Опциональный суффикс миниатюры вида -thumb-… <span class="opt">опционально</span></td></tr></tbody></table></div></details>
-<div class="result-meta"><span class="result-pill"><b>5</b> возвращаемых знач.</span><span class="result-pill">data</span><span class="result-pill">filename</span><span class="result-pill">contentType</span><span class="result-pill">err</span><span class="result-pill">code</span></div><details open=""><summary>Результирующие параметры (возвращаемые переменные)</summary><div class="table-wrap"><table><thead><tr><th>#</th><th>Параметр</th><th>Тип</th><th>Описание</th></tr></thead><tbody><tr><td><code>1</code></td><td><code>data</code></td><td><code>string|nil</code></td><td>Содержимое файла.</td></tr><tr><td><code>2</code></td><td><code>filename</code></td><td><code>string</code></td><td>Имя файла.</td></tr><tr><td><code>3</code></td><td><code>contentType</code></td><td><code>string</code></td><td>MIME type.</td></tr><tr><td><code>4</code></td><td><code>err</code></td><td><code>string</code></td><td>Ошибка.</td></tr><tr><td><code>5</code></td><td><code>code</code></td><td><code>integer</code></td><td>0 при успехе.</td></tr></tbody></table></div></details>
-<section class="examples"><h3>Примеры</h3><div class="example"><div class="example-head"><span>Пример 1</span><button class="copy" data-copy="code-FileContent-1">Копировать</button></div><pre><code id="code-FileContent-1">local data, filename, contentType, err, code = FileContent(1, 101, "-thumb-small")
+<p class="desc">Читает содержимое файла из файлового/S3-хранилища с учётом пользователя и опциональной миниатюры. Порядок результатов: имя файла, тип, содержимое (сверено с исходником <code>LuaFileContent</code>).</p>
+<div class="signature"><span>Lua</span><code>filename, contentType, data, err, code = FileContent(fileId, userId, thumb?)</code></div>
+<details open=""><summary>Входящие параметры</summary><div class="table-wrap"><table><thead><tr><th>#</th><th>Параметр</th><th>Тип</th><th>Описание</th></tr></thead><tbody><tr><td><code>1</code></td><td><code>fileId</code></td><td><code>integer</code></td><td>Идентификатор файла</td></tr><tr><td><code>2</code></td><td><code>userId</code></td><td><code>integer</code></td><td>Идентификатор пользователя</td></tr><tr><td><code>3</code></td><td><code>thumb</code></td><td><code>string</code></td><td>Опциональный суффикс миниатюры вида -thumb-… опционально</td></tr></tbody></table></div></details>
+<div class="result-meta"><span class="result-pill"><b>5</b> возвращаемых знач.</span><span class="result-pill">filename</span><span class="result-pill">contentType</span><span class="result-pill">data</span><span class="result-pill">err</span><span class="result-pill">code</span></div><details open=""><summary>Результирующие параметры (возвращаемые переменные)</summary><div class="table-wrap"><table><thead><tr><th>#</th><th>Параметр</th><th>Тип</th><th>Описание</th></tr></thead><tbody><tr><td><code>1</code></td><td><code>filename</code></td><td><code>string|nil</code></td><td>Имя файла; при ошибке — nil.</td></tr><tr><td><code>2</code></td><td><code>contentType</code></td><td><code>string</code></td><td>MIME type; при ошибке — пустая строка.</td></tr><tr><td><code>3</code></td><td><code>data</code></td><td><code>string</code></td><td>Содержимое файла; при ошибке — пустая строка.</td></tr><tr><td><code>4</code></td><td><code>err</code></td><td><code>string</code></td><td>Ошибка.</td></tr><tr><td><code>5</code></td><td><code>code</code></td><td><code>integer</code></td><td>0 при успехе.</td></tr></tbody></table></div></details>
+<section class="examples"><h3>Примеры</h3><div class="example"><div class="example-head"><span>Пример 1</span><button class="copy" data-copy="code-FileContent-1">Копировать</button></div><pre><code id="code-FileContent-1">local filename, contentType, data, err, code = FileContent(1, 101, "-thumb-small")
 if code ~= 0 then
   print("error:", err, "code:", code)
 else
-  print("ok:", data)
+  print("ok:", filename, contentType, #data)
 end
 
 -- Значения всех результирующих переменных
-print("data:", data)
 print("filename:", filename)
 print("contentType:", contentType)
+print("data:", #(data or ""))
 print("err:", err)
 print("code:", code)
--- /Значения всех результирующих переменных</code></pre></div><div class="example"><div class="example-head"><span>Пример 2</span><button class="copy" data-copy="code-FileContent-2">Копировать</button></div><pre><code id="code-FileContent-2">local data, filename, contentType, err, code = FileContent(2, 101, "-thumb-small")
+-- /Значения всех результирующих переменных</code></pre></div><div class="example"><div class="example-head"><span>Пример 2</span><button class="copy" data-copy="code-FileContent-2">Копировать</button></div><pre><code id="code-FileContent-2">local filename, contentType, data, err, code = FileContent(2, 101, "-thumb-small")
 if code ~= 0 then
   print("error:", err, "code:", code)
 else
-  print("ok:", data)
+  print("ok:", filename, contentType, #data)
 end
 
 -- Значения всех результирующих переменных
-print("data:", data)
 print("filename:", filename)
 print("contentType:", contentType)
+print("data:", #(data or ""))
 print("err:", err)
 print("code:", code)
 -- /Значения всех результирующих переменных</code></pre></div></section>
@@ -5472,7 +5542,7 @@ print(code, err)
 print("err:", err)
 print("code:", code)
 -- /Значения всех результирующих переменных</code></pre></div></section>
-</article><article class="fn-card" data-category="Файлы и S3" data-search='файлы и s3 файлы и s3 pdfinfo # возвращает информацию о pdf, включая количество страниц. lua info, err, code = pdfinfo(filename) входящие параметры # параметр тип описание 1 filename string имя или путь файла. 3 возвращаемых знач. info err code результирующие параметры (возвращаемые переменные) # параметр тип описание 1 info table информация о pdf. 2 err string пустая строка при успехе; текст ошибки при неуспехе. 3 code integer 0 при успехе; ненулевое значение — код ошибки/состояния. примеры пример 1 копировать local info, err, code = pdfinfo("/tmp/demo.txt")
+</article><article class="fn-card" data-category="Файлы и S3" data-search='файлы и s3 файлы и s3 pdfinfo # возвращает информацию о pdf, включая количество страниц. lua info, err, code = pdfinfo(filename) входящие параметры # параметр тип описание 1 filename string имя или путь файла. 3 возвращаемых знач. info err code результирующие параметры (возвращаемые переменные) # параметр тип описание 1 info table информация о pdf: {numberofpage = n}. 2 err string пустая строка при успехе; текст ошибки при неуспехе. 3 code integer 0 при успехе; ненулевое значение — код ошибки/состояния. примеры пример 1 копировать local info, err, code = pdfinfo("/tmp/demo.txt")
 if code ~= 0 then
   print("error:", err, "code:", code)
 else
@@ -5508,7 +5578,7 @@ print("code:", code)
 <p class="desc">Возвращает информацию о PDF, включая количество страниц.</p>
 <div class="signature"><span>Lua</span><code>info, err, code = PDFInfo(filename)</code></div>
 <details open=""><summary>Входящие параметры</summary><div class="table-wrap"><table><thead><tr><th>#</th><th>Параметр</th><th>Тип</th><th>Описание</th></tr></thead><tbody><tr><td><code>1</code></td><td><code>filename</code></td><td><code>string</code></td><td>Имя или путь файла.</td></tr></tbody></table></div></details>
-<div class="result-meta"><span class="result-pill"><b>3</b> возвращаемых знач.</span><span class="result-pill">info</span><span class="result-pill">err</span><span class="result-pill">code</span></div><details open=""><summary>Результирующие параметры (возвращаемые переменные)</summary><div class="table-wrap"><table><thead><tr><th>#</th><th>Параметр</th><th>Тип</th><th>Описание</th></tr></thead><tbody><tr><td><code>1</code></td><td>info</td><td><code>table</code></td><td>Информация о PDF.</td></tr><tr><td><code>2</code></td><td><code>err</code></td><td><code>string</code></td><td>Пустая строка при успехе; текст ошибки при неуспехе.</td></tr><tr><td><code>3</code></td><td><code>code</code></td><td><code>integer</code></td><td>0 при успехе; ненулевое значение — код ошибки/состояния.</td></tr></tbody></table></div></details>
+<div class="result-meta"><span class="result-pill"><b>3</b> возвращаемых знач.</span><span class="result-pill">info</span><span class="result-pill">err</span><span class="result-pill">code</span></div><details open=""><summary>Результирующие параметры (возвращаемые переменные)</summary><div class="table-wrap"><table><thead><tr><th>#</th><th>Параметр</th><th>Тип</th><th>Описание</th></tr></thead><tbody><tr><td><code>1</code></td><td><code>info</code></td><td><code>table</code></td><td>Информация о PDF: <code>{numberOfPage = N}</code>.</td></tr><tr><td><code>2</code></td><td><code>err</code></td><td><code>string</code></td><td>Пустая строка при успехе; текст ошибки при неуспехе.</td></tr><tr><td><code>3</code></td><td><code>code</code></td><td><code>integer</code></td><td>0 при успехе; ненулевое значение — код ошибки/состояния.</td></tr></tbody></table></div></details>
 <section class="examples"><h3>Примеры</h3><div class="example"><div class="example-head"><span>Пример 1</span><button class="copy" data-copy="code-PDFInfo-1">Копировать</button></div><pre><code id="code-PDFInfo-1">local info, err, code = PDFInfo("/tmp/demo.txt")
 if code ~= 0 then
   print("error:", err, "code:", code)
@@ -5538,6 +5608,62 @@ if type(info) == "table" then
 else
   print("info:", info)
 end
+print("err:", err)
+print("code:", code)
+-- /Значения всех результирующих переменных</code></pre></div></section>
+</article>
+<article class="fn-card" data-category="Файлы и S3" data-search='файлы и s3 файлы и s3 pdfimages # достаёт картинки (xobject /image) прямо из pdf-файла без рендера страниц, в порядке объектов в файле. flatedecode и картинки без фильтра отдаются как png (1/2/4/8/16 бит, оттенки серого, rgb, cmyk, png-предикторы, /decode [1 0], imagemask), dctdecode — исходным jpeg. картинки с другими фильтрами (ccittfax, jpx и т. п.) попадают в список с непустым err и пустым data. зашифрованные pdf не поддерживаются. появилась в версии 2.0.16. lua images, err, code = pdfimages(filename, maximages?) входящие параметры # параметр тип описание 1 filename string путь к pdf-файлу на сервере. 2 maximages integer опционально: сколько картинок вернуть самое большее (по умолчанию 500). 3 возвращаемых знач. images err code результирующие параметры (возвращаемые переменные) # параметр тип описание 1 images table список {obj, width, height, filter, data, err}: номер объекта pdf, размер в пикселях, фильтр (/flatedecode, /dctdecode…), содержимое (png или jpeg), текст ошибки по этой картинке. при ошибке — пустая таблица. 2 err string пустая строка при успехе; текст ошибки при неуспехе. 3 code integer 0 — успех; 1 — не передан filename; 2 — файл не прочитан; 3 — pdf не разобран (например, зашифрован). примеры пример 1 копировать local images, err, code = pdfimages("/tmp/demo.pdf")
+if code ~= 0 then
+  print("error:", err, "code:", code)
+else
+  for _, im in ipairs(images) do
+    print(im.obj, im.width .. "x" .. im.height, im.filter, #im.data, im.err)
+  end
+end
+
+-- значения всех результирующих переменных
+print("images:", #images)
+print("err:", err)
+print("code:", code)
+-- /значения всех результирующих переменных пример 2 копировать -- pdf из хранилища: сначала во временный файл
+local filename, contenttype, data, ferr, fcode = filecontent(15, sys.user_id)
+local path = tempdir() .. "/" .. uuid() .. ".pdf"
+writefile(path, data)
+local images, err, code = pdfimages(path, 50)
+commandenvoutput("rm", "path=/usr/bin:/bin", "-f", path)
+
+-- значения всех результирующих переменных
+print("images:", #images)
+print("err:", err)
+print("code:", code)
+-- /значения всех результирующих переменных' id="PDFImages">
+<div class="fn-top"><div><div class="eyebrow">Файлы и S3</div><h2><a href="#PDFImages">PDFImages</a></h2></div><a class="anchor" href="#PDFImages" title="Ссылка на функцию">#</a></div>
+<p class="desc">Достаёт картинки (XObject <code>/Image</code>) прямо из PDF-файла без рендера страниц, в порядке объектов в файле. FlateDecode и картинки без фильтра отдаются как PNG (1/2/4/8/16 бит, оттенки серого, RGB, CMYK, PNG-предикторы, <code>/Decode [1 0]</code>, <code>ImageMask</code>), DCTDecode — исходным JPEG. Картинки с другими фильтрами (CCITTFax, JPX и т. п.) попадают в список с непустым <code>err</code> и пустым <code>data</code>. Зашифрованные PDF не поддерживаются. Появилась в версии 2.0.16.</p>
+<div class="signature"><span>Lua</span><code>images, err, code = PDFImages(filename, maxImages?)</code></div>
+<details open=""><summary>Входящие параметры</summary><div class="table-wrap"><table><thead><tr><th>#</th><th>Параметр</th><th>Тип</th><th>Описание</th></tr></thead><tbody><tr><td><code>1</code></td><td><code>filename</code></td><td><code>string</code></td><td>Путь к PDF-файлу на сервере.</td></tr><tr><td><code>2</code></td><td><code>maxImages</code></td><td><code>integer</code></td><td>Опционально: сколько картинок вернуть самое большее (по умолчанию 500).</td></tr></tbody></table></div></details>
+<div class="result-meta"><span class="result-pill"><b>3</b> возвращаемых знач.</span><span class="result-pill">images</span><span class="result-pill">err</span><span class="result-pill">code</span></div><details open=""><summary>Результирующие параметры (возвращаемые переменные)</summary><div class="table-wrap"><table><thead><tr><th>#</th><th>Параметр</th><th>Тип</th><th>Описание</th></tr></thead><tbody><tr><td><code>1</code></td><td><code>images</code></td><td><code>table</code></td><td>Список <code>{obj, width, height, filter, data, err}</code>: номер объекта PDF, размер в пикселях, фильтр (<code>/FlateDecode</code>, <code>/DCTDecode</code>…), содержимое (PNG или JPEG), текст ошибки по этой картинке. При ошибке — пустая таблица.</td></tr><tr><td><code>2</code></td><td><code>err</code></td><td><code>string</code></td><td>Пустая строка при успехе; текст ошибки при неуспехе.</td></tr><tr><td><code>3</code></td><td><code>code</code></td><td><code>integer</code></td><td>0 — успех; 1 — не передан filename; 2 — файл не прочитан; 3 — PDF не разобран (например, зашифрован).</td></tr></tbody></table></div></details>
+<section class="examples"><h3>Примеры</h3><div class="example"><div class="example-head"><span>Пример 1</span><button class="copy" data-copy="code-PDFImages-1">Копировать</button></div><pre><code id="code-PDFImages-1">local images, err, code = PDFImages("/tmp/demo.pdf")
+if code ~= 0 then
+  print("error:", err, "code:", code)
+else
+  for _, im in ipairs(images) do
+    print(im.obj, im.width .. "x" .. im.height, im.filter, #im.data, im.err)
+  end
+end
+
+-- Значения всех результирующих переменных
+print("images:", #images)
+print("err:", err)
+print("code:", code)
+-- /Значения всех результирующих переменных</code></pre></div><div class="example"><div class="example-head"><span>Пример 2</span><button class="copy" data-copy="code-PDFImages-2">Копировать</button></div><pre><code id="code-PDFImages-2">-- PDF из хранилища: сначала во временный файл
+local filename, contentType, data, ferr, fcode = FileContent(15, sys.user_id)
+local path = TempDir() .. "/" .. UUID() .. ".pdf"
+WriteFile(path, data)
+local images, err, code = PDFImages(path, 50)
+CommandEnvOutput("rm", "PATH=/usr/bin:/bin", "-f", path)
+
+-- Значения всех результирующих переменных
+print("images:", #images)
 print("err:", err)
 print("code:", code)
 -- /Значения всех результирующих переменных</code></pre></div></section>
@@ -8874,6 +9000,62 @@ end
 print("result:", result)
 print("err:", err)
 print("code:", code)
+-- /Значения всех результирующих переменных</code></pre></div></section>
+</article>
+<article class="fn-card" data-category="Форматы и кодирование" data-search='форматы и кодирование форматы и кодирование unzipstring # распаковывает zip-архив, переданный строкой, и возвращает все файлы архива (папки пропускаются). общий объём распакованных данных ограничен 64 миб. пара к zipstring. появилась в версии 2.0.16. lua files, err, code = unzipstring(zipdata) входящие параметры # параметр тип описание 1 zipdata string содержимое zip-архива. 3 возвращаемых знач. files err code результирующие параметры (возвращаемые переменные) # параметр тип описание 1 files table список {name, data}: имя файла в архиве и его содержимое. при ошибке — пустая таблица. 2 err string пустая строка при успехе; текст ошибки при неуспехе. 3 code integer 0 — успех; 1 — не передан zipdata; 2 — строка не является zip-архивом; 3 — ошибка чтения файла архива; 4 — превышен лимит 64 миб. примеры пример 1 копировать local zip = zipstring("hello")
+local files, err, code = unzipstring(zip)
+if code ~= 0 then
+  print("error:", err, "code:", code)
+else
+  for _, f in ipairs(files) do print(f.name, #f.data) end
+end
+
+-- значения всех результирующих переменных
+print("files:", jsontostring(files))
+print("err:", err)
+print("code:", code)
+-- /значения всех результирующих переменных пример 2 копировать -- взять первый xml из архива
+local files, err, code = unzipstring(readfile("/tmp/data.zip"))
+local xml
+for _, f in ipairs(files) do
+  if hassuffix(strtolower(f.name), ".xml") then xml = f.data break end
+end
+
+-- значения всех результирующих переменных
+print("files:", #files)
+print("err:", err)
+print("code:", code)
+print("xml:", xml and #xml or "нет")
+-- /значения всех результирующих переменных' id="UnzipString">
+<div class="fn-top"><div><div class="eyebrow">Форматы и кодирование</div><h2><a href="#UnzipString">UnzipString</a></h2></div><a class="anchor" href="#UnzipString" title="Ссылка на функцию">#</a></div>
+<p class="desc">Распаковывает ZIP-архив, переданный строкой, и возвращает все файлы архива (папки пропускаются). Общий объём распакованных данных ограничен 64 МиБ. Пара к <code>ZipString</code>. Появилась в версии 2.0.16.</p>
+<div class="signature"><span>Lua</span><code>files, err, code = UnzipString(zipData)</code></div>
+<details open=""><summary>Входящие параметры</summary><div class="table-wrap"><table><thead><tr><th>#</th><th>Параметр</th><th>Тип</th><th>Описание</th></tr></thead><tbody><tr><td><code>1</code></td><td><code>zipData</code></td><td><code>string</code></td><td>Содержимое ZIP-архива.</td></tr></tbody></table></div></details>
+<div class="result-meta"><span class="result-pill"><b>3</b> возвращаемых знач.</span><span class="result-pill">files</span><span class="result-pill">err</span><span class="result-pill">code</span></div><details open=""><summary>Результирующие параметры (возвращаемые переменные)</summary><div class="table-wrap"><table><thead><tr><th>#</th><th>Параметр</th><th>Тип</th><th>Описание</th></tr></thead><tbody><tr><td><code>1</code></td><td><code>files</code></td><td><code>table</code></td><td>Список <code>{name, data}</code>: имя файла в архиве и его содержимое. При ошибке — пустая таблица.</td></tr><tr><td><code>2</code></td><td><code>err</code></td><td><code>string</code></td><td>Пустая строка при успехе; текст ошибки при неуспехе.</td></tr><tr><td><code>3</code></td><td><code>code</code></td><td><code>integer</code></td><td>0 — успех; 1 — не передан zipData; 2 — строка не является ZIP-архивом; 3 — ошибка чтения файла архива; 4 — превышен лимит 64 МиБ.</td></tr></tbody></table></div></details>
+<section class="examples"><h3>Примеры</h3><div class="example"><div class="example-head"><span>Пример 1</span><button class="copy" data-copy="code-UnzipString-1">Копировать</button></div><pre><code id="code-UnzipString-1">local zip = ZipString("hello")
+local files, err, code = UnzipString(zip)
+if code ~= 0 then
+  print("error:", err, "code:", code)
+else
+  for _, f in ipairs(files) do print(f.name, #f.data) end
+end
+
+-- Значения всех результирующих переменных
+print("files:", JsonToString(files))
+print("err:", err)
+print("code:", code)
+-- /Значения всех результирующих переменных</code></pre></div><div class="example"><div class="example-head"><span>Пример 2</span><button class="copy" data-copy="code-UnzipString-2">Копировать</button></div><pre><code id="code-UnzipString-2">-- Взять первый XML из архива
+local files, err, code = UnzipString(ReadFile("/tmp/data.zip"))
+local xml
+for _, f in ipairs(files) do
+  if HasSuffix(StrToLower(f.name), ".xml") then xml = f.data break end
+end
+
+-- Значения всех результирующих переменных
+print("files:", #files)
+print("err:", err)
+print("code:", code)
+print("xml:", xml and #xml or "нет")
 -- /Значения всех результирующих переменных</code></pre></div></section>
 </article><article class="fn-card" data-category="Прочее" data-search='прочее прочее bebe # тестовая служебная функция; текущая реализация не возвращает значение в lua. lua bebe() входящие параметры # параметр тип описание параметры не требуются. без возвращаемых значений результирующие параметры (возвращаемые переменные) # параметр тип описание явных возвращаемых значений нет. примеры пример 1 копировать bebe()
 print("done")
