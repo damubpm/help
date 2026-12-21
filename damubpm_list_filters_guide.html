@@ -1,0 +1,411 @@
+<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Фильтры списков: filter_sets, filter_set_cols, filter_set_dtls</title><style>
+:root{--bg:#f4f5f9;--card:#fff;--ink:#171a2b;--muted:#5d6377;--line:#e1e4ec;--accent:#5b4ee6;--accent-soft:#eeecfd;--code:#151726;--code-ink:#e3e6f5;--mark:#ffe58a}
+@media (prefers-color-scheme:dark){:root{--bg:#0d0f19;--card:#151826;--ink:#e8eaf4;--muted:#a0a6bd;--line:#282d42;--accent:#9a90ff;--accent-soft:rgba(154,144,255,.15);--code:#0a0c15;--mark:#7a5d00}}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.6 Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+a{color:var(--accent)}
+.top{position:sticky;top:0;z-index:10;background:var(--card);border-bottom:1px solid var(--line);padding:10px 20px;display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.top .home{font-weight:700;text-decoration:none;color:var(--ink);display:flex;gap:8px;align-items:center}
+.top .home i{width:28px;height:28px;border-radius:8px;background:var(--accent);color:#fff;display:grid;place-items:center;font-style:normal;font-size:14px}
+.top nav{display:flex;gap:4px;flex-wrap:wrap}.top nav a{padding:5px 10px;border-radius:8px;text-decoration:none;color:var(--muted);font-size:13.5px}
+.top nav a.on,.top nav a:hover{background:var(--accent-soft);color:var(--accent)}
+.search{margin-left:auto;position:relative;min-width:260px;flex:0 1 380px}
+.search input{width:100%;padding:8px 12px 8px 34px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font:inherit;outline:none}
+.search input:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+.search::before{content:"⌕";position:absolute;left:11px;top:50%;transform:translateY(-52%);color:var(--muted);font-size:17px}
+.results{position:absolute;right:0;left:0;top:calc(100% + 6px);background:var(--card);border:1px solid var(--line);border-radius:12px;box-shadow:0 16px 40px rgba(0,0,0,.15);max-height:70vh;overflow:auto;display:none}
+.results.open{display:block}.results a{display:block;padding:10px 14px;text-decoration:none;color:var(--ink);border-bottom:1px solid var(--line)}
+.results a:hover,.results a.sel{background:var(--accent-soft)}.results small{display:block;color:var(--muted);font-size:12.5px}.results b{color:var(--accent);font-weight:600}
+.results .none{padding:14px;color:var(--muted)}
+.wrap{max-width:1180px;margin:0 auto;padding:24px 20px 60px;display:grid;grid-template-columns:240px minmax(0,1fr);gap:28px}
+.toc{position:sticky;top:70px;align-self:start;max-height:calc(100vh - 90px);overflow:auto;font-size:13.5px}
+.toc b{display:block;color:var(--muted);font-size:11.5px;text-transform:uppercase;letter-spacing:.06em;margin-bottom:6px}
+.toc a{display:block;padding:4px 8px;border-left:2px solid var(--line);color:var(--muted);text-decoration:none}.toc a:hover{color:var(--ink);border-color:var(--accent)}
+article{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:28px 34px;min-width:0}
+article [id]{scroll-margin-top:76px}article h1{font-size:26px;margin:0 0 16px;letter-spacing:-.02em}article h2{font-size:19px;margin:30px 0 10px;padding-top:6px;border-top:1px solid var(--line)}
+article h2:first-of-type{border-top:0}
+code{font:12.5px/1.5 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;background:var(--accent-soft);padding:1px 5px;border-radius:5px}
+pre{background:var(--code);color:var(--code-ink);padding:14px 16px;border-radius:10px;overflow:auto}pre code{background:none;padding:0;color:inherit}
+table{border-collapse:collapse;width:100%;font-size:14px;margin:10px 0;display:block;overflow:auto}th,td{border:1px solid var(--line);padding:7px 10px;text-align:left;vertical-align:top}th{background:var(--bg)}
+mark{background:var(--mark);color:inherit;border-radius:3px;padding:0 1px}
+.hit{outline:2px solid var(--accent);outline-offset:4px;border-radius:4px}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:16px;margin-top:18px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;text-decoration:none;color:var(--ink);display:block}
+.card:hover{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}.card h3{margin:0 0 6px}.card p{margin:0;color:var(--muted);font-size:14px}.card span{display:inline-block;margin-top:10px;font-size:12.5px;color:var(--accent)}
+.hero{max-width:1180px;margin:0 auto;padding:28px 20px 60px}.hero h1{margin:0 0 6px;font-size:28px}.hero p{color:var(--muted);margin:0}
+.pagehits{font-size:13px;color:var(--muted);margin:-6px 0 14px}
+@media(max-width:860px){.wrap{grid-template-columns:1fr}.toc{display:none}article{padding:20px}.search{flex:1 1 100%}}
+</style></head><body><header class="top"><a class="home" href="index.html"><i>D</i>DamuBPM: документация</a><nav></nav><div class="search"><input id="q" type="search" placeholder="Поиск по всем разделам ( / )" autocomplete="off"><div class="results" id="res"></div></div></header><div class="wrap"><aside class="toc"><b>Содержание</b><a href="#1-таблицы">1. Таблицы</a><a href="#2-как-шаблон-list-строит-фильтры">2. Как шаблон list строит фильтры</a><a href="#3-как-сервер-применяет-деталь">3. Как сервер применяет деталь</a><a href="#4-рецепт-быстрый-фильтр-есть-нет-по-связанным-документам">4. Рецепт: быстрый фильтр «Есть / Нет» по связанным документам</a><a href="#5-другие-типовые-фильтры">5. Другие типовые фильтры</a><a href="#6-кеш">6. Кеш</a><a href="#7-проверка-без-браузера">7. Проверка без браузера</a><a href="#8-ошибки">8. Ошибки</a></aside><article><div class="pagehits" id="pagehits"></div><h1 id="фильтры-списков-filter_sets-filter_set_cols-filter_set_dtls">Фильтры списков: filter_sets, filter_set_cols, filter_set_dtls</h1>
+<p>Как устроены фильтры списочных страниц (шаблон <code>list</code>), как сервер превращает их в SQL и как добавить свой фильтр: быстрый фильтр-кнопки над списком, фильтр по подзапросу (например «договоры без актов»), фильтр по связанным документам. Проверено на стенде test-helpdesk (декабрь 2026, сборка 2.0.16).</p>
+<p>Связанные справочники: <a href="damubpm_query_guide.html"><code>damubpm_query_guide.md</code></a> (query, <code>%filter%</code>, flt/flteq/fltin), <a href="damubpm_page_generation_guide.html"><code>damubpm_page_generation_guide.md</code></a> (генерация страниц), <a href="damubpm_grants.html"><code>damubpm_grants_guide.md</code></a> (ограничения видимости), <a href="damubpm_gitlab_cicd_yaml.html"><code>damubpm_gitlab_cicd_yaml.md</code></a> (перенос), <a href="damubpm_core_bpms_entities.html"><code>damubpm_core_bpms_entities.md</code></a> (поля таблиц).</p>
+<h2 id="1-таблицы">1. Таблицы</h2>
+<pre><code>entities ─&lt; filter_sets ─&lt; filter_set_dtls   (как фильтровать: атрибут, тип, подзапрос, запрос вариантов)
+                │       └&lt; filter_set_cols   (что видит пользователь: колонка/фильтр, заголовок, порядок)
+                │              default_dtl_id → filter_set_dtls
+pages.filter_set_id → filter_sets
+filter_set_dtl_defrefs (dtl_id) — значения справочника по умолчанию (на стенде почти не используются)
+filter_save_users — сохранённые фильтры пользователей («Мои фильтры»), filter_set_users — старые пользовательские наборы
+filter_funcs — операторы фильтрации старого конструктора ({{attr}} like …, between …)
+</code></pre>
+<h3 id="filter_sets-набор-фильтров">filter_sets — набор фильтров</h3>
+<table>
+<thead>
+<tr>
+<th>Поле</th>
+<th>Смысл</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>code</code></td>
+<td>Ключ переноса. У автоматического набора = код сущности (<code>its_cli_contract</code>)</td>
+</tr>
+<tr>
+<td><code>entity_id</code></td>
+<td>Сущность</td>
+</tr>
+<tr>
+<td><code>is_auto</code></td>
+<td>1 — создан платформой вместе с сущностью (таких большинство)</td>
+</tr>
+<tr>
+<td><code>default_order_attr_id</code>, <code>default_order_asc</code></td>
+<td>Сортировка по умолчанию</td>
+</tr>
+<tr>
+<td><code>is_req</code></td>
+<td>Обязательный</td>
+</tr>
+</tbody>
+</table>
+<p>Табличные части <code>filter_set_dtls</code> и <code>filter_set_cols</code> — дочерние объекты (<code>is_child_obj = 1</code>): выгружаются в том же файле, что и набор, а строки, которых нет в файле, на приёмнике <strong>удаляются</strong>. Перенося набор, вы переносите его целиком.</p>
+<h3 id="filter_set_dtls-детали-фильтра">filter_set_dtls — детали фильтра</h3>
+<table>
+<thead>
+<tr>
+<th>Поле</th>
+<th>Смысл</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>set_id</code></td>
+<td>Набор. <strong>Ключ переноса = <code>set_id</code> + <code>entity_attr_id</code></strong></td>
+</tr>
+<tr>
+<td><code>entity_attr_id</code></td>
+<td>Атрибут сущности. В одном наборе у каждой детали должен быть свой атрибут, иначе при переносе детали затрут друг друга</td>
+</tr>
+<tr>
+<td><code>alias</code></td>
+<td>Алиас таблицы в query, к которому относится условие. Почти всегда <code>main</code>; бывают алиасы join (<code>i</code>, <code>entity_id.module_id</code>)</td>
+</tr>
+<tr>
+<td><code>data_type_id</code></td>
+<td>Переопределяет тип атрибута для фильтра (например boolean-атрибут, а фильтр — reference с вариантами)</td>
+</tr>
+<tr>
+<td><code>query_id</code></td>
+<td>Запрос вариантов для выбора (кнопки или выпадающий список)</td>
+</tr>
+<tr>
+<td><code>entity_link_id</code></td>
+<td>Сущность-справочник для вариантов, если <code>query_id</code> пуст (берётся её <code>def_sel_query_id</code>)</td>
+</tr>
+<tr>
+<td><code>by_child_attr</code></td>
+<td>«По дочернему атрибуту»: условие строится не по колонке, а по <code>subquery</code></td>
+</tr>
+<tr>
+<td><code>subquery</code></td>
+<td>«Подзапрос»: SQL-условие, которое сервер вставляет в WHERE (раздел 3)</td>
+</tr>
+<tr>
+<td><code>fixed</code></td>
+<td>«Зафиксировать фильтр»: фильтр показывается в зоне быстрых фильтров над списком и не удаляется пользователем</td>
+</tr>
+<tr>
+<td><code>is_advanced</code></td>
+<td>Дополнительный фильтр</td>
+</tr>
+<tr>
+<td><code>title</code>, <code>code</code></td>
+<td>Наименование и код (код необязателен, но удобен для поиска)</td>
+</tr>
+<tr>
+<td><code>col_id</code></td>
+<td>Настройка ширины (<code>filter_cols</code>, обычно 1)</td>
+</tr>
+<tr>
+<td><code>lookup_page_id</code></td>
+<td>Страница выбора</td>
+</tr>
+</tbody>
+</table>
+<h3 id="filter_set_cols-колонки-и-фильтры-списка">filter_set_cols — колонки и фильтры списка</h3>
+<table>
+<thead>
+<tr>
+<th>Поле</th>
+<th>Смысл</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>set_id</code> + <code>alias</code></td>
+<td><strong>Ключ переноса</strong>. <code>alias</code> — имя колонки в результате query списка (у ссылок с <code>$</code>: <code>company_id$</code>) или произвольное имя фильтра</td>
+</tr>
+<tr>
+<td><code>title</code></td>
+<td>Заголовок колонки и фильтра</td>
+</tr>
+<tr>
+<td><code>default_dtl_id</code></td>
+<td>Деталь, по которой фильтруется колонка. Без неё колонка не фильтруется</td>
+</tr>
+<tr>
+<td><code>nn</code></td>
+<td>Порядок (колонок в таблице и быстрых фильтров)</td>
+</tr>
+<tr>
+<td><code>is_advanced</code></td>
+<td>1 — колонка скрыта в таблице (видна в «Колонки»)</td>
+</tr>
+<tr>
+<td><code>open_detail</code>, <code>open_detail_modal</code></td>
+<td>Клик по ячейке открывает карточку / в модальном окне</td>
+</tr>
+<tr>
+<td><code>ui_comp_id</code>, <code>ui_width</code>, <code>export_prefix</code></td>
+<td>Компонент, ширина, префикс экспорта</td>
+</tr>
+<tr>
+<td><code>def_query_id</code></td>
+<td>«Запрос для выбора». Шаблон <code>list</code> его <strong>не читает</strong> — варианты задавайте в <code>filter_set_dtls.query_id</code></td>
+</tr>
+</tbody>
+</table>
+<h2 id="2-как-шаблон-list-строит-фильтры">2. Как шаблон <code>list</code> строит фильтры</h2>
+<ol>
+<li>При открытии списка шаблон вызывает query <code>get_filter_cols_by_code</code> с <code>param1 = filter_sets.code</code>. Он возвращает строки <code>filter_set_cols</code> и для каждой:
+   - <code>_fixed</code> = <code>filter_set_dtls.fixed</code> детали из <code>default_dtl_id</code>;
+   - <code>_data_type_code</code> = <code>coalesce(тип детали, тип атрибута)</code>;
+   - <code>_def_sel_query_code</code> = <code>coalesce(dtl.query_id, def_sel_query сущности атрибута, def_sel_query entity_link_id детали)</code>.
+   Порядок — <code>coalesce(fsc.nn, ea.id)</code>.</li>
+<li>Колонки с <code>_fixed = 1</code> попадают в <strong>быстрые фильтры</strong> (жёлтая зона над таблицей):
+   - есть <code>_def_sel_query_code</code> → <code>p-selectButton</code> с вариантами <code>[{name: 'Все', id: null}, ...items]</code>; подпись — <code>item.name || item.title</code>, значение — <code>item.id</code>;
+   - нет запроса → поле ввода, поиск по Enter (так работает «Поиск по ключевым словам» <code>full_search</code>).</li>
+<li>Остальные фильтры — в заголовках колонок и в панели фильтров (reference — <code>prime-select-multi</code> с фасетным запросом, см. <code>list-facet-filters</code> в проекте; boolean — переключатель; даты — период; числа — «с … по»).</li>
+<li>Значение уходит в <code>QueryOptions</code> по типу:</li>
+</ol>
+<table>
+<thead>
+<tr>
+<th><code>_data_type_code</code></th>
+<th>Параметр</th>
+<th>В URL query/get</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>reference</td>
+<td><code>fltin[alias] = ['1','2']</code></td>
+<td><code>flt$&lt;alias&gt;$in$=(1,2)</code></td>
+</tr>
+<tr>
+<td>boolean, integer</td>
+<td><code>flteq[alias]</code></td>
+<td><code>flt$&lt;alias&gt;$eq=1</code></td>
+</tr>
+<tr>
+<td>даты, double/number/serial с диапазоном</td>
+<td><code>func22[alias]</code>: «от» и «до» через вертикальную черту</td>
+<td>—</td>
+</tr>
+<tr>
+<td>остальное (строки)</td>
+<td><code>flt[alias]</code></td>
+<td><code>flt$&lt;alias&gt;$=&lt;текст&gt;</code></td>
+</tr>
+</tbody>
+</table>
+<p><code>alias</code> в ключе — без <code>$</code> (шаблон вырезает не-<code>\w</code> символы: <code>company_id$</code> → <code>company_id</code>).
+5. Страницу после правки фильтров <strong>перегенерировать не нужно</strong>: колонки читаются при каждом открытии. Нужно только сбросить кеш метаданных (раздел 6).</p>
+<h2 id="3-как-сервер-применяет-деталь">3. Как сервер применяет деталь</h2>
+<p><code>QueryFilterBuild</code> находит для <code>flt$&lt;alias&gt;…</code> колонку набора и её деталь:</p>
+<ul>
+<li><strong>Обычная деталь</strong> (<code>by_child_attr</code> пуст): условие по колонке <code>&lt;alias детали&gt;.&lt;атрибут&gt;</code> — <code>in (…)</code>, <code>= ?</code>, <code>ilike</code>, <code>between</code>.</li>
+<li><strong>Деталь с подзапросом</strong> (<code>by_child_attr = 1</code>, <code>subquery</code>): текст <code>subquery</code> вставляется в WHERE <strong>как есть</strong> (<code>where 1 = 1 and &lt;subquery&gt; and …</code>). Основная таблица query доступна как <code>main</code>, колонку в результате query иметь не нужно.</li>
+</ul>
+<p>Подстановка значения в <code>subquery</code>:</p>
+<table>
+<thead>
+<tr>
+<th>Режим фильтра</th>
+<th><code>?</code></th>
+<th><code>#</code></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>строка (<code>flt$x$=текст</code>)</td>
+<td>параметр со значением</td>
+<td>заменяется значением как текстом: <code>main.title ilike '%#%'</code></td>
+</tr>
+<tr>
+<td>eq (<code>flt$x$eq=1</code>)</td>
+<td>параметр со значением</td>
+<td>—</td>
+</tr>
+<tr>
+<td>in (<code>flt$x$in$=(1,2)</code>)</td>
+<td><strong>один</strong> параметр со строкой <code>(1,2)</code></td>
+<td><strong>не подставляется</strong> → <code>pq: syntax error at or near "#"</code></td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li><code>?</code> в подзапросе должен быть <strong>один</strong> (одно значение фильтра). Для нескольких мест используйте CTE: <code>with virtualparams as (select ?::text as param1) …</code> (так сделан <code>full_search</code> у its_cli_contract).</li>
+<li><code>in ?</code> / <code>in (?)</code> дают <code>syntax error at or near "$1"</code>. Для reference (список значений) разбирайте строку сами:</li>
+</ul>
+<pre><code class="language-sql">(&lt;выражение, дающее 1 или 2&gt;)::text
+  = any(string_to_array(regexp_replace(?::text, '[^0-9,]', '', 'g'), ','))
+</code></pre>
+<p>Это работает и для <code>(1,2)</code>, и для <code>1</code> (если тот же фильтр придёт как eq).
+- Конструкции вида <code>role_id in #</code>, <code>1 in #</code> встречаются в старых наборах (<code>menus</code>, <code>bp_instances</code>, <code>accounts</code>) — в шаблоне <code>list</code> с <code>flt$…$in$</code> они не работают, не копируйте их.
+- Значение проходит проверку на SQL-инъекцию (<code>QueryFilterBuild sql INJECTION EVENT</code> — например на <code>[2]</code>), но в <code>subquery</code> значения не склеивайте строкой — только <code>?</code>.
+- Права (<code>entity_view_limits</code>) добавляются к WHERE отдельно; подзапрос их не отменяет.</p>
+<h2 id="4-рецепт-быстрый-фильтр-есть-нет-по-связанным-документам">4. Рецепт: быстрый фильтр «Есть / Нет» по связанным документам</h2>
+<p>Пример — договоры its_cli_contract без актов и без счёт-фактур (патч 362, перенесён на helpdesk.damubpm.com 21.12.2026).</p>
+<ol>
+<li><strong>Атрибут-носитель</strong> для ключа детали. Если свободного атрибута нет — формула без физической колонки (<code>is_formula = 1</code>, <code>show_col = 0</code>), например <code>has_avr</code> boolean: <code>case when exists (select 1 from its_d_avr d where d.its_cli_contract_id = main.id and coalesce(d.in$trash,0) = 0) then 1 else 0 end</code>. Публиковать сущность не нужно.</li>
+<li><strong>Query вариантов</strong> (код уникален вместе с <code>entity_id</code>):</li>
+</ol>
+<pre><code class="language-sql">select main.id, main.name, main.name as title from (
+  select 1 as id, 'Есть' as name
+  union all
+  select 2 as id, 'Нет' as name
+) main
+%filter% order by main.id
+</code></pre>
+<p>Поставьте <code>no_check_grant = 1</code>: если у query задан <code>entity_id</code>, к нему применяются ограничения видимости сущности, и у пользователя без admin запрос падает (<code>column main.created_by does not exist</code>). Id <code>0</code> не используйте — пустые и нулевые значения легко теряются по дороге; берите 1 и 2.
+3. <strong>Деталь</strong> в набор: <code>set_id</code>, <code>entity_attr_id</code> = атрибут-носитель, <code>alias = 'main'</code>, <code>by_child_attr = 1</code>, <code>fixed = 1</code>, <code>data_type_id</code> = reference, <code>query_id</code> = запрос вариантов, <code>col_id = 1</code>, <code>title</code>, <code>code</code>, <code>subquery</code>:</p>
+<pre><code class="language-sql">(case when exists (select 1 from its_d_avr d where d.its_cli_contract_id = main.id and coalesce(d.in$trash,0) = 0)
+      or exists (select 1 from its_d_avr_in d where d.its_cli_contract_id = main.id and coalesce(d.in$trash,0) = 0)
+ then 1 else 2 end)::text = any(string_to_array(regexp_replace(?::text, '[^0-9,]', '', 'g'), ','))
+</code></pre>
+<ol start="4">
+<li><strong>Колонка</strong> в набор: <code>alias</code> (= код атрибута, без <code>$</code>), <code>title</code>, <code>default_dtl_id</code> = деталь, <code>nn</code> (место среди быстрых фильтров), <code>is_advanced = 1</code> (значения в таблице нет — колонка только для фильтра), <code>open_detail = 1</code>.</li>
+<li><strong>Сбросить кеш</strong> (раздел 6) и проверить (раздел 7).</li>
+<li><strong>Перенос</strong>: в патч — <code>entities</code> (атрибуты), <code>queries</code> (варианты), <code>filter_sets</code> (детали и колонки внутри). Порядок загрузки deploy_changes.py — сущности, query, затем прочие, поэтому ссылки детали на атрибут и query находятся.</li>
+</ol>
+<h2 id="5-другие-типовые-фильтры">5. Другие типовые фильтры</h2>
+<table>
+<thead>
+<tr>
+<th>Задача</th>
+<th>Деталь</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Поиск по нескольким полям одной строкой</td>
+<td>Тип строки, <code>fixed = 1</code>, без query; <code>subquery</code> с CTE <code>virtualparams</code> и <code>ilike concat('%', virtualparams.param1, '%')</code></td>
+</tr>
+<tr>
+<td>Только у записей с условием, переключатель</td>
+<td>Тип boolean; <code>subquery</code> вида <code>(case when … then 1 else 0 end) = ?::int</code> (значение <code>1</code>/<code>0</code> придёт как eq)</td>
+</tr>
+<tr>
+<td>По полю связанной таблицы</td>
+<td>Тип reference на справочник (<code>entity_link_id</code>), <code>subquery</code> <code>main.id in (select … where x.ref_id::text = any(string_to_array(regexp_replace(?::text, '[^0-9,]', '', 'g'), ',')))</code></td>
+</tr>
+<tr>
+<td>Фиксированный фильтр по ссылке на справочник</td>
+<td>Обычная деталь атрибута с <code>fixed = 1</code> — варианты берутся из <code>def_sel_query</code> справочника (так сделаны «Организация», «Тип договора», «Статус» у договоров)</td>
+</tr>
+</tbody>
+</table>
+<h2 id="6-кеш">6. Кеш</h2>
+<p>Наборы, детали и колонки кешируются (<code>pkg/cache</code>). После изменения SQL-ом из <code>lua_exec</code> / <code>SqlExec</code> фильтр работает по старому тексту. Сбросить: любой вызов MCP <code>db_execute_sql</code> (например <code>select 1</code>) — он чистит кеш после выполнения. Признак старого кеша: ошибка в логе с текстом подзапроса, который вы уже поменяли.</p>
+<h2 id="7-проверка-без-браузера">7. Проверка без браузера</h2>
+<pre><code class="language-lua">local c, rows, err = QueryWithCount(&quot;?code=its_cli_contract&amp;flt$has_avr$in$=(2)&amp;page=1&amp;perpage=1&quot;, user_id)
+</code></pre>
+<ul>
+<li>Строка URL начинается с <code>?code=</code> — без него <code>QueryWithCount</code> отвечает <code>&lt;QuerySeter&gt; no row found</code>.</li>
+<li>Проверяйте, что «Есть» + «Нет» = всего, сочетание с другими фильтрами (<code>&amp;flt$type_id$in$=(2)</code>, <code>&amp;flt$full_search$=…</code>) и запуск под пользователем без admin.</li>
+<li>Полный SQL ошибки — в журнале (<code>app_journal_logs</code>): строка <code>error on QueryByUrl</code> содержит WHERE с подставленным подзапросом.</li>
+<li>Что придёт в шаблон: <code>QueryWithCount("?code=get_filter_cols_by_code&amp;param1=&lt;набор&gt;&amp;page=1&amp;perpage=200", 1)</code> — смотреть <code>_fixed</code>, <code>_data_type_code</code>, <code>_def_sel_query_code</code>.</li>
+</ul>
+<h2 id="8-ошибки">8. Ошибки</h2>
+<table>
+<thead>
+<tr>
+<th>Симптом</th>
+<th>Причина</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>syntax error at or near "#"</code></td>
+<td><code>#</code> в подзапросе для фильтра-списка (in)</td>
+</tr>
+<tr>
+<td><code>syntax error at or near "$1"</code></td>
+<td><code>in ?</code> / <code>in (?)</code> для фильтра-списка — разбирать строку <code>(1,2)</code> через <code>string_to_array</code></td>
+</tr>
+<tr>
+<td>Правка подзапроса не действует</td>
+<td>Кеш — сбросить через <code>db_execute_sql</code></td>
+</tr>
+<tr>
+<td>Кнопки быстрого фильтра не появились</td>
+<td>Нет <code>fixed = 1</code> у детали из <code>default_dtl_id</code>, нет <code>default_dtl_id</code> у колонки, или query вариантов падает (часто — права)</td>
+</tr>
+<tr>
+<td>У не-admin варианты пустые</td>
+<td>Query вариантов с <code>entity_id</code> без <code>no_check_grant = 1</code></td>
+</tr>
+<tr>
+<td>После переноса пропали чужие фильтры на проде</td>
+<td>Набор переносится целиком; детали и колонки, которых нет на источнике, удаляются</td>
+</tr>
+<tr>
+<td>Две детали затёрли друг друга при переносе</td>
+<td>Одинаковый <code>entity_attr_id</code> в одном наборе</td>
+</tr>
+<tr>
+<td>Колонка фильтра в таблице пустая</td>
+<td>Поля нет в query списка — держать <code>is_advanced = 1</code> или добавить формулу в query</td>
+</tr>
+</tbody>
+</table></article></div><script src="search-index.js"></script><script>
+(function(){
+var INDEX = window.SEARCH_INDEX || [];
+var input = document.getElementById('q'), box = document.getElementById('res'), sel = -1;
+function norm(s){return (s||'').toLowerCase().replace(/ё/g,'е');}
+function esc(s){return s.replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
+function snippet(text, q){var t=norm(text),i=t.indexOf(q);if(i<0)return esc(text.slice(0,120));var a=Math.max(0,i-50),s=text.slice(a,i+q.length+70);var j=norm(s).indexOf(q);return (a?'…':'')+esc(s.slice(0,j))+'<b>'+esc(s.slice(j,j+q.length))+'</b>'+esc(s.slice(j+q.length))+'…';}
+function search(){
+  var q=norm(input.value.trim());sel=-1;
+  if(q.length<2){box.classList.remove('open');box.innerHTML='';return;}
+  var words=q.split(/\s+/),out=[];
+  INDEX.forEach(function(s){var hay=norm(s.doc+' '+s.title+' '+s.text);if(words.every(function(w){return hay.indexOf(w)>=0;})){var sc=norm(s.title).indexOf(words[0])>=0?2:1;out.push({s:s,sc:sc});}});
+  out.sort(function(a,b){return b.sc-a.sc;});
+  box.innerHTML=out.length?out.slice(0,40).map(function(o){return '<a href="'+o.s.url+'?q='+encodeURIComponent(input.value.trim())+'#'+o.s.id+'">'+esc(o.s.title)+'<small>'+esc(o.s.doc)+' · '+snippet(o.s.text,words[0])+'</small></a>';}).join(''):'<div class="none">Ничего не найдено</div>';
+  box.classList.add('open');
+}
+input.addEventListener('input',search);
+input.addEventListener('keydown',function(e){var items=box.querySelectorAll('a');if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();sel=Math.max(0,Math.min(items.length-1,sel+(e.key==='ArrowDown'?1:-1)));items.forEach(function(a,i){a.classList.toggle('sel',i===sel);});if(items[sel])items[sel].scrollIntoView({block:'nearest'});}
+  if(e.key==='Enter'&&items.length){location.href=(items[sel>=0?sel:0]).href;}if(e.key==='Escape'){box.classList.remove('open');input.blur();}});
+document.addEventListener('click',function(e){if(!e.target.closest('.search'))box.classList.remove('open');});
+document.addEventListener('keydown',function(e){if(e.key==='/'&&document.activeElement!==input){e.preventDefault();input.focus();}});
+var art=document.querySelector('article');var pq=new URLSearchParams(location.search).get('q');
+if(art&&pq){input.value=pq;var w=norm(pq).split(/\s+/).filter(function(x){return x.length>1;});var walker=document.createTreeWalker(art,NodeFilter.SHOW_TEXT,null),nodes=[],n;while(n=walker.nextNode())nodes.push(n);var cnt=0,first=null;
+  nodes.forEach(function(node){var t=node.nodeValue,lt=norm(t),hits=[];w.forEach(function(x){var i=0;while((i=lt.indexOf(x,i))>=0){hits.push([i,i+x.length]);i+=x.length;}});if(!hits.length)return;hits.sort(function(a,b){return a[0]-b[0];});
+    var frag=document.createDocumentFragment(),pos=0;hits.forEach(function(h){if(h[0]<pos)return;frag.appendChild(document.createTextNode(t.slice(pos,h[0])));var m=document.createElement('mark');m.textContent=t.slice(h[0],h[1]);frag.appendChild(m);if(!first)first=m;cnt++;pos=h[1];});frag.appendChild(document.createTextNode(t.slice(pos)));node.parentNode.replaceChild(frag,node);});
+  var ph=document.getElementById('pagehits');if(ph)ph.textContent=cnt?('Совпадений на странице: '+cnt+' · «'+pq+'»'):'';
+  if(!location.hash&&first)first.scrollIntoView({block:'center'});}
+if(location.hash){var t=document.getElementById(decodeURIComponent(location.hash.slice(1)));if(t){t.classList.add('hit');setTimeout(function(){t.classList.remove('hit');},2500);}}
+})();
+</script></body></html>

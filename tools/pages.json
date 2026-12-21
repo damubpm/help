@@ -24,6 +24,7 @@
     {"md": "damubpm_widget_developer_guide.md", "html": "damubpm_widget_developer_guide.html", "short": "Виджеты"},
     {"md": "damubpm_bpm_lua_guide.md", "html": "damubpm_bpm_lua_guide.html", "short": "Lua в БП"},
     {"md": "parse_template.md", "html": "parse_template.html", "short": "ParseTemplate"},
-    {"md": "damubpm_grants_guide.md", "html": "damubpm_grants.html", "short": "Права доступа"}
+    {"md": "damubpm_grants_guide.md", "html": "damubpm_grants.html", "short": "Права доступа"},
+    {"md": "damubpm_list_filters_guide.md", "html": "damubpm_list_filters_guide.html", "short": "Фильтры списков"}
   ]
 }
