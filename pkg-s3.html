@@ -35,9 +35,9 @@ mark{background:var(--mark);color:inherit;border-radius:3px;padding:0 1px}
 .hero{max-width:1180px;margin:0 auto;padding:28px 20px 60px}.hero h1{margin:0 0 6px;font-size:28px}.hero p{color:var(--muted);margin:0}
 .pagehits{font-size:13px;color:var(--muted);margin:-6px 0 14px}
 @media(max-width:860px){.wrap{grid-template-columns:1fr}.toc{display:none}article{padding:20px}.search{flex:1 1 100%}}
-</style></head><body><header class="top"><a class="home" href="index.html"><i>D</i>DamuBPM: документация</a><nav></nav><div class="search"><input id="q" type="search" placeholder="Поиск по всем разделам ( / )" autocomplete="off"><div class="results" id="res"></div></div></header><div class="wrap"><aside class="toc"><b>Содержание</b><a href="#подключение">Подключение</a><a href="#общие-опции">Общие опции</a><a href="#результат-и-ошибки">Результат и ошибки</a><a href="#функции">Функции</a><a href="#списки-и-таблицы">Списки и таблицы</a><a href="#заготовка-rest-сервиса-для-админ-панели">Заготовка REST-сервиса для админ-панели</a><a href="#подводные-камни">Подводные камни</a><a href="#чего-нет">Чего нет</a><a href="#справочник-бакеты">Справочник: бакеты</a><a href="#справочник-настройки-бакета">Справочник: настройки бакета</a><a href="#справочник-объекты">Справочник: объекты</a><a href="#справочник-теги-права-и-блокировка-объекта">Справочник: теги, права и блокировка объекта</a><a href="#справочник-временные-ссылки">Справочник: временные ссылки</a><a href="#справочник-незавершённые-загрузки">Справочник: незавершённые загрузки</a></aside><article><div class="pagehits" id="pagehits"></div><h1 id="pkgs3">pkg/s3</h1>
-<p>Lua-модуль для работы с S3-хранилищем (MinIO, AWS S3 и совместимые): бакеты, файлы, версии, права, временные ссылки. Здесь же заготовка REST-сервиса для админ-панели.</p>
-<p>58 функций, сборка 2.0.19+ (пакет <code>pkg/s3</code> в <code>kz.bapps/damu</code>). Проверить сборку: <code>VersionNum() &gt;= 2019</code>.</p>
+</style></head><body><header class="top"><a class="home" href="index.html"><i>D</i>DamuBPM: документация</a><nav></nav><div class="search"><input id="q" type="search" placeholder="Поиск по всем разделам ( / )" autocomplete="off"><div class="results" id="res"></div></div></header><div class="wrap"><aside class="toc"><b>Содержание</b><a href="#подключение">Подключение</a><a href="#общие-опции">Общие опции</a><a href="#результат-и-ошибки">Результат и ошибки</a><a href="#функции">Функции</a><a href="#списки-и-таблицы">Списки и таблицы</a><a href="#заготовка-rest-сервиса-для-админ-панели">Заготовка REST-сервиса для админ-панели</a><a href="#пользователи-и-политики-minio">Пользователи и политики MinIO</a><a href="#подводные-камни">Подводные камни</a><a href="#чего-нет">Чего нет</a><a href="#справочник-бакеты">Справочник: бакеты</a><a href="#справочник-настройки-бакета">Справочник: настройки бакета</a><a href="#справочник-объекты">Справочник: объекты</a><a href="#справочник-теги-права-и-блокировка-объекта">Справочник: теги, права и блокировка объекта</a><a href="#справочник-временные-ссылки">Справочник: временные ссылки</a><a href="#справочник-незавершённые-загрузки">Справочник: незавершённые загрузки</a><a href="#справочник-пользователи-minio">Справочник: пользователи MinIO</a><a href="#справочник-политики-minio">Справочник: политики MinIO</a></aside><article><div class="pagehits" id="pagehits"></div><h1 id="pkgs3">pkg/s3</h1>
+<p>Lua-модуль для работы с S3-хранилищем (MinIO, AWS S3 и совместимые): бакеты, файлы, версии, права, временные ссылки, пользователи и политики MinIO. Здесь же заготовка REST-сервиса для админ-панели.</p>
+<p>68 функций (пакет <code>pkg/s3</code> в <code>kz.bapps/damu</code>). Бакеты и объекты — со сборки 2.0.19, пользователи и политики MinIO (<code>s3.admin…</code>) — с 2.0.20. Проверить сборку: <code>VersionNum() &gt;= 2020</code>, отдельную функцию — <code>s3.adminListUsers ~= nil</code>.</p>
 <p><strong>Инициализация:</strong> <code>local s3 = require("pkg/s3")</code></p>
 <h2 id="подключение">Подключение</h2>
 <p>Первые четыре параметра у всех функций одинаковые:</p>
@@ -216,6 +216,14 @@ end
 <td>Незавершённые загрузки</td>
 <td><a href="#listincompleteuploads"><code>listIncompleteUploads</code></a>, <a href="#removeincompleteupload"><code>removeIncompleteUpload</code></a></td>
 </tr>
+<tr>
+<td>Пользователи MinIO</td>
+<td><a href="#adminlistusers"><code>adminListUsers</code></a>, <a href="#admingetuser"><code>adminGetUser</code></a>, <a href="#adminadduser"><code>adminAddUser</code></a>, <a href="#adminsetusersecret"><code>adminSetUserSecret</code></a>, <a href="#adminsetuserstatus"><code>adminSetUserStatus</code></a>, <a href="#adminsetuserpolicies"><code>adminSetUserPolicies</code></a>, <a href="#adminremoveuser"><code>adminRemoveUser</code></a></td>
+</tr>
+<tr>
+<td>Политики MinIO</td>
+<td><a href="#adminlistpolicies"><code>adminListPolicies</code></a>, <a href="#adminsetpolicy"><code>adminSetPolicy</code></a>, <a href="#adminremovepolicy"><code>adminRemovePolicy</code></a></td>
+</tr>
 </tbody>
 </table>
 <h2 id="списки-и-таблицы">Списки и таблицы</h2>
@@ -345,6 +353,10 @@ output = {success = true, data = result}
 <td><code>s3.getBucketVersioning</code>, <code>s3.getBucketPolicy</code>, <code>s3.getBucketLifecycle</code>, <code>s3.getBucketEncryption</code>, <code>s3.getBucketCors</code> и парные <code>s3.set…</code></td>
 </tr>
 <tr>
+<td>Пользователи MinIO</td>
+<td><code>s3.adminListUsers</code>, <code>s3.adminListPolicies</code>, <code>s3.adminAddUser</code>, <code>s3.adminSetUserSecret</code>, <code>s3.adminSetUserStatus</code>, <code>s3.adminSetUserPolicies</code>, <code>s3.adminRemoveUser</code></td>
+</tr>
+<tr>
 <td>Обслуживание</td>
 <td><code>s3.listIncompleteUploads</code>, <code>s3.removeIncompleteUpload</code>, <code>s3.bucketStats</code> в кроне</td>
 </tr>
@@ -363,6 +375,70 @@ fetch(post.url, { method: 'POST', body: form });
 <li>на S3 разрешён CORS для адреса портала.</li>
 </ul>
 <p>Если внутренний и внешний адреса S3 разные, для ссылок передавайте внешний <code>endpoint</code> и опцию <code>region</code>: тогда серверу не нужно самому обращаться по внешнему адресу.</p>
+<h2 id="пользователи-и-политики-minio">Пользователи и политики MinIO</h2>
+<p>Функции <code>s3.admin…</code> (сборка 2.0.20+) управляют учётными записями самого сервера MinIO: с ними к хранилищу подключаются программы. <code>accessKey</code> — логин, <code>secretKey</code> — пароль, политика — именованный набор прав.</p>
+<p>Они работают через MinIO Admin API, поэтому:</p>
+<ul>
+<li>сервер должен быть MinIO. Amazon S3, Ceph и другие хранилища этот API не поддерживают, ответ — <code>[AdminAPIUnavailable]</code>;</li>
+<li>ключу подключения нужны права администратора: политика <code>consoleAdmin</code> или действия <code>admin:ListUsers</code>, <code>admin:GetUser</code>, <code>admin:CreateUser</code>, <code>admin:DeleteUser</code>, <code>admin:EnableUser</code>, <code>admin:DisableUser</code>, <code>admin:ListUserPolicies</code>, <code>admin:CreatePolicy</code>, <code>admin:DeletePolicy</code>, <code>admin:AttachUserOrGroupPolicy</code>. Иначе — <code>[AccessDenied]</code>;</li>
+<li>прокси перед MinIO должен пропускать путь <code>/minio/admin/</code>.</li>
+</ul>
+<p>Секретный ключ уходит на сервер в зашифрованном теле запроса, даже по HTTP. Получить его обратно нельзя: MinIO его не отдаёт, функции не возвращают.</p>
+<table>
+<thead>
+<tr>
+<th>Код в <code>err</code></th>
+<th>Что случилось</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>[UserAlreadyExists]</code></td>
+<td>Пользователь с таким <code>accessKey</code> уже есть</td>
+</tr>
+<tr>
+<td><code>[XMinioAdminNoSuchUser]</code></td>
+<td>Пользователя нет</td>
+</tr>
+<tr>
+<td><code>[XMinioAdminNoSuchPolicy]</code></td>
+<td>Политики с таким именем нет</td>
+</tr>
+<tr>
+<td><code>[AccessDenied]</code></td>
+<td>У ключа подключения нет прав администратора</td>
+</tr>
+<tr>
+<td><code>[AdminAPIUnavailable]</code></td>
+<td>Это не MinIO, или путь <code>/minio/admin/</code> закрыт прокси</td>
+</tr>
+<tr>
+<td><code>[XMinioAdminVersionMismatch]</code></td>
+<td>Версия MinIO не знает такой запрос</td>
+</tr>
+</tbody>
+</table>
+<h3 id="пользователь-с-доступом-к-одному-бакету">Пользователь с доступом к одному бакету</h3>
+<p>Политики MinIO пишутся как в AWS IAM, но без <code>Principal</code>:</p>
+<pre><code class="language-lua">local name = &quot;app-documents-read&quot;
+local ok, err, code = call(s3.adminSetPolicy, name, {
+  Version = &quot;2012-10-17&quot;,
+  Statement = array({
+    {Effect = &quot;Allow&quot;, Action = array({&quot;s3:GetBucketLocation&quot;, &quot;s3:ListBucket&quot;}), Resource = array({&quot;arn:aws:s3:::documents&quot;})},
+    {Effect = &quot;Allow&quot;, Action = array({&quot;s3:GetObject&quot;}), Resource = array({&quot;arn:aws:s3:::documents/*&quot;})}
+  })
+})
+if code ~= 0 then error(err) end
+
+ok, err, code = call(s3.adminAddUser, &quot;report-bot&quot;, secret, {policies = {name}})
+</code></pre>
+<p>Готовые политики MinIO: <code>consoleAdmin</code> — всё, <code>readwrite</code> — чтение и запись во всех бакетах, <code>readonly</code> — чтение файлов без просмотра списка, <code>writeonly</code> — только загрузка, <code>diagnostics</code> — диагностика сервера.</p>
+<h3 id="что-проверять-в-своём-сервисе">Что проверять в своём сервисе</h3>
+<ul>
+<li>Не давайте менять, блокировать и удалять ключ, через который работает само подключение: <code>s3bucket.access_key_id</code>, а если он начинается с <code>DAMU_S3</code> — значение этой переменной из <code>os.getenv</code>.</li>
+<li>Перед сменой ключа, блокировкой и удалением ищите тот же ключ в других записях <code>s3bucket</code> с тем же <code>endpoint</code>: эти подключения перестанут работать.</li>
+<li>Не пишите <code>secretKey</code> в журнал и в БД. Покажите его один раз сразу после создания.</li>
+</ul>
 <h2 id="подводные-камни">Подводные камни</h2>
 <ul>
 <li><strong>Файлы платформы.</strong> Загруженные через DamuBPM файлы записаны в таблице <code>files</code> (<code>s3bucket_id</code>, <code>filepath</code>). Если удалить или переименовать объект в S3, запись останется, а <code>getfile</code> вернёт ошибку. Перед удалением проверяйте: <code>select id, filename from files where s3bucket_id = ? and coalesce(nullif(filepath, ''), code) = ?</code>.</li>
@@ -374,7 +450,7 @@ fetch(post.url, { method: 'POST', body: form });
 </ul>
 <h2 id="чего-нет">Чего нет</h2>
 <ul>
-<li>Пользователи, ключи доступа, квоты и состояние сервера MinIO: это отдельный Admin API, не S3.</li>
+<li>Группы, сервисные ключи (service accounts), квоты и состояние сервера MinIO. Из Admin API есть только пользователи и политики.</li>
 <li>Изменение ACL объекта: используйте политику бакета.</li>
 <li>S3 Select, восстановление из Glacier, подписка на события в реальном времени.</li>
 </ul>
@@ -2719,6 +2795,309 @@ if code ~= 0 then
   print(err)
 else
   print(&quot;удалено&quot;)
+end
+</code></pre>
+<h2 id="справочник-пользователи-minio">Справочник: пользователи MinIO</h2>
+<h3 id="adminlistusers">adminListUsers</h3>
+<p>Возвращает пользователей сервера MinIO по алфавиту.</p>
+<pre><code class="language-lua">users, err, code = s3.adminListUsers(endpoint, accessKeyId, secretAccessKey, useSSL, options?)
+</code></pre>
+<p><strong>Результат</strong> <code>users</code> (table|nil): Список <code>{accessKey, status, enabled, policies, memberOf, updatedAt}</code>. <code>status</code> — <code>enabled</code> или <code>disabled</code>, <code>policies</code> — имена политик, <code>memberOf</code> — группы. Секретных ключей в нём нет.</p>
+<blockquote>
+<p>Корневого пользователя (<code>MINIO_ROOT_USER</code>) и сервисных ключей в списке нет.</p>
+</blockquote>
+<pre><code class="language-lua">local users, err, code = s3.adminListUsers(&quot;minio.example.com:9000&quot;, &quot;ADMIN_KEY&quot;, &quot;ADMIN_SECRET&quot;, true)
+if code ~= 0 then
+  print(err)
+else
+  for _, u in ipairs(users) do print(u.accessKey, u.status, table.concat(u.policies, &quot;, &quot;)) end
+end
+</code></pre>
+<h3 id="admingetuser">adminGetUser</h3>
+<p>Возвращает одного пользователя.</p>
+<pre><code class="language-lua">user, err, code = s3.adminGetUser(endpoint, accessKeyId, secretAccessKey, useSSL, accessKey, options?)
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>Параметр</th>
+<th>Тип</th>
+<th>Описание</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>accessKey</code></td>
+<td>string</td>
+<td>Логин пользователя.</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Результат</strong> <code>user</code> (table|nil): <code>{accessKey, status, enabled, policies, memberOf, updatedAt}</code>. <code>status</code> — <code>enabled</code> или <code>disabled</code>, <code>policies</code> — имена политик, <code>memberOf</code> — группы.</p>
+<pre><code class="language-lua">local user, err, code = s3.adminGetUser(&quot;minio.example.com:9000&quot;, &quot;ADMIN_KEY&quot;, &quot;ADMIN_SECRET&quot;, true, &quot;report-bot&quot;)
+if code ~= 0 then
+  print(err)
+else
+  print(user.status, table.concat(user.policies, &quot;, &quot;))
+end
+</code></pre>
+<h3 id="adminadduser">adminAddUser</h3>
+<p>Создаёт пользователя. Существующего не меняет.</p>
+<pre><code class="language-lua">ok, err, code = s3.adminAddUser(endpoint, accessKeyId, secretAccessKey, useSSL, accessKey, secretKey, options?)
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>Параметр</th>
+<th>Тип</th>
+<th>Описание</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>accessKey</code></td>
+<td>string</td>
+<td>Логин: от 3 символов, без <code>=</code>, <code>,</code> и пробелов по краям.</td>
+</tr>
+<tr>
+<td><code>secretKey</code></td>
+<td>string</td>
+<td>Пароль: от 8 символов.</td>
+</tr>
+<tr>
+<td>опция <code>policies</code></td>
+<td>table</td>
+<td>Имена политик. Все должны существовать.</td>
+</tr>
+<tr>
+<td>опция <code>disabled</code></td>
+<td>boolean</td>
+<td>Создать заблокированным.</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Результат</strong> <code>ok</code> (boolean|nil): <code>true</code> при успехе.</p>
+<blockquote>
+<p>Если политики назначить не удалось, созданный пользователь удаляется.</p>
+</blockquote>
+<pre><code class="language-lua">local ok, err, code = s3.adminAddUser(&quot;minio.example.com:9000&quot;, &quot;ADMIN_KEY&quot;, &quot;ADMIN_SECRET&quot;, true, &quot;report-bot&quot;, &quot;long-random-secret&quot;, {policies = {&quot;readonly&quot;}})
+if code ~= 0 then
+  print(err)
+else
+  print(&quot;создан&quot;)
+end
+</code></pre>
+<h3 id="adminsetusersecret">adminSetUserSecret</h3>
+<p>Меняет секретный ключ. Статус и политики остаются прежними.</p>
+<pre><code class="language-lua">ok, err, code = s3.adminSetUserSecret(endpoint, accessKeyId, secretAccessKey, useSSL, accessKey, secretKey, options?)
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>Параметр</th>
+<th>Тип</th>
+<th>Описание</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>accessKey</code></td>
+<td>string</td>
+<td>Логин пользователя.</td>
+</tr>
+<tr>
+<td><code>secretKey</code></td>
+<td>string</td>
+<td>Новый пароль: от 8 символов.</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Результат</strong> <code>ok</code> (boolean|nil): <code>true</code> при успехе.</p>
+<blockquote>
+<p>Старый ключ перестаёт действовать сразу.</p>
+</blockquote>
+<pre><code class="language-lua">local ok, err, code = s3.adminSetUserSecret(&quot;minio.example.com:9000&quot;, &quot;ADMIN_KEY&quot;, &quot;ADMIN_SECRET&quot;, true, &quot;report-bot&quot;, &quot;new-long-random-secret&quot;)
+if code ~= 0 then
+  print(err)
+else
+  print(&quot;ключ изменён&quot;)
+end
+</code></pre>
+<h3 id="adminsetuserstatus">adminSetUserStatus</h3>
+<p>Блокирует или разблокирует пользователя.</p>
+<pre><code class="language-lua">ok, err, code = s3.adminSetUserStatus(endpoint, accessKeyId, secretAccessKey, useSSL, accessKey, status, options?)
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>Параметр</th>
+<th>Тип</th>
+<th>Описание</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>accessKey</code></td>
+<td>string</td>
+<td>Логин пользователя.</td>
+</tr>
+<tr>
+<td><code>status</code></td>
+<td>boolean|string</td>
+<td><code>true</code> или <code>"enabled"</code> — включить, <code>false</code> или <code>"disabled"</code> — заблокировать.</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Результат</strong> <code>ok</code> (boolean|nil): <code>true</code> при успехе.</p>
+<pre><code class="language-lua">local ok, err, code = s3.adminSetUserStatus(&quot;minio.example.com:9000&quot;, &quot;ADMIN_KEY&quot;, &quot;ADMIN_SECRET&quot;, true, &quot;report-bot&quot;, false)
+if code ~= 0 then
+  print(err)
+else
+  print(&quot;заблокирован&quot;)
+end
+</code></pre>
+<h3 id="adminsetuserpolicies">adminSetUserPolicies</h3>
+<p>Заменяет список политик пользователя целиком.</p>
+<pre><code class="language-lua">ok, err, code = s3.adminSetUserPolicies(endpoint, accessKeyId, secretAccessKey, useSSL, accessKey, policies, options?)
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>Параметр</th>
+<th>Тип</th>
+<th>Описание</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>accessKey</code></td>
+<td>string</td>
+<td>Логин пользователя.</td>
+</tr>
+<tr>
+<td><code>policies</code></td>
+<td>table|string</td>
+<td>Имена политик. <code>{}</code> снимает все.</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Результат</strong> <code>ok</code> (boolean|nil): <code>true</code> при успехе.</p>
+<blockquote>
+<p>Права, полученные через группы, не меняются.</p>
+</blockquote>
+<pre><code class="language-lua">local ok, err, code = s3.adminSetUserPolicies(&quot;minio.example.com:9000&quot;, &quot;ADMIN_KEY&quot;, &quot;ADMIN_SECRET&quot;, true, &quot;report-bot&quot;, {&quot;readonly&quot;, &quot;app-documents-read&quot;})
+if code ~= 0 then
+  print(err)
+else
+  print(&quot;права изменены&quot;)
+end
+</code></pre>
+<h3 id="adminremoveuser">adminRemoveUser</h3>
+<p>Удаляет пользователя вместе с его сервисными ключами.</p>
+<pre><code class="language-lua">ok, err, code = s3.adminRemoveUser(endpoint, accessKeyId, secretAccessKey, useSSL, accessKey, options?)
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>Параметр</th>
+<th>Тип</th>
+<th>Описание</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>accessKey</code></td>
+<td>string</td>
+<td>Логин пользователя.</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Результат</strong> <code>ok</code> (boolean|nil): <code>true</code> при успехе.</p>
+<pre><code class="language-lua">local ok, err, code = s3.adminRemoveUser(&quot;minio.example.com:9000&quot;, &quot;ADMIN_KEY&quot;, &quot;ADMIN_SECRET&quot;, true, &quot;report-bot&quot;)
+if code ~= 0 then
+  print(err)
+else
+  print(&quot;удалён&quot;)
+end
+</code></pre>
+<h2 id="справочник-политики-minio">Справочник: политики MinIO</h2>
+<h3 id="adminlistpolicies">adminListPolicies</h3>
+<p>Возвращает политики сервера по алфавиту.</p>
+<pre><code class="language-lua">policies, err, code = s3.adminListPolicies(endpoint, accessKeyId, secretAccessKey, useSSL, options?)
+</code></pre>
+<p><strong>Результат</strong> <code>policies</code> (table|nil): Список <code>{name, policy}</code>, <code>policy</code> — таблица с документом политики.</p>
+<pre><code class="language-lua">local policies, err, code = s3.adminListPolicies(&quot;minio.example.com:9000&quot;, &quot;ADMIN_KEY&quot;, &quot;ADMIN_SECRET&quot;, true)
+if code ~= 0 then
+  print(err)
+else
+  for _, p in ipairs(policies) do print(p.name, JsonToString(p.policy)) end
+end
+</code></pre>
+<h3 id="adminsetpolicy">adminSetPolicy</h3>
+<p>Создаёт политику или заменяет её целиком.</p>
+<pre><code class="language-lua">ok, err, code = s3.adminSetPolicy(endpoint, accessKeyId, secretAccessKey, useSSL, name, policy, options?)
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>Параметр</th>
+<th>Тип</th>
+<th>Описание</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>name</code></td>
+<td>string</td>
+<td>Имя политики, без запятых и пробелов по краям.</td>
+</tr>
+<tr>
+<td><code>policy</code></td>
+<td>table|string</td>
+<td>Документ политики: таблица или строка JSON. Массивы в таблице — через <code>array()</code>.</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Результат</strong> <code>ok</code> (boolean|nil): <code>true</code> при успехе.</p>
+<blockquote>
+<p>Политику с тем же именем функция перезапишет без предупреждения. Права всех её пользователей изменятся сразу.</p>
+</blockquote>
+<pre><code class="language-lua">local ok, err, code = s3.adminSetPolicy(&quot;minio.example.com:9000&quot;, &quot;ADMIN_KEY&quot;, &quot;ADMIN_SECRET&quot;, true, &quot;app-documents-read&quot;, '{&quot;Version&quot;:&quot;2012-10-17&quot;,&quot;Statement&quot;:[{&quot;Effect&quot;:&quot;Allow&quot;,&quot;Action&quot;:[&quot;s3:GetObject&quot;],&quot;Resource&quot;:[&quot;arn:aws:s3:::documents/*&quot;]}]}')
+if code ~= 0 then
+  print(err)
+else
+  print(&quot;сохранена&quot;)
+end
+</code></pre>
+<h3 id="adminremovepolicy">adminRemovePolicy</h3>
+<p>Удаляет политику.</p>
+<pre><code class="language-lua">ok, err, code = s3.adminRemovePolicy(endpoint, accessKeyId, secretAccessKey, useSSL, name, options?)
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>Параметр</th>
+<th>Тип</th>
+<th>Описание</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>name</code></td>
+<td>string</td>
+<td>Имя политики.</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Результат</strong> <code>ok</code> (boolean|nil): <code>true</code> при успехе.</p>
+<blockquote>
+<p>Сначала снимите политику с пользователей через <code>s3.adminSetUserPolicies</code>.</p>
+</blockquote>
+<pre><code class="language-lua">local ok, err, code = s3.adminRemovePolicy(&quot;minio.example.com:9000&quot;, &quot;ADMIN_KEY&quot;, &quot;ADMIN_SECRET&quot;, true, &quot;app-documents-read&quot;)
+if code ~= 0 then
+  print(err)
+else
+  print(&quot;удалена&quot;)
 end
 </code></pre></article></div><script src="search-index.js"></script><script>
 (function(){
