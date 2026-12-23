@@ -1375,7 +1375,7 @@ pre code { background:transparent; color:inherit; padding:0; }
 <div class="env-head">
 <div>
 <h3><code>DAMU_S3_INSECURE_SKIP_VERIFY</code></h3>
-<p class="lead">Отключает проверку TLS-сертификата S3 при выдаче файлов.</p>
+<p class="lead">Отключает проверку TLS-сертификата S3 при выдаче файлов и в Lua-модуле <code>pkg/s3</code>.</p>
 </div>
 <a class="line-ref" href="https://damubpm.github.io/help/damu_environment_variables.html#source">restapi/file_get_file.go</a>
 </div>
@@ -1405,7 +1405,7 @@ pre code { background:transparent; color:inherit; padding:0; }
 <div class="wide"><span>Распознаваемые значения</span><strong>Любое имя с префиксом <code>DAMU_S3</code></strong></div>
 </div>
 <h4>Как используется</h4>
-<p>Если в настройках хранилища ключ доступа или секрет начинается с <code>DAMU_S3</code>, сервер считает его именем переменной окружения и подставляет её значение. Действует для загрузки, выдачи, WebDAV и Lua-функций S3.</p>
+<p>Если в настройках хранилища ключ доступа или секрет начинается с <code>DAMU_S3</code>, сервер считает его именем переменной окружения и подставляет её значение. Действует для загрузки, выдачи, WebDAV, Lua-функции <code>FileContent</code> и модуля <a href="pkg-s3.html"><code>pkg/s3</code></a>. Глобальные <code>S3GetObject</code>, <code>S3ListObjects</code> и <code>S3UploadObject</code> имя переменной не подставляют: им нужен сам ключ.</p>
 <h4>Фактическое поведение</h4>
 <p>Например, в настройке указано <code>DAMU_S3_SECRET</code>, а секрет задан в окружении <code>DAMU_S3_SECRET=…</code>.</p>
 <div class="recommendation"><strong>Рекомендация:</strong> Рекомендуемый способ: секреты не попадают в БД и патчи.</div>
