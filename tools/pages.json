@@ -21,6 +21,7 @@
     {"md": "damubpm_crud_jit_guide.md", "html": "damubpm_crud_jit_guide.html", "short": "CRUD в JIT"},
     {"md": "damubpm_detail_page_blocks_guide.md", "html": "damubpm_detail_page_blocks_guide.html", "short": "Блоки details-страниц"},
     {"md": "damubpm_file_api_guide.md", "html": "damubpm_file_api_guide.html", "short": "Файлы"},
+    {"md": "damubpm_pkg_s3.md", "html": "pkg-s3.html", "short": "pkg/s3"},
     {"md": "damubpm_widget_developer_guide.md", "html": "damubpm_widget_developer_guide.html", "short": "Виджеты"},
     {"md": "damubpm_bpm_lua_guide.md", "html": "damubpm_bpm_lua_guide.html", "short": "Lua в БП"},
     {"md": "parse_template.md", "html": "parse_template.html", "short": "ParseTemplate"},

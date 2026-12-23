@@ -465,6 +465,7 @@ usessl
 <p>Если <code>access_key_id</code> или <code>secret_access_key</code> начинается с <code>DAMU_S3</code>, значение читается из одноимённой переменной окружения.</p>
 <p>При обычной бинарной загрузке содержимое передаётся через <code>PutObject</code>.</p>
 <p>При скачивании используется <code>GetObject</code>, после чего данные копируются в HTTP response.</p>
+<p>Работа с S3 из Lua (бакеты, списки, версии, политики, временные ссылки) и заготовка админ-панели — модуль <code>pkg/s3</code>, <a href="pkg-s3.html"><code>damubpm_pkg_s3.md</code></a>.</p>
 <hr />
 <h1 id="hooks-каталогов">Hooks каталогов</h1>
 <h2 id="on_upload_script">on_upload_script</h2>

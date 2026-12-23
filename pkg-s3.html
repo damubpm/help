@@ -1,0 +1,2752 @@
+<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>pkg/s3</title><style>
+:root{--bg:#f4f5f9;--card:#fff;--ink:#171a2b;--muted:#5d6377;--line:#e1e4ec;--accent:#5b4ee6;--accent-soft:#eeecfd;--code:#151726;--code-ink:#e3e6f5;--mark:#ffe58a}
+@media (prefers-color-scheme:dark){:root{--bg:#0d0f19;--card:#151826;--ink:#e8eaf4;--muted:#a0a6bd;--line:#282d42;--accent:#9a90ff;--accent-soft:rgba(154,144,255,.15);--code:#0a0c15;--mark:#7a5d00}}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.6 Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+a{color:var(--accent)}
+.top{position:sticky;top:0;z-index:10;background:var(--card);border-bottom:1px solid var(--line);padding:10px 20px;display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.top .home{font-weight:700;text-decoration:none;color:var(--ink);display:flex;gap:8px;align-items:center}
+.top .home i{width:28px;height:28px;border-radius:8px;background:var(--accent);color:#fff;display:grid;place-items:center;font-style:normal;font-size:14px}
+.top nav{display:flex;gap:4px;flex-wrap:wrap}.top nav a{padding:5px 10px;border-radius:8px;text-decoration:none;color:var(--muted);font-size:13.5px}
+.top nav a.on,.top nav a:hover{background:var(--accent-soft);color:var(--accent)}
+.search{margin-left:auto;position:relative;min-width:260px;flex:0 1 380px}
+.search input{width:100%;padding:8px 12px 8px 34px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font:inherit;outline:none}
+.search input:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+.search::before{content:"⌕";position:absolute;left:11px;top:50%;transform:translateY(-52%);color:var(--muted);font-size:17px}
+.results{position:absolute;right:0;left:0;top:calc(100% + 6px);background:var(--card);border:1px solid var(--line);border-radius:12px;box-shadow:0 16px 40px rgba(0,0,0,.15);max-height:70vh;overflow:auto;display:none}
+.results.open{display:block}.results a{display:block;padding:10px 14px;text-decoration:none;color:var(--ink);border-bottom:1px solid var(--line)}
+.results a:hover,.results a.sel{background:var(--accent-soft)}.results small{display:block;color:var(--muted);font-size:12.5px}.results b{color:var(--accent);font-weight:600}
+.results .none{padding:14px;color:var(--muted)}
+.wrap{max-width:1180px;margin:0 auto;padding:24px 20px 60px;display:grid;grid-template-columns:240px minmax(0,1fr);gap:28px}
+.toc{position:sticky;top:70px;align-self:start;max-height:calc(100vh - 90px);overflow:auto;font-size:13.5px}
+.toc b{display:block;color:var(--muted);font-size:11.5px;text-transform:uppercase;letter-spacing:.06em;margin-bottom:6px}
+.toc a{display:block;padding:4px 8px;border-left:2px solid var(--line);color:var(--muted);text-decoration:none}.toc a:hover{color:var(--ink);border-color:var(--accent)}
+article{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:28px 34px;min-width:0}
+article [id]{scroll-margin-top:76px}article h1{font-size:26px;margin:0 0 16px;letter-spacing:-.02em}article h2{font-size:19px;margin:30px 0 10px;padding-top:6px;border-top:1px solid var(--line)}
+article h2:first-of-type{border-top:0}
+code{font:12.5px/1.5 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;background:var(--accent-soft);padding:1px 5px;border-radius:5px}
+pre{background:var(--code);color:var(--code-ink);padding:14px 16px;border-radius:10px;overflow:auto}pre code{background:none;padding:0;color:inherit}
+table{border-collapse:collapse;width:100%;font-size:14px;margin:10px 0;display:block;overflow:auto}th,td{border:1px solid var(--line);padding:7px 10px;text-align:left;vertical-align:top}th{background:var(--bg)}
+mark{background:var(--mark);color:inherit;border-radius:3px;padding:0 1px}
+.hit{outline:2px solid var(--accent);outline-offset:4px;border-radius:4px}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:16px;margin-top:18px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;text-decoration:none;color:var(--ink);display:block}
+.card:hover{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}.card h3{margin:0 0 6px}.card p{margin:0;color:var(--muted);font-size:14px}.card span{display:inline-block;margin-top:10px;font-size:12.5px;color:var(--accent)}
+.hero{max-width:1180px;margin:0 auto;padding:28px 20px 60px}.hero h1{margin:0 0 6px;font-size:28px}.hero p{color:var(--muted);margin:0}
+.pagehits{font-size:13px;color:var(--muted);margin:-6px 0 14px}
+@media(max-width:860px){.wrap{grid-template-columns:1fr}.toc{display:none}article{padding:20px}.search{flex:1 1 100%}}
+</style></head><body><header class="top"><a class="home" href="index.html"><i>D</i>DamuBPM: документация</a><nav></nav><div class="search"><input id="q" type="search" placeholder="Поиск по всем разделам ( / )" autocomplete="off"><div class="results" id="res"></div></div></header><div class="wrap"><aside class="toc"><b>Содержание</b><a href="#подключение">Подключение</a><a href="#общие-опции">Общие опции</a><a href="#результат-и-ошибки">Результат и ошибки</a><a href="#функции">Функции</a><a href="#списки-и-таблицы">Списки и таблицы</a><a href="#заготовка-rest-сервиса-для-админ-панели">Заготовка REST-сервиса для админ-панели</a><a href="#подводные-камни">Подводные камни</a><a href="#чего-нет">Чего нет</a><a href="#справочник-бакеты">Справочник: бакеты</a><a href="#справочник-настройки-бакета">Справочник: настройки бакета</a><a href="#справочник-объекты">Справочник: объекты</a><a href="#справочник-теги-права-и-блокировка-объекта">Справочник: теги, права и блокировка объекта</a><a href="#справочник-временные-ссылки">Справочник: временные ссылки</a><a href="#справочник-незавершённые-загрузки">Справочник: незавершённые загрузки</a></aside><article><div class="pagehits" id="pagehits"></div><h1 id="pkgs3">pkg/s3</h1>
+<p>Lua-модуль для работы с S3-хранилищем (MinIO, AWS S3 и совместимые): бакеты, файлы, версии, права, временные ссылки. Здесь же заготовка REST-сервиса для админ-панели.</p>
+<p>58 функций, сборка 2.0.19+ (пакет <code>pkg/s3</code> в <code>kz.bapps/damu</code>). Проверить сборку: <code>VersionNum() &gt;= 2019</code>.</p>
+<p><strong>Инициализация:</strong> <code>local s3 = require("pkg/s3")</code></p>
+<h2 id="подключение">Подключение</h2>
+<p>Первые четыре параметра у всех функций одинаковые:</p>
+<pre><code class="language-lua">result, err, code = s3.&lt;функция&gt;(endpoint, accessKeyId, secretAccessKey, useSSL, ...)
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>Параметр</th>
+<th>Значение</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>endpoint</code></td>
+<td>Адрес без <code>https://</code>: <code>minio.example.com:9000</code>, <code>s3.amazonaws.com</code></td>
+</tr>
+<tr>
+<td><code>accessKeyId</code>, <code>secretAccessKey</code></td>
+<td>Ключи. Если значение начинается с <code>DAMU_S3</code>, это имя переменной окружения: функция возьмёт ключ из неё</td>
+</tr>
+<tr>
+<td><code>useSSL</code></td>
+<td>HTTPS. Понимает <code>true</code>/<code>false</code>, <code>1</code>/<code>0</code> и <code>"1"</code>/<code>"0"</code></td>
+</tr>
+</tbody>
+</table>
+<p>Подключения хранятся в справочнике <code>s3bucket</code>, читать их удобно так:</p>
+<pre><code class="language-lua">local s3 = require(&quot;pkg/s3&quot;)
+
+local rows = SqlQueryRows(
+  &quot;select endpoint, access_key_id, secret_access_key, bucket, usessl from s3bucket where code = ?&quot;, &quot;main&quot;)
+local conn = rows[1]
+
+local function call(fn, ...)
+  return fn(conn.endpoint, conn.access_key_id, conn.secret_access_key, conn.usessl, ...)
+end
+
+local page, err, code = call(s3.listObjectsPage, conn.bucket, &quot;2026/&quot;, {maxKeys = 50})
+</code></pre>
+<h3 id="сертификат">Сертификат</h3>
+<p>Модуль проверяет сертификат сервера S3. Если он самоподписанный, вызов вернёт <code>x509: certificate signed by unknown authority</code>. Правильное решение — добавить корневой сертификат в систему, для тестового стенда — переменная <code>DAMU_S3_INSECURE_SKIP_VERIFY=1</code>.</p>
+<h3 id="отличия-от-глобальных-функций">Отличия от глобальных функций</h3>
+<p>В платформе есть и три глобальные функции: <code>S3GetObject</code>, <code>S3ListObjects</code>, <code>S3UploadObject</code>. Они не изменились, старые скрипты работают. В новом коде берите <code>getObject</code>, <code>listObjects</code> и <code>uploadObject</code> из модуля: порядок параметров тот же, но поведение другое.</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>Глобальные <code>S3…</code></th>
+<th>Модуль <code>pkg/s3</code></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Ключи <code>DAMU_S3…</code> из окружения</td>
+<td>не подставляются</td>
+<td>подставляются</td>
+</tr>
+<tr>
+<td><code>useSSL</code> из БД</td>
+<td><code>0</code> считается истиной, передавайте <code>usessl == 1</code></td>
+<td><code>0</code> — это <code>false</code></td>
+</tr>
+<tr>
+<td>Сертификат</td>
+<td>не проверяется</td>
+<td>проверяется</td>
+</tr>
+<tr>
+<td>Пустой список</td>
+<td><code>nil</code> и <code>code = 0</code></td>
+<td>пустой массив</td>
+</tr>
+</tbody>
+</table>
+<h2 id="общие-опции">Общие опции</h2>
+<p>Последним параметром любой функции можно передать таблицу опций. Кроме своих опций функции, в ней работают общие:</p>
+<table>
+<thead>
+<tr>
+<th>Опция</th>
+<th>Что делает</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>timeout</code></td>
+<td>Ограничение на весь вызов, секунд. По умолчанию 60. Для передачи файлов, копирования, массового удаления и <code>s3.bucketStats</code> ограничения нет</td>
+</tr>
+<tr>
+<td><code>region</code></td>
+<td>Регион. Если задан, функция не запрашивает его у сервера</td>
+</tr>
+<tr>
+<td><code>pathStyle</code></td>
+<td><code>true</code> — адреса вида <code>host/bucket</code>, а не <code>bucket.host</code></td>
+</tr>
+<tr>
+<td><code>sessionToken</code></td>
+<td>Токен временных ключей STS</td>
+</tr>
+<tr>
+<td><code>maxRetries</code></td>
+<td>Число попыток при сетевой ошибке. По умолчанию 3</td>
+</tr>
+</tbody>
+</table>
+<p>Неизвестная опция — ошибка с кодом 1. Так опечатка <code>version_id</code> вместо <code>versionId</code> не приведёт к удалению не той версии.</p>
+<h2 id="результат-и-ошибки">Результат и ошибки</h2>
+<p>Функции возвращают три значения: результат, текст ошибки, код.</p>
+<table>
+<thead>
+<tr>
+<th><code>code</code></th>
+<th>Что случилось</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0</td>
+<td>Успех, <code>err</code> — пустая строка</td>
+</tr>
+<tr>
+<td>1</td>
+<td>Неверные параметры, запрос не отправлен</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Не удалось создать клиента: например, в <code>endpoint</code> указан <code>https://</code></td>
+</tr>
+<tr>
+<td>3</td>
+<td>Запрос не выполнен: ошибка S3, сети или локального файла</td>
+</tr>
+</tbody>
+</table>
+<p>Код ошибки S3 стоит в конце текста в квадратных скобках:</p>
+<pre><code class="language-lua">local stat, err, code = call(s3.statObject, conn.bucket, &quot;2026/report.pdf&quot;)
+if code ~= 0 and StrContains(err, &quot;[NoSuchKey]&quot;) then
+  print(&quot;файла нет&quot;)
+end
+</code></pre>
+<p>Частые коды: <code>NoSuchKey</code>, <code>NoSuchBucket</code>, <code>AccessDenied</code>, <code>BucketNotEmpty</code>, <code>BucketAlreadyOwnedByYou</code>, <code>SignatureDoesNotMatch</code>, <code>NotImplemented</code> (сервер не поддерживает операцию).</p>
+<p>Функции <code>s3.get…</code>, которые читают настройки, при отсутствии настройки возвращают пустое значение, а не ошибку.</p>
+<h2 id="функции">Функции</h2>
+<p>Подробное описание с примерами — в справочнике в конце страницы.</p>
+<table>
+<thead>
+<tr>
+<th>Раздел</th>
+<th>Функции</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Бакеты</td>
+<td><a href="#listbuckets"><code>listBuckets</code></a>, <a href="#bucketexists"><code>bucketExists</code></a>, <a href="#makebucket"><code>makeBucket</code></a>, <a href="#removebucket"><code>removeBucket</code></a>, <a href="#getbucketlocation"><code>getBucketLocation</code></a>, <a href="#bucketstats"><code>bucketStats</code></a></td>
+</tr>
+<tr>
+<td>Настройки бакета</td>
+<td><a href="#getbucketversioning"><code>getBucketVersioning</code></a>, <a href="#setbucketversioning"><code>setBucketVersioning</code></a>, <a href="#getbucketpolicy"><code>getBucketPolicy</code></a>, <a href="#setbucketpolicy"><code>setBucketPolicy</code></a>, <a href="#removebucketpolicy"><code>removeBucketPolicy</code></a>, <a href="#getbuckettagging"><code>getBucketTagging</code></a>, <a href="#setbuckettagging"><code>setBucketTagging</code></a>, <a href="#removebuckettagging"><code>removeBucketTagging</code></a>, <a href="#getbucketlifecycle"><code>getBucketLifecycle</code></a>, <a href="#setbucketlifecycle"><code>setBucketLifecycle</code></a>, <a href="#removebucketlifecycle"><code>removeBucketLifecycle</code></a>, <a href="#getbucketencryption"><code>getBucketEncryption</code></a>, <a href="#setbucketencryption"><code>setBucketEncryption</code></a>, <a href="#removebucketencryption"><code>removeBucketEncryption</code></a>, <a href="#getbucketcors"><code>getBucketCors</code></a>, <a href="#setbucketcors"><code>setBucketCors</code></a>, <a href="#removebucketcors"><code>removeBucketCors</code></a>, <a href="#getbucketnotification"><code>getBucketNotification</code></a>, <a href="#setbucketnotification"><code>setBucketNotification</code></a>, <a href="#removebucketnotification"><code>removeBucketNotification</code></a>, <a href="#getbucketreplication"><code>getBucketReplication</code></a>, <a href="#setbucketreplication"><code>setBucketReplication</code></a>, <a href="#removebucketreplication"><code>removeBucketReplication</code></a>, <a href="#getbucketobjectlock"><code>getBucketObjectLock</code></a>, <a href="#setbucketobjectlock"><code>setBucketObjectLock</code></a></td>
+</tr>
+<tr>
+<td>Объекты</td>
+<td><a href="#listobjectspage"><code>listObjectsPage</code></a>, <a href="#listobjects"><code>listObjects</code></a>, <a href="#listobjectversions"><code>listObjectVersions</code></a>, <a href="#statobject"><code>statObject</code></a>, <a href="#putobject"><code>putObject</code></a>, <a href="#uploadobject"><code>uploadObject</code></a>, <a href="#downloadobject"><code>downloadObject</code></a>, <a href="#getobject"><code>getObject</code></a>, <a href="#getobjectrange"><code>getObjectRange</code></a>, <a href="#copyobject"><code>copyObject</code></a>, <a href="#moveobject"><code>moveObject</code></a>, <a href="#removeobject"><code>removeObject</code></a>, <a href="#removeobjects"><code>removeObjects</code></a>, <a href="#removeprefix"><code>removePrefix</code></a></td>
+</tr>
+<tr>
+<td>Теги, права и блокировка объекта</td>
+<td><a href="#getobjecttagging"><code>getObjectTagging</code></a>, <a href="#setobjecttagging"><code>setObjectTagging</code></a>, <a href="#removeobjecttagging"><code>removeObjectTagging</code></a>, <a href="#getobjectacl"><code>getObjectACL</code></a>, <a href="#getobjectretention"><code>getObjectRetention</code></a>, <a href="#setobjectretention"><code>setObjectRetention</code></a>, <a href="#getobjectlegalhold"><code>getObjectLegalHold</code></a>, <a href="#setobjectlegalhold"><code>setObjectLegalHold</code></a></td>
+</tr>
+<tr>
+<td>Временные ссылки</td>
+<td><a href="#presignedgetobject"><code>presignedGetObject</code></a>, <a href="#presignedputobject"><code>presignedPutObject</code></a>, <a href="#presignedpostpolicy"><code>presignedPostPolicy</code></a></td>
+</tr>
+<tr>
+<td>Незавершённые загрузки</td>
+<td><a href="#listincompleteuploads"><code>listIncompleteUploads</code></a>, <a href="#removeincompleteupload"><code>removeIncompleteUpload</code></a></td>
+</tr>
+</tbody>
+</table>
+<h2 id="списки-и-таблицы">Списки и таблицы</h2>
+<ul>
+<li>Массивы в результатах уже помечены <code>array()</code>: их можно сразу отдавать через <code>output</code> или <code>JsonToString</code>.</li>
+<li>В параметрах списки можно передавать и обычной таблицей <code>{"a", "b"}</code>, и через <code>array({...})</code>.</li>
+<li><code>s3.set…</code> заменяет настройку целиком. Чтобы изменить одно правило: прочитать, поправить, записать всё обратно.</li>
+<li>Пустой список в <code>s3.set…</code> — ошибка. Для удаления настройки есть <code>s3.remove…</code>.</li>
+<li>Даты в результатах — строки RFC3339 в UTC: <code>2026-12-24T10:00:00Z</code>.</li>
+</ul>
+<h2 id="заготовка-rest-сервиса-для-админ-панели">Заготовка REST-сервиса для админ-панели</h2>
+<p>Сервис <code>s3_admin</code>, метод POST, <code>only_auth = 1</code>. Тело запроса: <code>{"action": "...", "connection": "&lt;код s3bucket&gt;", "data": {...}}</code>.</p>
+<pre><code class="language-lua">local s3 = require(&quot;pkg/s3&quot;)
+
+local function fail(status, text)
+  http_response_code = status
+  output = {success = false, error = text}
+end
+
+local admin = SqlQueryRows([[
+  select 1 as ok from user_roles ur
+  join roles r on r.id = ur.role_id
+  where ur.user_id = nullif(?, '')::bigint and r.code = 'admin'
+]], tostring(request.user_id or &quot;&quot;))
+if type(admin) ~= &quot;table&quot; or #admin == 0 then
+  return fail(403, &quot;Нет доступа&quot;)
+end
+
+local input = request.input or {}
+local data = input.data or {}
+
+if input.action == &quot;connections&quot; then
+  local rows, err, code = SqlQueryRows(&quot;select code, title, endpoint, bucket from s3bucket order by title&quot;)
+  if code ~= 0 then return fail(500, err) end
+  output = {success = true, data = rows}
+  return
+end
+
+local rows, err, code = SqlQueryRows(
+  &quot;select endpoint, access_key_id, secret_access_key, bucket, usessl from s3bucket where code = ?&quot;,
+  input.connection or &quot;&quot;)
+if code ~= 0 then return fail(500, err) end
+if #rows == 0 then return fail(404, &quot;Подключение не найдено&quot;) end
+local conn = rows[1]
+local bucket = conn.bucket
+
+local function call(fn, ...)
+  return fn(conn.endpoint, conn.access_key_id, conn.secret_access_key, conn.usessl, ...)
+end
+
+local actions = {
+  list = function()
+    return call(s3.listObjectsPage, bucket, data.prefix or &quot;&quot;, {maxKeys = 100, token = data.token})
+  end,
+  stat = function()
+    return call(s3.statObject, bucket, data.name)
+  end,
+  versions = function()
+    return call(s3.listObjectVersions, bucket, data.name, {exact = true})
+  end,
+  mkdir = function()
+    return call(s3.putObject, bucket, data.name, &quot;&quot;)
+  end,
+  rename = function()
+    return call(s3.moveObject, bucket, data.name, bucket, data.new_name)
+  end,
+  remove = function()
+    return call(s3.removeObjects, bucket, data.names)
+  end,
+  download = function()
+    return call(s3.presignedGetObject, bucket, data.name, {expires = 300, fileName = data.file_name})
+  end,
+  upload = function()
+    return call(s3.presignedPostPolicy, bucket, data.name, {expires = 600, maxSize = 100 * 1024 * 1024})
+  end
+}
+
+local action = actions[input.action or &quot;&quot;]
+if not action then return fail(400, &quot;Неизвестное действие&quot;) end
+
+local result, callErr, callCode = action()
+if callCode ~= 0 then
+  WriteLog(&quot;s3_admin &quot; .. input.action .. &quot;: &quot; .. callErr)
+  return fail(callCode == 1 and 400 or 502, callErr)
+end
+output = {success = true, data = result}
+</code></pre>
+<p>Что важно в этой заготовке:</p>
+<ul>
+<li>Ключи S3 не уходят в браузер: он передаёт только код подключения.</li>
+<li>Доступ проверяется по роли на сервере. Замените <code>admin</code> на свою роль.</li>
+<li>Имя новой папки страница передаёт с <code>/</code> на конце.</li>
+<li>Для просмотра и удаления бакетов добавьте действия с <code>s3.listBuckets</code>, <code>s3.getBucketPolicy</code>, <code>s3.removeBucket</code> по тому же образцу.</li>
+</ul>
+<p>Вызов со страницы:</p>
+<pre><code class="language-javascript">this.dbQueryService.restapiPost('s3_admin', {
+  action: 'list', connection: 'main', data: { prefix: this.prefix, token: this.token }
+}, true).pipe(first()).subscribe(res =&gt; {
+  this.folders = res.data.prefixes;
+  this.files = res.data.objects;
+  this.nextToken = res.data.isTruncated ? res.data.nextToken : null;
+});
+</code></pre>
+<h3 id="какие-функции-нужны-экранам">Какие функции нужны экранам</h3>
+<table>
+<thead>
+<tr>
+<th>Экран</th>
+<th>Функции</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Список бакетов</td>
+<td><code>s3.listBuckets</code>, <code>s3.makeBucket</code>, <code>s3.removeBucket</code>, <code>s3.bucketStats</code></td>
+</tr>
+<tr>
+<td>Проводник</td>
+<td><code>s3.listObjectsPage</code>, <code>s3.putObject</code> (папка), <code>s3.moveObject</code>, <code>s3.removeObjects</code>, <code>s3.removePrefix</code></td>
+</tr>
+<tr>
+<td>Карточка файла</td>
+<td><code>s3.statObject</code>, <code>s3.listObjectVersions</code>, <code>s3.getObjectTagging</code>, <code>s3.setObjectTagging</code>, <code>s3.presignedGetObject</code></td>
+</tr>
+<tr>
+<td>Настройки бакета</td>
+<td><code>s3.getBucketVersioning</code>, <code>s3.getBucketPolicy</code>, <code>s3.getBucketLifecycle</code>, <code>s3.getBucketEncryption</code>, <code>s3.getBucketCors</code> и парные <code>s3.set…</code></td>
+</tr>
+<tr>
+<td>Обслуживание</td>
+<td><code>s3.listIncompleteUploads</code>, <code>s3.removeIncompleteUpload</code>, <code>s3.bucketStats</code> в кроне</td>
+</tr>
+</tbody>
+</table>
+<h3 id="загрузка-из-браузера-напрямую-в-s3">Загрузка из браузера напрямую в S3</h3>
+<p>Файл идёт сразу в S3, минуя сервер DamuBPM:</p>
+<pre><code class="language-javascript">const form = new FormData();
+Object.keys(post.fields).forEach(k =&gt; form.append(k, post.fields[k]));
+form.append('file', file);
+fetch(post.url, { method: 'POST', body: form });
+</code></pre>
+<p><code>post</code> — результат <code>s3.presignedPostPolicy</code>. Нужны два условия:</p>
+<ul>
+<li>адрес <code>endpoint</code> доступен из браузера пользователя: подпись привязана к адресу, заменить его в готовой ссылке нельзя;</li>
+<li>на S3 разрешён CORS для адреса портала.</li>
+</ul>
+<p>Если внутренний и внешний адреса S3 разные, для ссылок передавайте внешний <code>endpoint</code> и опцию <code>region</code>: тогда серверу не нужно самому обращаться по внешнему адресу.</p>
+<h2 id="подводные-камни">Подводные камни</h2>
+<ul>
+<li><strong>Файлы платформы.</strong> Загруженные через DamuBPM файлы записаны в таблице <code>files</code> (<code>s3bucket_id</code>, <code>filepath</code>). Если удалить или переименовать объект в S3, запись останется, а <code>getfile</code> вернёт ошибку. Перед удалением проверяйте: <code>select id, filename from files where s3bucket_id = ? and coalesce(nullif(filepath, ''), code) = ?</code>.</li>
+<li><strong>Удаление в бакете с версиями</strong> ставит маркер, место не освобождается. Полное удаление — <code>versionId</code> или <code>s3.removePrefix</code> с <code>versions = true</code>.</li>
+<li><strong>Папок в S3 нет</strong>, есть общее начало ключа. Папка исчезает вместе с последним файлом, если не создан пустой объект <code>папка/</code>. Такой объект виден в списке самой папки: пропускайте его, когда <code>name == prefix</code>.</li>
+<li><strong>Переименование папки</strong> — это <code>s3.moveObject</code> для каждого файла. Для больших папок запускайте процессом с <code>pkg/bp_progress</code>.</li>
+<li><strong>Большие файлы</strong> не читайте через <code>s3.getObject</code>: содержимое целиком попадёт в память. Используйте <code>s3.downloadObject</code> или временную ссылку.</li>
+<li><strong>Временную ссылку нельзя отозвать.</strong> Она действует до конца срока, поэтому ставьте небольшой <code>expires</code>.</li>
+</ul>
+<h2 id="чего-нет">Чего нет</h2>
+<ul>
+<li>Пользователи, ключи доступа, квоты и состояние сервера MinIO: это отдельный Admin API, не S3.</li>
+<li>Изменение ACL объекта: используйте политику бакета.</li>
+<li>S3 Select, восстановление из Glacier, подписка на события в реальном времени.</li>
+</ul>
+<h2 id="справочник-бакеты">Справочник: бакеты</h2>
+<h3 id="listbuckets">listBuckets</h3>
+<p>Возвращает список бакетов, доступных ключу.</p>
+<pre><code class="language-lua">buckets, err, code = s3.listBuckets(endpoint, accessKeyId, secretAccessKey, useSSL, options?)
+</code></pre>
+<p><strong>Результат</strong> <code>buckets</code> (table|nil): Список <code>{name, creationDate}</code>.</p>
+<pre><code class="language-lua">local buckets, err, code = s3.listBuckets(&quot;minio.example.com:9000&quot;, &quot;ACCESS_KEY&quot;, &quot;SECRET_KEY&quot;, true)
+if code ~= 0 then
+  print(err)
+else
+  for _, b in ipairs(buckets) do print(b.name, b.creationDate) end
+end
+</code></pre>
+<h3 id="bucketexists">bucketExists</h3>
+<p>Проверяет, существует ли бакет.</p>
+<pre><code class="language-lua">exists, err, code = s3.bucketExists(endpoint, accessKeyId, secretAccessKey, useSSL, bucket, options?)
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>Параметр</th>
+<th>Тип</th>
+<th>Описание</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>bucket</code></td>
+<td>string</td>
+<td>Имя бакета.</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Результат</strong> <code>exists</code> (boolean|nil): <code>true</code>, если бакет есть.</p>
+<pre><code class="language-lua">local exists, err, code = s3.bucketExists(&quot;minio.example.com:9000&quot;, &quot;ACCESS_KEY&quot;, &quot;SECRET_KEY&quot;, true, &quot;documents&quot;)
+if code ~= 0 then
+  print(err)
+else
+  print(exists)
+end
+</code></pre>
+<h3 id="makebucket">makeBucket</h3>
+<p>Создаёт бакет.</p>
+<pre><code class="language-lua">ok, err, code = s3.makeBucket(endpoint, accessKeyId, secretAccessKey, useSSL, bucket, options?)
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>Параметр</th>
+<th>Тип</th>
+<th>Описание</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>bucket</code></td>
+<td>string</td>
+<td>Имя бакета.</td>
+</tr>
+<tr>
+<td>опция <code>objectLocking</code></td>
+<td>boolean</td>
+<td>Включить Object Lock. Включается только при создании.</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Результат</strong> <code>ok</code> (boolean|nil): <code>true</code> при успехе.</p>
+<blockquote>
+<p>Имя: 3–63 символа, строчные латинские буквы, цифры, точка и дефис. Регион нового бакета задаёт общий параметр <code>region</code>.</p>
+</blockquote>
+<pre><code class="language-lua">local ok, err, code = s3.makeBucket(&quot;minio.example.com:9000&quot;, &quot;ACCESS_KEY&quot;, &quot;SECRET_KEY&quot;, true, &quot;new-bucket&quot;)
+if code ~= 0 then
+  print(err)
+else
+  print(&quot;создан&quot;)
+end
+</code></pre>
+<h3 id="removebucket">removeBucket</h3>
+<p>Удаляет бакет. Непустой бакет S3 не удаляет: ошибка <code>[BucketNotEmpty]</code>.</p>
+<pre><code class="language-lua">ok, err, code = s3.removeBucket(endpoint, accessKeyId, secretAccessKey, useSSL, bucket, options?)
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>Параметр</th>
+<th>Тип</th>
+<th>Описание</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>bucket</code></td>
+<td>string</td>
+<td>Имя бакета.</td>
+</tr>
+<tr>
+<td>опция <code>force</code></td>
+<td>boolean</td>
+<td>Удалить вместе со всеми объектами и версиями. Только MinIO.</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Результат</strong> <code>ok</code> (boolean|nil): <code>true</code> при успехе.</p>
+<blockquote>
+<p><code>force = true</code> удаляет данные без возможности восстановления. Перед вызовом запрашивайте подтверждение пользователя.</p>
+</blockquote>
+<pre><code class="language-lua">local ok, err, code = s3.removeBucket(&quot;minio.example.com:9000&quot;, &quot;ACCESS_KEY&quot;, &quot;SECRET_KEY&quot;, true, &quot;old-bucket&quot;)
+if code ~= 0 then
+  print(err)
+else
+  print(&quot;удалён&quot;)
+end
+</code></pre>
+<h3 id="getbucketlocation">getBucketLocation</h3>
+<p>Возвращает регион бакета.</p>
+<pre><code class="language-lua">region, err, code = s3.getBucketLocation(endpoint, accessKeyId, secretAccessKey, useSSL, bucket, options?)
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>Параметр</th>
+<th>Тип</th>
+<th>Описание</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>bucket</code></td>
+<td>string</td>
+<td>Имя бакета.</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Результат</strong> <code>region</code> (string|nil): Регион, например <code>us-east-1</code>.</p>
+<pre><code class="language-lua">local region, err, code = s3.getBucketLocation(&quot;minio.example.com:9000&quot;, &quot;ACCESS_KEY&quot;, &quot;SECRET_KEY&quot;, true, &quot;documents&quot;)
+if code ~= 0 then
+  print(err)
+else
+  print(region)
+end
+</code></pre>
+<h3 id="bucketstats">bucketStats</h3>
+<p>Считает количество и общий размер объектов бакета или папки.</p>
+<pre><code class="language-lua">stats, err, code = s3.bucketStats(endpoint, accessKeyId, secretAccessKey, useSSL, bucket, prefix, options?)
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>Параметр</th>
+<th>Тип</th>
+<th>Описание</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>bucket</code></td>
+<td>string</td>
+<td>Имя бакета.</td>
+</tr>
+<tr>
+<td><code>prefix</code></td>
+<td>string|nil</td>
+<td>Начало ключа. <code>""</code> или <code>nil</code> — весь бакет.</td>
+</tr>
+<tr>
+<td>опция <code>versions</code></td>
+<td>boolean</td>
+<td>Учитывать все версии.</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Результат</strong> <code>stats</code> (table|nil): <code>{objects, size, lastModified}</code>; с <code>versions</code> ещё <code>deleteMarkers</code>.</p>
+<blockquote>
+<p>Обходит все объекты, по 1000 за запрос. Для больших бакетов считайте в кроне и сохраняйте результат в таблицу.</p>
+</blockquote>
+<pre><code class="language-lua">local stats, err, code = s3.bucketStats(&quot;minio.example.com:9000&quot;, &quot;ACCESS_KEY&quot;, &quot;SECRET_KEY&quot;, true, &quot;documents&quot;, &quot;2026/&quot;)
+if code ~= 0 then
+  print(err)
+else
+  print(stats.objects, stats.size)
+end
+</code></pre>
+<h2 id="справочник-настройки-бакета">Справочник: настройки бакета</h2>
+<h3 id="getbucketversioning">getBucketVersioning</h3>
+<p>Возвращает состояние версионирования.</p>
+<pre><code class="language-lua">versioning, err, code = s3.getBucketVersioning(endpoint, accessKeyId, secretAccessKey, useSSL, bucket, options?)
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>Параметр</th>
+<th>Тип</th>
+<th>Описание</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>bucket</code></td>
+<td>string</td>
+<td>Имя бакета.</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Результат</strong> <code>versioning</code> (table|nil): <code>{enabled, status, mfaDelete, excludedPrefixes, excludeFolders}</code>. <code>status</code>: <code>Enabled</code>, <code>Suspended</code> или <code>""</code> (не включалось).</p>
+<pre><code class="language-lua">local versioning, err, code = s3.getBucketVersioning(&quot;minio.example.com:9000&quot;, &quot;ACCESS_KEY&quot;, &quot;SECRET_KEY&quot;, true, &quot;documents&quot;)
+if code ~= 0 then
+  print(err)
+else
+  print(versioning.enabled, versioning.status)
+end
+</code></pre>
+<h3 id="setbucketversioning">setBucketVersioning</h3>
+<p>Включает или приостанавливает версионирование.</p>
+<pre><code class="language-lua">ok, err, code = s3.setBucketVersioning(endpoint, accessKeyId, secretAccessKey, useSSL, bucket, status, options?)
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>Параметр</th>
+<th>Тип</th>
+<th>Описание</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>bucket</code></td>
+<td>string</td>
+<td>Имя бакета.</td>
+</tr>
+<tr>
+<td><code>status</code></td>
+<td>boolean|string</td>
+<td><code>true</code>/<code>"Enabled"</code> или <code>false</code>/<code>"Suspended"</code>.</td>
+</tr>
+<tr>
+<td>опция <code>excludedPrefixes</code></td>
+<td>array</td>
+<td>Папки без версий. Только MinIO.</td>
+</tr>
+<tr>
+<td>опция <code>excludeFolders</code></td>
+<td>boolean</td>
+<td>Не хранить версии папок. Только MinIO.</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Результат</strong> <code>ok</code> (boolean|nil): <code>true</code> при успехе.</p>
+<pre><code class="language-lua">local ok, err, code = s3.setBucketVersioning(&quot;minio.example.com:9000&quot;, &quot;ACCESS_KEY&quot;, &quot;SECRET_KEY&quot;, true, &quot;documents&quot;, true)
+if code ~= 0 then
+  print(err)
+else
+  print(&quot;включено&quot;)
+end
+</code></pre>
+<h3 id="getbucketpolicy">getBucketPolicy</h3>
+<p>Возвращает политику доступа.</p>
+<pre><code class="language-lua">policy, err, code = s3.getBucketPolicy(endpoint, accessKeyId, secretAccessKey, useSSL, bucket, options?)
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>Параметр</th>
+<th>Тип</th>
+<th>Описание</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>bucket</code></td>
+<td>string</td>
+<td>Имя бакета.</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Результат</strong> <code>policy</code> (string|nil): JSON политики; <code>""</code>, если политики нет.</p>
+<pre><code class="language-lua">local policy, err, code = s3.getBucketPolicy(&quot;minio.example.com:9000&quot;, &quot;ACCESS_KEY&quot;, &quot;SECRET_KEY&quot;, true, &quot;documents&quot;)
+if code ~= 0 then
+  print(err)
+else
+  print(policy)
+end
+</code></pre>
+<h3 id="setbucketpolicy">setBucketPolicy</h3>
+<p>Задаёт политику доступа.</p>
+<pre><code class="language-lua">ok, err, code = s3.setBucketPolicy(endpoint, accessKeyId, secretAccessKey, useSSL, bucket, policy, options?)
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>Параметр</th>
+<th>Тип</th>
+<th>Описание</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>bucket</code></td>
+<td>string</td>
+<td>Имя бакета.</td>
+</tr>
+<tr>
+<td><code>policy</code></td>
+<td>string|table</td>
+<td>JSON или таблица в формате политики AWS.</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Результат</strong> <code>ok</code> (boolean|nil): <code>true</code> при успехе.</p>
+<blockquote>
+<p><code>Principal = {AWS = {"*"}}</code> открывает объекты всем без авторизации.</p>
+</blockquote>
+<pre><code class="language-lua">local ok, err, code = s3.setBucketPolicy(&quot;minio.example.com:9000&quot;, &quot;ACCESS_KEY&quot;, &quot;SECRET_KEY&quot;, true, &quot;documents&quot;, {
+  Version = &quot;2012-10-17&quot;,
+  Statement = array({{
+    Effect = &quot;Allow&quot;,
+    Principal = {AWS = array({&quot;*&quot;})},
+    Action = array({&quot;s3:GetObject&quot;}),
+    Resource = array({&quot;arn:aws:s3:::documents/public/*&quot;})
+  }})
+})
+if code ~= 0 then
+  print(err)
+else
+  print(&quot;сохранено&quot;)
+end
+</code></pre>
+<h3 id="removebucketpolicy">removeBucketPolicy</h3>
+<p>Удаляет политику доступа.</p>
+<pre><code class="language-lua">ok, err, code = s3.removeBucketPolicy(endpoint, accessKeyId, secretAccessKey, useSSL, bucket, options?)
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>Параметр</th>
+<th>Тип</th>
+<th>Описание</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>bucket</code></td>
+<td>string</td>
+<td>Имя бакета.</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Результат</strong> <code>ok</code> (boolean|nil): <code>true</code> при успехе.</p>
+<pre><code class="language-lua">local ok, err, code = s3.removeBucketPolicy(&quot;minio.example.com:9000&quot;, &quot;ACCESS_KEY&quot;, &quot;SECRET_KEY&quot;, true, &quot;documents&quot;)
+if code ~= 0 then
+  print(err)
+else
+  print(&quot;удалено&quot;)
+end
+</code></pre>
+<h3 id="getbuckettagging">getBucketTagging</h3>
+<p>Возвращает теги бакета.</p>
+<pre><code class="language-lua">tags, err, code = s3.getBucketTagging(endpoint, accessKeyId, secretAccessKey, useSSL, bucket, options?)
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>Параметр</th>
+<th>Тип</th>
+<th>Описание</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>bucket</code></td>
+<td>string</td>
+<td>Имя бакета.</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Результат</strong> <code>tags</code> (table|nil): <code>{ключ = "значение"}</code>; пустая таблица, если тегов нет.</p>
+<pre><code class="language-lua">local tags, err, code = s3.getBucketTagging(&quot;minio.example.com:9000&quot;, &quot;ACCESS_KEY&quot;, &quot;SECRET_KEY&quot;, true, &quot;documents&quot;)
+if code ~= 0 then
+  print(err)
+else
+  for k, v in pairs(tags) do print(k, v) end
+end
+</code></pre>
+<h3 id="setbuckettagging">setBucketTagging</h3>
+<p>Заменяет все теги бакета.</p>
+<pre><code class="language-lua">ok, err, code = s3.setBucketTagging(endpoint, accessKeyId, secretAccessKey, useSSL, bucket, tags, options?)
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>Параметр</th>
+<th>Тип</th>
+<th>Описание</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>bucket</code></td>
+<td>string</td>
+<td>Имя бакета.</td>
+</tr>
+<tr>
+<td><code>tags</code></td>
+<td>table</td>
+<td><code>{ключ = "значение"}</code>.</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Результат</strong> <code>ok</code> (boolean|nil): <code>true</code> при успехе.</p>
+<pre><code class="language-lua">local ok, err, code = s3.setBucketTagging(&quot;minio.example.com:9000&quot;, &quot;ACCESS_KEY&quot;, &quot;SECRET_KEY&quot;, true, &quot;documents&quot;, {project = &quot;damu&quot;, owner = &quot;it&quot;})
+if code ~= 0 then
+  print(err)
+else
+  print(&quot;сохранено&quot;)
+end
+</code></pre>
+<h3 id="removebuckettagging">removeBucketTagging</h3>
+<p>Удаляет теги бакета.</p>
+<pre><code class="language-lua">ok, err, code = s3.removeBucketTagging(endpoint, accessKeyId, secretAccessKey, useSSL, bucket, options?)
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>Параметр</th>
+<th>Тип</th>
+<th>Описание</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>bucket</code></td>
+<td>string</td>
+<td>Имя бакета.</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Результат</strong> <code>ok</code> (boolean|nil): <code>true</code> при успехе.</p>
+<pre><code class="language-lua">local ok, err, code = s3.removeBucketTagging(&quot;minio.example.com:9000&quot;, &quot;ACCESS_KEY&quot;, &quot;SECRET_KEY&quot;, true, &quot;documents&quot;)
+if code ~= 0 then
+  print(err)
+else
+  print(&quot;удалено&quot;)
+end
+</code></pre>
+<h3 id="getbucketlifecycle">getBucketLifecycle</h3>
+<p>Возвращает правила жизненного цикла.</p>
+<pre><code class="language-lua">config, err, code = s3.getBucketLifecycle(endpoint, accessKeyId, secretAccessKey, useSSL, bucket, options?)
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>Параметр</th>
+<th>Тип</th>
+<th>Описание</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>bucket</code></td>
+<td>string</td>
+<td>Имя бакета.</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Результат</strong> <code>config</code> (table|nil): <code>{Rules = {...}}</code>; пустой список, если правил нет.</p>
+<pre><code class="language-lua">local config, err, code = s3.getBucketLifecycle(&quot;minio.example.com:9000&quot;, &quot;ACCESS_KEY&quot;, &quot;SECRET_KEY&quot;, true, &quot;documents&quot;)
+if code ~= 0 then
+  print(err)
+else
+  for _, r in ipairs(config.Rules) do print(r.ID, r.Status) end
+end
+</code></pre>
+<h3 id="setbucketlifecycle">setBucketLifecycle</h3>
+<p>Заменяет все правила жизненного цикла: автоудаление, перенос в другой класс хранения, очистка старых версий.</p>
+<pre><code class="language-lua">ok, err, code = s3.setBucketLifecycle(endpoint, accessKeyId, secretAccessKey, useSSL, bucket, config, options?)
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>Параметр</th>
+<th>Тип</th>
+<th>Описание</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>bucket</code></td>
+<td>string</td>
+<td>Имя бакета.</td>
+</tr>
+<tr>
+<td><code>config</code></td>
+<td>table</td>
+<td><code>{Rules = {...}}</code> или сразу список правил. Имена полей как в AWS: <code>ID</code>, <code>Status</code>, <code>Filter</code>, <code>Expiration</code>, <code>Transition</code>, <code>NoncurrentVersionExpiration</code>, <code>AbortIncompleteMultipartUpload</code>.</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Результат</strong> <code>ok</code> (boolean|nil): <code>true</code> при успехе.</p>
+<blockquote>
+<p>Чтобы изменить одно правило, прочитайте конфигурацию, поправьте её и сохраните целиком. Неизвестное поле — ошибка с кодом 1.</p>
+</blockquote>
+<pre><code class="language-lua">local ok, err, code = s3.setBucketLifecycle(&quot;minio.example.com:9000&quot;, &quot;ACCESS_KEY&quot;, &quot;SECRET_KEY&quot;, true, &quot;documents&quot;, {Rules = array({
+  {ID = &quot;tmp-7d&quot;, Status = &quot;Enabled&quot;, Filter = {Prefix = &quot;tmp/&quot;}, Expiration = {Days = 7}},
+  {ID = &quot;old-versions&quot;, Status = &quot;Enabled&quot;, NoncurrentVersionExpiration = {NoncurrentDays = 30}}
+})})
+if code ~= 0 then
+  print(err)
+else
+  print(&quot;сохранено&quot;)
+end
+</code></pre>
+<h3 id="removebucketlifecycle">removeBucketLifecycle</h3>
+<p>Удаляет все правила жизненного цикла.</p>
+<pre><code class="language-lua">ok, err, code = s3.removeBucketLifecycle(endpoint, accessKeyId, secretAccessKey, useSSL, bucket, options?)
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>Параметр</th>
+<th>Тип</th>
+<th>Описание</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>bucket</code></td>
+<td>string</td>
+<td>Имя бакета.</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Результат</strong> <code>ok</code> (boolean|nil): <code>true</code> при успехе.</p>
+<pre><code class="language-lua">local ok, err, code = s3.removeBucketLifecycle(&quot;minio.example.com:9000&quot;, &quot;ACCESS_KEY&quot;, &quot;SECRET_KEY&quot;, true, &quot;documents&quot;)
+if code ~= 0 then
+  print(err)
+else
+  print(&quot;удалено&quot;)
+end
+</code></pre>
+<h3 id="getbucketencryption">getBucketEncryption</h3>
+<p>Возвращает шифрование бакета по умолчанию.</p>
+<pre><code class="language-lua">encryption, err, code = s3.getBucketEncryption(endpoint, accessKeyId, secretAccessKey, useSSL, bucket, options?)
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>Параметр</th>
+<th>Тип</th>
+<th>Описание</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>bucket</code></td>
+<td>string</td>
+<td>Имя бакета.</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Результат</strong> <code>encryption</code> (table|nil): <code>{algorithm, kmsKeyId}</code>; пустая таблица, если не задано.</p>
+<pre><code class="language-lua">local encryption, err, code = s3.getBucketEncryption(&quot;minio.example.com:9000&quot;, &quot;ACCESS_KEY&quot;, &quot;SECRET_KEY&quot;, true, &quot;documents&quot;)
+if code ~= 0 then
+  print(err)
+else
+  print(encryption.algorithm)
+end
+</code></pre>
+<h3 id="setbucketencryption">setBucketEncryption</h3>
+<p>Задаёт шифрование бакета по умолчанию.</p>
+<pre><code class="language-lua">ok, err, code = s3.setBucketEncryption(endpoint, accessKeyId, secretAccessKey, useSSL, bucket, algorithm, options?)
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>Параметр</th>
+<th>Тип</th>
+<th>Описание</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>bucket</code></td>
+<td>string</td>
+<td>Имя бакета.</td>
+</tr>
+<tr>
+<td><code>algorithm</code></td>
+<td>string</td>
+<td><code>AES256</code> или <code>aws:kms</code>.</td>
+</tr>
+<tr>
+<td>опция <code>kmsKeyId</code></td>
+<td>string</td>
+<td>Ключ KMS для <code>aws:kms</code>.</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Результат</strong> <code>ok</code> (boolean|nil): <code>true</code> при успехе.</p>
+<pre><code class="language-lua">local ok, err, code = s3.setBucketEncryption(&quot;minio.example.com:9000&quot;, &quot;ACCESS_KEY&quot;, &quot;SECRET_KEY&quot;, true, &quot;documents&quot;, &quot;AES256&quot;)
+if code ~= 0 then
+  print(err)
+else
+  print(&quot;сохранено&quot;)
+end
+</code></pre>
+<h3 id="removebucketencryption">removeBucketEncryption</h3>
+<p>Убирает шифрование по умолчанию.</p>
+<pre><code class="language-lua">ok, err, code = s3.removeBucketEncryption(endpoint, accessKeyId, secretAccessKey, useSSL, bucket, options?)
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>Параметр</th>
+<th>Тип</th>
+<th>Описание</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>bucket</code></td>
+<td>string</td>
+<td>Имя бакета.</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Результат</strong> <code>ok</code> (boolean|nil): <code>true</code> при успехе.</p>
+<pre><code class="language-lua">local ok, err, code = s3.removeBucketEncryption(&quot;minio.example.com:9000&quot;, &quot;ACCESS_KEY&quot;, &quot;SECRET_KEY&quot;, true, &quot;documents&quot;)
+if code ~= 0 then
+  print(err)
+else
+  print(&quot;удалено&quot;)
+end
+</code></pre>
+<h3 id="getbucketcors">getBucketCors</h3>
+<p>Возвращает правила CORS.</p>
+<pre><code class="language-lua">rules, err, code = s3.getBucketCors(endpoint, accessKeyId, secretAccessKey, useSSL, bucket, options?)
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>Параметр</th>
+<th>Тип</th>
+<th>Описание</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>bucket</code></td>
+<td>string</td>
+<td>Имя бакета.</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Результат</strong> <code>rules</code> (table|nil): Список <code>{id, allowedOrigins, allowedMethods, allowedHeaders, exposeHeaders, maxAgeSeconds}</code>.</p>
+<pre><code class="language-lua">local rules, err, code = s3.getBucketCors(&quot;minio.example.com:9000&quot;, &quot;ACCESS_KEY&quot;, &quot;SECRET_KEY&quot;, true, &quot;documents&quot;)
+if code ~= 0 then
+  print(err)
+else
+  print(#rules)
+end
+</code></pre>
+<h3 id="setbucketcors">setBucketCors</h3>
+<p>Заменяет правила CORS. Нужны для загрузки и чтения из браузера по временным ссылкам.</p>
+<pre><code class="language-lua">ok, err, code = s3.setBucketCors(endpoint, accessKeyId, secretAccessKey, useSSL, bucket, rules, options?)
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>Параметр</th>
+<th>Тип</th>
+<th>Описание</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>bucket</code></td>
+<td>string</td>
+<td>Имя бакета.</td>
+</tr>
+<tr>
+<td><code>rules</code></td>
+<td>array</td>
+<td>Список правил; <code>allowedOrigins</code> и <code>allowedMethods</code> обязательны.</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Результат</strong> <code>ok</code> (boolean|nil): <code>true</code> при успехе.</p>
+<blockquote>
+<p>MinIO не поддерживает CORS на уровне бакета (ответ <code>[NotImplemented]</code>): там CORS задаётся настройкой сервера.</p>
+</blockquote>
+<pre><code class="language-lua">local ok, err, code = s3.setBucketCors(&quot;minio.example.com:9000&quot;, &quot;ACCESS_KEY&quot;, &quot;SECRET_KEY&quot;, true, &quot;documents&quot;, array({{
+  allowedOrigins = array({&quot;https://portal.example.com&quot;}),
+  allowedMethods = array({&quot;GET&quot;, &quot;PUT&quot;, &quot;POST&quot;}),
+  allowedHeaders = array({&quot;*&quot;}),
+  exposeHeaders = array({&quot;ETag&quot;}),
+  maxAgeSeconds = 3600
+}}))
+if code ~= 0 then
+  print(err)
+else
+  print(&quot;сохранено&quot;)
+end
+</code></pre>
+<h3 id="removebucketcors">removeBucketCors</h3>
+<p>Удаляет правила CORS.</p>
+<pre><code class="language-lua">ok, err, code = s3.removeBucketCors(endpoint, accessKeyId, secretAccessKey, useSSL, bucket, options?)
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>Параметр</th>
+<th>Тип</th>
+<th>Описание</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>bucket</code></td>
+<td>string</td>
+<td>Имя бакета.</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Результат</strong> <code>ok</code> (boolean|nil): <code>true</code> при успехе.</p>
+<pre><code class="language-lua">local ok, err, code = s3.removeBucketCors(&quot;minio.example.com:9000&quot;, &quot;ACCESS_KEY&quot;, &quot;SECRET_KEY&quot;, true, &quot;documents&quot;)
+if code ~= 0 then
+  print(err)
+else
+  print(&quot;удалено&quot;)
+end
+</code></pre>
+<h3 id="getbucketnotification">getBucketNotification</h3>
+<p>Возвращает правила уведомлений о событиях.</p>
+<pre><code class="language-lua">rules, err, code = s3.getBucketNotification(endpoint, accessKeyId, secretAccessKey, useSSL, bucket, options?)
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>Параметр</th>
+<th>Тип</th>
+<th>Описание</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>bucket</code></td>
+<td>string</td>
+<td>Имя бакета.</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Результат</strong> <code>rules</code> (table|nil): Список <code>{type, arn, id, events, prefix, suffix}</code>.</p>
+<pre><code class="language-lua">local rules, err, code = s3.getBucketNotification(&quot;minio.example.com:9000&quot;, &quot;ACCESS_KEY&quot;, &quot;SECRET_KEY&quot;, true, &quot;documents&quot;)
+if code ~= 0 then
+  print(err)
+else
+  for _, r in ipairs(rules) do print(r.type, r.arn) end
+end
+</code></pre>
+<h3 id="setbucketnotification">setBucketNotification</h3>
+<p>Заменяет правила уведомлений о событиях.</p>
+<pre><code class="language-lua">ok, err, code = s3.setBucketNotification(endpoint, accessKeyId, secretAccessKey, useSSL, bucket, rules, options?)
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>Параметр</th>
+<th>Тип</th>
+<th>Описание</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>bucket</code></td>
+<td>string</td>
+<td>Имя бакета.</td>
+</tr>
+<tr>
+<td><code>rules</code></td>
+<td>array</td>
+<td>Список правил. <code>type</code>: <code>queue</code> (по умолчанию), <code>topic</code>, <code>lambda</code>; <code>arn</code> и <code>events</code> обязательны.</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Результат</strong> <code>ok</code> (boolean|nil): <code>true</code> при успехе.</p>
+<blockquote>
+<p>Получатель должен быть заранее настроен на сервере S3. В MinIO ARN вида <code>arn:minio:sqs::1:webhook</code>.</p>
+</blockquote>
+<pre><code class="language-lua">local ok, err, code = s3.setBucketNotification(&quot;minio.example.com:9000&quot;, &quot;ACCESS_KEY&quot;, &quot;SECRET_KEY&quot;, true, &quot;documents&quot;, array({{
+  type = &quot;queue&quot;,
+  arn = &quot;arn:aws:sqs:us-east-1:123456789012:s3-events&quot;,
+  events = array({&quot;s3:ObjectCreated:*&quot;}),
+  prefix = &quot;inbox/&quot;,
+  suffix = &quot;.pdf&quot;
+}}))
+if code ~= 0 then
+  print(err)
+else
+  print(&quot;сохранено&quot;)
+end
+</code></pre>
+<h3 id="removebucketnotification">removeBucketNotification</h3>
+<p>Удаляет все правила уведомлений.</p>
+<pre><code class="language-lua">ok, err, code = s3.removeBucketNotification(endpoint, accessKeyId, secretAccessKey, useSSL, bucket, options?)
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>Параметр</th>
+<th>Тип</th>
+<th>Описание</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>bucket</code></td>
+<td>string</td>
+<td>Имя бакета.</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Результат</strong> <code>ok</code> (boolean|nil): <code>true</code> при успехе.</p>
+<pre><code class="language-lua">local ok, err, code = s3.removeBucketNotification(&quot;minio.example.com:9000&quot;, &quot;ACCESS_KEY&quot;, &quot;SECRET_KEY&quot;, true, &quot;documents&quot;)
+if code ~= 0 then
+  print(err)
+else
+  print(&quot;удалено&quot;)
+end
+</code></pre>
+<h3 id="getbucketreplication">getBucketReplication</h3>
+<p>Возвращает настройки репликации.</p>
+<pre><code class="language-lua">config, err, code = s3.getBucketReplication(endpoint, accessKeyId, secretAccessKey, useSSL, bucket, options?)
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>Параметр</th>
+<th>Тип</th>
+<th>Описание</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>bucket</code></td>
+<td>string</td>
+<td>Имя бакета.</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Результат</strong> <code>config</code> (table|nil): <code>{Role, Rules}</code>; пустой список правил, если репликации нет.</p>
+<pre><code class="language-lua">local config, err, code = s3.getBucketReplication(&quot;minio.example.com:9000&quot;, &quot;ACCESS_KEY&quot;, &quot;SECRET_KEY&quot;, true, &quot;documents&quot;)
+if code ~= 0 then
+  print(err)
+else
+  print(#config.Rules)
+end
+</code></pre>
+<h3 id="setbucketreplication">setBucketReplication</h3>
+<p>Задаёт репликацию в другой бакет.</p>
+<pre><code class="language-lua">ok, err, code = s3.setBucketReplication(endpoint, accessKeyId, secretAccessKey, useSSL, bucket, config, options?)
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>Параметр</th>
+<th>Тип</th>
+<th>Описание</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>bucket</code></td>
+<td>string</td>
+<td>Имя бакета.</td>
+</tr>
+<tr>
+<td><code>config</code></td>
+<td>table</td>
+<td><code>{Role, Rules}</code>, имена полей как в AWS.</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Результат</strong> <code>ok</code> (boolean|nil): <code>true</code> при успехе.</p>
+<blockquote>
+<p>На обоих бакетах должно быть включено версионирование.</p>
+</blockquote>
+<pre><code class="language-lua">local ok, err, code = s3.setBucketReplication(&quot;minio.example.com:9000&quot;, &quot;ACCESS_KEY&quot;, &quot;SECRET_KEY&quot;, true, &quot;documents&quot;, {
+  Role = &quot;arn:aws:iam::123456789012:role/replication&quot;,
+  Rules = array({{
+    ID = &quot;to-archive&quot;, Status = &quot;Enabled&quot;, Priority = 1,
+    DeleteMarkerReplication = {Status = &quot;Disabled&quot;},
+    Filter = {Prefix = &quot;2026/&quot;},
+    Destination = {Bucket = &quot;arn:aws:s3:::archive&quot;}
+  }})
+})
+if code ~= 0 then
+  print(err)
+else
+  print(&quot;сохранено&quot;)
+end
+</code></pre>
+<h3 id="removebucketreplication">removeBucketReplication</h3>
+<p>Удаляет репликацию.</p>
+<pre><code class="language-lua">ok, err, code = s3.removeBucketReplication(endpoint, accessKeyId, secretAccessKey, useSSL, bucket, options?)
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>Параметр</th>
+<th>Тип</th>
+<th>Описание</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>bucket</code></td>
+<td>string</td>
+<td>Имя бакета.</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Результат</strong> <code>ok</code> (boolean|nil): <code>true</code> при успехе.</p>
+<pre><code class="language-lua">local ok, err, code = s3.removeBucketReplication(&quot;minio.example.com:9000&quot;, &quot;ACCESS_KEY&quot;, &quot;SECRET_KEY&quot;, true, &quot;documents&quot;)
+if code ~= 0 then
+  print(err)
+else
+  print(&quot;удалено&quot;)
+end
+</code></pre>
+<h3 id="getbucketobjectlock">getBucketObjectLock</h3>
+<p>Возвращает настройки Object Lock.</p>
+<pre><code class="language-lua">lock, err, code = s3.getBucketObjectLock(endpoint, accessKeyId, secretAccessKey, useSSL, bucket, options?)
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>Параметр</th>
+<th>Тип</th>
+<th>Описание</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>bucket</code></td>
+<td>string</td>
+<td>Имя бакета.</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Результат</strong> <code>lock</code> (table|nil): <code>{enabled, mode, validity, unit}</code>; срок есть, только если задан.</p>
+<pre><code class="language-lua">local lock, err, code = s3.getBucketObjectLock(&quot;minio.example.com:9000&quot;, &quot;ACCESS_KEY&quot;, &quot;SECRET_KEY&quot;, true, &quot;locked&quot;)
+if code ~= 0 then
+  print(err)
+else
+  print(lock.enabled, lock.mode, lock.validity, lock.unit)
+end
+</code></pre>
+<h3 id="setbucketobjectlock">setBucketObjectLock</h3>
+<p>Задаёт срок хранения для новых объектов. Без <code>mode</code> убирает его.</p>
+<pre><code class="language-lua">ok, err, code = s3.setBucketObjectLock(endpoint, accessKeyId, secretAccessKey, useSSL, bucket, mode, validity, unit, options?)
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>Параметр</th>
+<th>Тип</th>
+<th>Описание</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>bucket</code></td>
+<td>string</td>
+<td>Имя бакета.</td>
+</tr>
+<tr>
+<td><code>mode</code></td>
+<td>string|nil</td>
+<td><code>GOVERNANCE</code> или <code>COMPLIANCE</code>.</td>
+</tr>
+<tr>
+<td><code>validity</code></td>
+<td>integer|nil</td>
+<td>Срок.</td>
+</tr>
+<tr>
+<td><code>unit</code></td>
+<td>string|nil</td>
+<td><code>DAYS</code> или <code>YEARS</code>.</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Результат</strong> <code>ok</code> (boolean|nil): <code>true</code> при успехе.</p>
+<blockquote>
+<p>Объект в режиме <code>COMPLIANCE</code> нельзя удалить до конца срока никому, включая администратора.</p>
+</blockquote>
+<pre><code class="language-lua">local ok, err, code = s3.setBucketObjectLock(&quot;minio.example.com:9000&quot;, &quot;ACCESS_KEY&quot;, &quot;SECRET_KEY&quot;, true, &quot;locked&quot;, &quot;GOVERNANCE&quot;, 30, &quot;DAYS&quot;)
+if code ~= 0 then
+  print(err)
+else
+  print(&quot;сохранено&quot;)
+end
+</code></pre>
+<h2 id="справочник-объекты">Справочник: объекты</h2>
+<h3 id="listobjectspage">listObjectsPage</h3>
+<p>Возвращает одну страницу списка: файлы, папки и токен следующей страницы.</p>
+<pre><code class="language-lua">page, err, code = s3.listObjectsPage(endpoint, accessKeyId, secretAccessKey, useSSL, bucket, prefix, options?)
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>Параметр</th>
+<th>Тип</th>
+<th>Описание</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>bucket</code></td>
+<td>string</td>
+<td>Имя бакета.</td>
+</tr>
+<tr>
+<td><code>prefix</code></td>
+<td>string|nil</td>
+<td>Начало ключа. <code>""</code> или <code>nil</code> — весь бакет.</td>
+</tr>
+<tr>
+<td>опция <code>recursive</code></td>
+<td>boolean</td>
+<td><code>true</code> — все файлы подряд, без разбивки на папки.</td>
+</tr>
+<tr>
+<td>опция <code>maxKeys</code></td>
+<td>integer</td>
+<td>Размер страницы, 1–1000. По умолчанию 1000.</td>
+</tr>
+<tr>
+<td>опция <code>token</code></td>
+<td>string</td>
+<td><code>nextToken</code> предыдущей страницы.</td>
+</tr>
+<tr>
+<td>опция <code>startAfter</code></td>
+<td>string</td>
+<td>Начать после этого ключа.</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Результат</strong> <code>page</code> (table|nil): <code>{objects, prefixes, isTruncated, nextToken}</code>. <code>objects</code> — <code>{name, size, eTag, lastModified, storageClass, owner}</code>, <code>prefixes</code> — папки.</p>
+<blockquote>
+<p>Для интерфейса используйте эту функцию, а не <code>listObjects</code>.</p>
+</blockquote>
+<pre><code class="language-lua">local page, err, code = s3.listObjectsPage(&quot;minio.example.com:9000&quot;, &quot;ACCESS_KEY&quot;, &quot;SECRET_KEY&quot;, true, &quot;documents&quot;, &quot;2026/&quot;, {maxKeys = 50})
+if code ~= 0 then
+  print(err)
+else
+  for _, p in ipairs(page.prefixes) do print(&quot;папка&quot;, p) end
+  for _, o in ipairs(page.objects) do print(o.name, o.size) end
+end
+</code></pre>
+<h3 id="listobjects">listObjects</h3>
+<p>Возвращает весь список объектов сразу.</p>
+<pre><code class="language-lua">objects, err, code = s3.listObjects(endpoint, accessKeyId, secretAccessKey, useSSL, bucket, prefix, recursive, options?)
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>Параметр</th>
+<th>Тип</th>
+<th>Описание</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>bucket</code></td>
+<td>string</td>
+<td>Имя бакета.</td>
+</tr>
+<tr>
+<td><code>prefix</code></td>
+<td>string|nil</td>
+<td>Начало ключа. <code>""</code> или <code>nil</code> — весь бакет.</td>
+</tr>
+<tr>
+<td><code>recursive</code></td>
+<td>boolean|nil</td>
+<td><code>true</code> — с вложенными папками. Иначе папки приходят как элементы с ключом на <code>/</code>.</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Результат</strong> <code>objects</code> (table|nil): Список <code>{name, size, eTag, lastModified, storageClass, owner}</code>.</p>
+<blockquote>
+<p>На больших бакетах занимает много памяти и времени.</p>
+</blockquote>
+<pre><code class="language-lua">local objects, err, code = s3.listObjects(&quot;minio.example.com:9000&quot;, &quot;ACCESS_KEY&quot;, &quot;SECRET_KEY&quot;, true, &quot;documents&quot;, &quot;2026/&quot;, true)
+if code ~= 0 then
+  print(err)
+else
+  print(#objects)
+end
+</code></pre>
+<h3 id="listobjectversions">listObjectVersions</h3>
+<p>Возвращает версии объектов и маркеры удаления, новые первыми.</p>
+<pre><code class="language-lua">list, err, code = s3.listObjectVersions(endpoint, accessKeyId, secretAccessKey, useSSL, bucket, prefix, options?)
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>Параметр</th>
+<th>Тип</th>
+<th>Описание</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>bucket</code></td>
+<td>string</td>
+<td>Имя бакета.</td>
+</tr>
+<tr>
+<td><code>prefix</code></td>
+<td>string|nil</td>
+<td>Начало ключа. <code>""</code> или <code>nil</code> — весь бакет.</td>
+</tr>
+<tr>
+<td>опция <code>exact</code></td>
+<td>boolean</td>
+<td>Только объект с ключом ровно <code>prefix</code>.</td>
+</tr>
+<tr>
+<td>опция <code>limit</code></td>
+<td>integer</td>
+<td>Не больше стольких записей. По умолчанию 1000.</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Результат</strong> <code>list</code> (table|nil): <code>{versions, isTruncated}</code>. <code>versions</code> — <code>{name, versionId, isLatest, isDeleteMarker, size, lastModified, …}</code>.</p>
+<pre><code class="language-lua">local list, err, code = s3.listObjectVersions(&quot;minio.example.com:9000&quot;, &quot;ACCESS_KEY&quot;, &quot;SECRET_KEY&quot;, true, &quot;documents&quot;, &quot;2026/report.pdf&quot;, {exact = true})
+if code ~= 0 then
+  print(err)
+else
+  for _, v in ipairs(list.versions) do print(v.versionId, v.isLatest, v.isDeleteMarker) end
+end
+</code></pre>
+<h3 id="statobject">statObject</h3>
+<p>Возвращает свойства объекта без загрузки содержимого.</p>
+<pre><code class="language-lua">stat, err, code = s3.statObject(endpoint, accessKeyId, secretAccessKey, useSSL, bucket, object, options?)
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>Параметр</th>
+<th>Тип</th>
+<th>Описание</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>bucket</code></td>
+<td>string</td>
+<td>Имя бакета.</td>
+</tr>
+<tr>
+<td><code>object</code></td>
+<td>string</td>
+<td>Ключ объекта (путь внутри бакета).</td>
+</tr>
+<tr>
+<td>опция <code>versionId</code></td>
+<td>string</td>
+<td>Версия объекта. По умолчанию текущая.</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Результат</strong> <code>stat</code> (table|nil): <code>{name, size, eTag, contentType, lastModified, metadata, headers, tagCount, versionId, storageClass, …}</code>.</p>
+<blockquote>
+<p>Объекта нет — <code>code = 3</code> и <code>[NoSuchKey]</code> в тексте ошибки. Ключи <code>metadata</code> приходят с заглавной буквы: <code>author</code> → <code>Author</code>.</p>
+</blockquote>
+<pre><code class="language-lua">local stat, err, code = s3.statObject(&quot;minio.example.com:9000&quot;, &quot;ACCESS_KEY&quot;, &quot;SECRET_KEY&quot;, true, &quot;documents&quot;, &quot;2026/report.pdf&quot;)
+if code ~= 0 then
+  print(err)
+else
+  print(stat.size, stat.contentType, stat.lastModified)
+end
+</code></pre>
+<h3 id="putobject">putObject</h3>
+<p>Загружает содержимое из строки Lua.</p>
+<pre><code class="language-lua">info, err, code = s3.putObject(endpoint, accessKeyId, secretAccessKey, useSSL, bucket, object, data, options?)
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>Параметр</th>
+<th>Тип</th>
+<th>Описание</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>bucket</code></td>
+<td>string</td>
+<td>Имя бакета.</td>
+</tr>
+<tr>
+<td><code>object</code></td>
+<td>string</td>
+<td>Ключ объекта (путь внутри бакета).</td>
+</tr>
+<tr>
+<td><code>data</code></td>
+<td>string</td>
+<td>Содержимое, в том числе двоичное. <code>""</code> создаёт пустой объект.</td>
+</tr>
+<tr>
+<td>опция <code>contentType</code></td>
+<td>string</td>
+<td>MIME-тип. По умолчанию определяется по расширению ключа.</td>
+</tr>
+<tr>
+<td>опция <code>metadata</code></td>
+<td>table</td>
+<td>Свои метаданные <code>{ключ = "значение"}</code>.</td>
+</tr>
+<tr>
+<td>опция <code>tags</code></td>
+<td>table</td>
+<td>Теги <code>{ключ = "значение"}</code>, до 10.</td>
+</tr>
+<tr>
+<td>опция <code>cacheControl</code>, <code>contentDisposition</code>, <code>contentEncoding</code>, <code>contentLanguage</code></td>
+<td>string</td>
+<td>Одноимённые HTTP-заголовки объекта.</td>
+</tr>
+<tr>
+<td>опция <code>storageClass</code></td>
+<td>string</td>
+<td>Класс хранения: <code>STANDARD</code>, <code>STANDARD_IA</code>, <code>GLACIER</code> …</td>
+</tr>
+<tr>
+<td>опция <code>encryption</code></td>
+<td>string</td>
+<td><code>AES256</code> или <code>aws:kms</code>.</td>
+</tr>
+<tr>
+<td>опция <code>kmsKeyId</code></td>
+<td>string</td>
+<td>Ключ KMS для <code>aws:kms</code>.</td>
+</tr>
+<tr>
+<td>опция <code>retentionMode</code>, <code>retainUntil</code></td>
+<td>string</td>
+<td>Срок хранения: <code>GOVERNANCE</code>/<code>COMPLIANCE</code> и дата. Только вместе.</td>
+</tr>
+<tr>
+<td>опция <code>legalHold</code></td>
+<td>boolean</td>
+<td>Включить юридическую блокировку.</td>
+</tr>
+<tr>
+<td>опция <code>partSize</code></td>
+<td>integer</td>
+<td>Размер части при загрузке частями, байт, не меньше 5242880.</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Результат</strong> <code>info</code> (table|nil): <code>{bucket, name, size, eTag, versionId, lastModified}</code>.</p>
+<blockquote>
+<p>Папка в S3 — это пустой объект с ключом на <code>/</code>: <code>putObject(…, "2026/new/", "")</code>.</p>
+</blockquote>
+<pre><code class="language-lua">local info, err, code = s3.putObject(&quot;minio.example.com:9000&quot;, &quot;ACCESS_KEY&quot;, &quot;SECRET_KEY&quot;, true, &quot;documents&quot;, &quot;2026/note.txt&quot;, &quot;текст&quot;, {metadata = {author = &quot;aruzhan&quot;}, tags = {type = &quot;note&quot;}})
+if code ~= 0 then
+  print(err)
+else
+  print(info.name, info.size)
+end
+</code></pre>
+<h3 id="uploadobject">uploadObject</h3>
+<p>Загружает локальный файл с метаданными, тегами и заголовками. Большие файлы идут частями.</p>
+<pre><code class="language-lua">info, err, code = s3.uploadObject(endpoint, accessKeyId, secretAccessKey, useSSL, bucket, object, filePath, options?)
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>Параметр</th>
+<th>Тип</th>
+<th>Описание</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>bucket</code></td>
+<td>string</td>
+<td>Имя бакета.</td>
+</tr>
+<tr>
+<td><code>object</code></td>
+<td>string</td>
+<td>Ключ объекта (путь внутри бакета).</td>
+</tr>
+<tr>
+<td><code>filePath</code></td>
+<td>string</td>
+<td>Путь к файлу на сервере.</td>
+</tr>
+<tr>
+<td>опция <code>contentType</code></td>
+<td>string</td>
+<td>MIME-тип. По умолчанию определяется по расширению ключа.</td>
+</tr>
+<tr>
+<td>опция <code>metadata</code></td>
+<td>table</td>
+<td>Свои метаданные <code>{ключ = "значение"}</code>.</td>
+</tr>
+<tr>
+<td>опция <code>tags</code></td>
+<td>table</td>
+<td>Теги <code>{ключ = "значение"}</code>, до 10.</td>
+</tr>
+<tr>
+<td>опция <code>cacheControl</code>, <code>contentDisposition</code>, <code>contentEncoding</code>, <code>contentLanguage</code></td>
+<td>string</td>
+<td>Одноимённые HTTP-заголовки объекта.</td>
+</tr>
+<tr>
+<td>опция <code>storageClass</code></td>
+<td>string</td>
+<td>Класс хранения: <code>STANDARD</code>, <code>STANDARD_IA</code>, <code>GLACIER</code> …</td>
+</tr>
+<tr>
+<td>опция <code>encryption</code></td>
+<td>string</td>
+<td><code>AES256</code> или <code>aws:kms</code>.</td>
+</tr>
+<tr>
+<td>опция <code>kmsKeyId</code></td>
+<td>string</td>
+<td>Ключ KMS для <code>aws:kms</code>.</td>
+</tr>
+<tr>
+<td>опция <code>retentionMode</code>, <code>retainUntil</code></td>
+<td>string</td>
+<td>Срок хранения: <code>GOVERNANCE</code>/<code>COMPLIANCE</code> и дата. Только вместе.</td>
+</tr>
+<tr>
+<td>опция <code>legalHold</code></td>
+<td>boolean</td>
+<td>Включить юридическую блокировку.</td>
+</tr>
+<tr>
+<td>опция <code>partSize</code></td>
+<td>integer</td>
+<td>Размер части при загрузке частями, байт, не меньше 5242880.</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Результат</strong> <code>info</code> (table|nil): <code>{bucket, name, size, eTag, versionId, lastModified}</code>.</p>
+<pre><code class="language-lua">local info, err, code = s3.uploadObject(&quot;minio.example.com:9000&quot;, &quot;ACCESS_KEY&quot;, &quot;SECRET_KEY&quot;, true, &quot;documents&quot;, &quot;2026/report.pdf&quot;, &quot;/tmp/report.pdf&quot;, {contentType = &quot;application/pdf&quot;})
+if code ~= 0 then
+  print(err)
+else
+  print(info.name, info.size)
+end
+</code></pre>
+<h3 id="downloadobject">downloadObject</h3>
+<p>Сохраняет объект в файл на сервере, не загружая его в память Lua.</p>
+<pre><code class="language-lua">ok, err, code = s3.downloadObject(endpoint, accessKeyId, secretAccessKey, useSSL, bucket, object, filePath, options?)
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>Параметр</th>
+<th>Тип</th>
+<th>Описание</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>bucket</code></td>
+<td>string</td>
+<td>Имя бакета.</td>
+</tr>
+<tr>
+<td><code>object</code></td>
+<td>string</td>
+<td>Ключ объекта (путь внутри бакета).</td>
+</tr>
+<tr>
+<td><code>filePath</code></td>
+<td>string</td>
+<td>Куда сохранить. Недостающие папки создаются.</td>
+</tr>
+<tr>
+<td>опция <code>versionId</code></td>
+<td>string</td>
+<td>Версия объекта. По умолчанию текущая.</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Результат</strong> <code>ok</code> (boolean|nil): <code>true</code> при успехе.</p>
+<pre><code class="language-lua">local ok, err, code = s3.downloadObject(&quot;minio.example.com:9000&quot;, &quot;ACCESS_KEY&quot;, &quot;SECRET_KEY&quot;, true, &quot;documents&quot;, &quot;2026/report.pdf&quot;, &quot;/tmp/s3/report.pdf&quot;)
+if code ~= 0 then
+  print(err)
+else
+  print(&quot;сохранено&quot;)
+end
+</code></pre>
+<h3 id="getobject">getObject</h3>
+<p>Читает объект целиком в строку Lua.</p>
+<pre><code class="language-lua">data, err, code = s3.getObject(endpoint, accessKeyId, secretAccessKey, useSSL, bucket, object, options?)
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>Параметр</th>
+<th>Тип</th>
+<th>Описание</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>bucket</code></td>
+<td>string</td>
+<td>Имя бакета.</td>
+</tr>
+<tr>
+<td><code>object</code></td>
+<td>string</td>
+<td>Ключ объекта (путь внутри бакета).</td>
+</tr>
+<tr>
+<td>опция <code>versionId</code></td>
+<td>string</td>
+<td>Версия объекта. По умолчанию текущая.</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Результат</strong> <code>data</code> (string|nil): Содержимое объекта.</p>
+<blockquote>
+<p>Большие файлы сохраняйте через <code>downloadObject</code>: здесь содержимое целиком попадает в память.</p>
+</blockquote>
+<pre><code class="language-lua">local data, err, code = s3.getObject(&quot;minio.example.com:9000&quot;, &quot;ACCESS_KEY&quot;, &quot;SECRET_KEY&quot;, true, &quot;documents&quot;, &quot;2026/report.pdf&quot;)
+if code ~= 0 then
+  print(err)
+else
+  print(#data)
+end
+</code></pre>
+<h3 id="getobjectrange">getObjectRange</h3>
+<p>Читает часть объекта.</p>
+<pre><code class="language-lua">data, err, code = s3.getObjectRange(endpoint, accessKeyId, secretAccessKey, useSSL, bucket, object, offset, length, options?)
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>Параметр</th>
+<th>Тип</th>
+<th>Описание</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>bucket</code></td>
+<td>string</td>
+<td>Имя бакета.</td>
+</tr>
+<tr>
+<td><code>object</code></td>
+<td>string</td>
+<td>Ключ объекта (путь внутри бакета).</td>
+</tr>
+<tr>
+<td><code>offset</code></td>
+<td>integer</td>
+<td>Смещение от начала, байт.</td>
+</tr>
+<tr>
+<td><code>length</code></td>
+<td>integer</td>
+<td>Сколько байт прочитать.</td>
+</tr>
+<tr>
+<td>опция <code>versionId</code></td>
+<td>string</td>
+<td>Версия объекта. По умолчанию текущая.</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Результат</strong> <code>data</code> (string|nil): Прочитанные байты; короче <code>length</code>, если объект закончился.</p>
+<pre><code class="language-lua">local data, err, code = s3.getObjectRange(&quot;minio.example.com:9000&quot;, &quot;ACCESS_KEY&quot;, &quot;SECRET_KEY&quot;, true, &quot;documents&quot;, &quot;2026/note.txt&quot;, 0, 4)
+if code ~= 0 then
+  print(err)
+else
+  print(#data)
+end
+</code></pre>
+<h3 id="copyobject">copyObject</h3>
+<p>Копирует объект на стороне S3, в том числе между бакетами. Объекты больше 5 ГиБ копируются частями.</p>
+<pre><code class="language-lua">info, err, code = s3.copyObject(endpoint, accessKeyId, secretAccessKey, useSSL, srcBucket, srcObject, dstBucket, dstObject, options?)
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>Параметр</th>
+<th>Тип</th>
+<th>Описание</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>srcBucket</code></td>
+<td>string</td>
+<td>Бакет источника.</td>
+</tr>
+<tr>
+<td><code>srcObject</code></td>
+<td>string</td>
+<td>Ключ источника.</td>
+</tr>
+<tr>
+<td><code>dstBucket</code></td>
+<td>string</td>
+<td>Бакет назначения.</td>
+</tr>
+<tr>
+<td><code>dstObject</code></td>
+<td>string</td>
+<td>Ключ назначения.</td>
+</tr>
+<tr>
+<td>опция <code>versionId</code></td>
+<td>string</td>
+<td>Версия источника.</td>
+</tr>
+<tr>
+<td>опция <code>metadata</code></td>
+<td>table</td>
+<td>Новые метаданные вместо исходных.</td>
+</tr>
+<tr>
+<td>опция <code>contentType</code></td>
+<td>string</td>
+<td>Новый MIME-тип.</td>
+</tr>
+<tr>
+<td>опция <code>tags</code></td>
+<td>table</td>
+<td>Новые теги вместо исходных.</td>
+</tr>
+<tr>
+<td>опция <code>storageClass</code></td>
+<td>string</td>
+<td>Новый класс хранения.</td>
+</tr>
+<tr>
+<td>опция <code>encryption</code>, <code>kmsKeyId</code></td>
+<td>string</td>
+<td>Шифрование копии.</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Результат</strong> <code>info</code> (table|nil): <code>{bucket, name, size, eTag, versionId, lastModified}</code>.</p>
+<blockquote>
+<p>Копия поверх себя с <code>contentType</code> или <code>metadata</code> меняет свойства объекта. Копия с <code>versionId</code> поверх себя восстанавливает старую версию.</p>
+</blockquote>
+<pre><code class="language-lua">local info, err, code = s3.copyObject(&quot;minio.example.com:9000&quot;, &quot;ACCESS_KEY&quot;, &quot;SECRET_KEY&quot;, true, &quot;documents&quot;, &quot;2026/report.pdf&quot;, &quot;archive&quot;, &quot;2026/report.pdf&quot;)
+if code ~= 0 then
+  print(err)
+else
+  print(info.bucket, info.name)
+end
+</code></pre>
+<h3 id="moveobject">moveObject</h3>
+<p>Переносит или переименовывает объект: копирует и удаляет источник.</p>
+<pre><code class="language-lua">info, err, code = s3.moveObject(endpoint, accessKeyId, secretAccessKey, useSSL, srcBucket, srcObject, dstBucket, dstObject, options?)
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>Параметр</th>
+<th>Тип</th>
+<th>Описание</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>srcBucket</code></td>
+<td>string</td>
+<td>Бакет источника.</td>
+</tr>
+<tr>
+<td><code>srcObject</code></td>
+<td>string</td>
+<td>Ключ источника.</td>
+</tr>
+<tr>
+<td><code>dstBucket</code></td>
+<td>string</td>
+<td>Бакет назначения.</td>
+</tr>
+<tr>
+<td><code>dstObject</code></td>
+<td>string</td>
+<td>Ключ назначения.</td>
+</tr>
+<tr>
+<td>опция <code>metadata</code></td>
+<td>table</td>
+<td>Новые метаданные вместо исходных.</td>
+</tr>
+<tr>
+<td>опция <code>contentType</code></td>
+<td>string</td>
+<td>Новый MIME-тип.</td>
+</tr>
+<tr>
+<td>опция <code>tags</code></td>
+<td>table</td>
+<td>Новые теги вместо исходных.</td>
+</tr>
+<tr>
+<td>опция <code>storageClass</code></td>
+<td>string</td>
+<td>Новый класс хранения.</td>
+</tr>
+<tr>
+<td>опция <code>encryption</code>, <code>kmsKeyId</code></td>
+<td>string</td>
+<td>Шифрование копии.</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Результат</strong> <code>info</code> (table|nil): <code>{bucket, name, size, eTag, versionId, lastModified}</code>.</p>
+<blockquote>
+<p>Существующий объект назначения перезаписывается. Если копия создана, а источник удалить не удалось, вернётся ошибка с этим текстом.</p>
+</blockquote>
+<pre><code class="language-lua">local info, err, code = s3.moveObject(&quot;minio.example.com:9000&quot;, &quot;ACCESS_KEY&quot;, &quot;SECRET_KEY&quot;, true, &quot;documents&quot;, &quot;2026/note.txt&quot;, &quot;documents&quot;, &quot;2026/readme.txt&quot;)
+if code ~= 0 then
+  print(err)
+else
+  print(info.name)
+end
+</code></pre>
+<h3 id="removeobject">removeObject</h3>
+<p>Удаляет объект или его версию.</p>
+<pre><code class="language-lua">ok, err, code = s3.removeObject(endpoint, accessKeyId, secretAccessKey, useSSL, bucket, object, options?)
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>Параметр</th>
+<th>Тип</th>
+<th>Описание</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>bucket</code></td>
+<td>string</td>
+<td>Имя бакета.</td>
+</tr>
+<tr>
+<td><code>object</code></td>
+<td>string</td>
+<td>Ключ объекта (путь внутри бакета).</td>
+</tr>
+<tr>
+<td>опция <code>versionId</code></td>
+<td>string</td>
+<td>Версия объекта. По умолчанию текущая.</td>
+</tr>
+<tr>
+<td>опция <code>governanceBypass</code></td>
+<td>boolean</td>
+<td>Обойти срок хранения <code>GOVERNANCE</code>.</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Результат</strong> <code>ok</code> (boolean|nil): <code>true</code> при успехе.</p>
+<blockquote>
+<p>Удаление несуществующего объекта — успех. В бакете с версиями без <code>versionId</code> ставится маркер удаления, данные остаются.</p>
+</blockquote>
+<pre><code class="language-lua">local ok, err, code = s3.removeObject(&quot;minio.example.com:9000&quot;, &quot;ACCESS_KEY&quot;, &quot;SECRET_KEY&quot;, true, &quot;documents&quot;, &quot;2026/readme.txt&quot;)
+if code ~= 0 then
+  print(err)
+else
+  print(&quot;удалён&quot;)
+end
+</code></pre>
+<h3 id="removeobjects">removeObjects</h3>
+<p>Удаляет список объектов, по 1000 за запрос.</p>
+<pre><code class="language-lua">result, err, code = s3.removeObjects(endpoint, accessKeyId, secretAccessKey, useSSL, bucket, objects, options?)
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>Параметр</th>
+<th>Тип</th>
+<th>Описание</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>bucket</code></td>
+<td>string</td>
+<td>Имя бакета.</td>
+</tr>
+<tr>
+<td><code>objects</code></td>
+<td>array</td>
+<td>Ключи или <code>{name = "…", versionId = "…"}</code>.</td>
+</tr>
+<tr>
+<td>опция <code>governanceBypass</code></td>
+<td>boolean</td>
+<td>Обойти срок хранения <code>GOVERNANCE</code>.</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Результат</strong> <code>result</code> (table|nil): <code>{removed, errors}</code>. <code>errors</code> — <code>{name, versionId, code, error}</code>.</p>
+<blockquote>
+<p><code>code = 0</code> не значит, что удалено всё: проверяйте <code>#result.errors</code>.</p>
+</blockquote>
+<pre><code class="language-lua">local result, err, code = s3.removeObjects(&quot;minio.example.com:9000&quot;, &quot;ACCESS_KEY&quot;, &quot;SECRET_KEY&quot;, true, &quot;documents&quot;, array({&quot;tmp/1.txt&quot;, &quot;tmp/2.txt&quot;}))
+if code ~= 0 then
+  print(err)
+else
+  print(result.removed, #result.errors)
+end
+</code></pre>
+<h3 id="removeprefix">removePrefix</h3>
+<p>Удаляет все объекты, ключ которых начинается с <code>prefix</code> (удаление папки).</p>
+<pre><code class="language-lua">result, err, code = s3.removePrefix(endpoint, accessKeyId, secretAccessKey, useSSL, bucket, prefix, options?)
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>Параметр</th>
+<th>Тип</th>
+<th>Описание</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>bucket</code></td>
+<td>string</td>
+<td>Имя бакета.</td>
+</tr>
+<tr>
+<td><code>prefix</code></td>
+<td>string</td>
+<td>Начало ключа. Пустая строка запрещена.</td>
+</tr>
+<tr>
+<td>опция <code>versions</code></td>
+<td>boolean</td>
+<td>Удалить все версии и маркеры.</td>
+</tr>
+<tr>
+<td>опция <code>governanceBypass</code></td>
+<td>boolean</td>
+<td>Обойти срок хранения <code>GOVERNANCE</code>.</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Результат</strong> <code>result</code> (table|nil): <code>{removed, errors}</code>.</p>
+<blockquote>
+<p>Заканчивайте папку на <code>/</code>: <code>"2026"</code> удалит и <code>2026/…</code>, и <code>2026-old/…</code>.</p>
+</blockquote>
+<pre><code class="language-lua">local result, err, code = s3.removePrefix(&quot;minio.example.com:9000&quot;, &quot;ACCESS_KEY&quot;, &quot;SECRET_KEY&quot;, true, &quot;documents&quot;, &quot;tmp/&quot;)
+if code ~= 0 then
+  print(err)
+else
+  print(result.removed, #result.errors)
+end
+</code></pre>
+<h2 id="справочник-теги-права-и-блокировка-объекта">Справочник: теги, права и блокировка объекта</h2>
+<h3 id="getobjecttagging">getObjectTagging</h3>
+<p>Возвращает теги объекта.</p>
+<pre><code class="language-lua">tags, err, code = s3.getObjectTagging(endpoint, accessKeyId, secretAccessKey, useSSL, bucket, object, options?)
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>Параметр</th>
+<th>Тип</th>
+<th>Описание</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>bucket</code></td>
+<td>string</td>
+<td>Имя бакета.</td>
+</tr>
+<tr>
+<td><code>object</code></td>
+<td>string</td>
+<td>Ключ объекта (путь внутри бакета).</td>
+</tr>
+<tr>
+<td>опция <code>versionId</code></td>
+<td>string</td>
+<td>Версия объекта. По умолчанию текущая.</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Результат</strong> <code>tags</code> (table|nil): <code>{ключ = "значение"}</code>; пустая таблица, если тегов нет.</p>
+<pre><code class="language-lua">local tags, err, code = s3.getObjectTagging(&quot;minio.example.com:9000&quot;, &quot;ACCESS_KEY&quot;, &quot;SECRET_KEY&quot;, true, &quot;documents&quot;, &quot;2026/report.pdf&quot;)
+if code ~= 0 then
+  print(err)
+else
+  for k, v in pairs(tags) do print(k, v) end
+end
+</code></pre>
+<h3 id="setobjecttagging">setObjectTagging</h3>
+<p>Заменяет все теги объекта.</p>
+<pre><code class="language-lua">ok, err, code = s3.setObjectTagging(endpoint, accessKeyId, secretAccessKey, useSSL, bucket, object, tags, options?)
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>Параметр</th>
+<th>Тип</th>
+<th>Описание</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>bucket</code></td>
+<td>string</td>
+<td>Имя бакета.</td>
+</tr>
+<tr>
+<td><code>object</code></td>
+<td>string</td>
+<td>Ключ объекта (путь внутри бакета).</td>
+</tr>
+<tr>
+<td><code>tags</code></td>
+<td>table</td>
+<td><code>{ключ = "значение"}</code>, до 10.</td>
+</tr>
+<tr>
+<td>опция <code>versionId</code></td>
+<td>string</td>
+<td>Версия объекта. По умолчанию текущая.</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Результат</strong> <code>ok</code> (boolean|nil): <code>true</code> при успехе.</p>
+<blockquote>
+<p>В тегах допустимы латинские буквы, цифры, пробел и <code>+ - = . _ : / @</code>. Кириллица — ошибка с кодом 1.</p>
+</blockquote>
+<pre><code class="language-lua">local ok, err, code = s3.setObjectTagging(&quot;minio.example.com:9000&quot;, &quot;ACCESS_KEY&quot;, &quot;SECRET_KEY&quot;, true, &quot;documents&quot;, &quot;2026/report.pdf&quot;, {status = &quot;signed&quot;})
+if code ~= 0 then
+  print(err)
+else
+  print(&quot;сохранено&quot;)
+end
+</code></pre>
+<h3 id="removeobjecttagging">removeObjectTagging</h3>
+<p>Удаляет теги объекта.</p>
+<pre><code class="language-lua">ok, err, code = s3.removeObjectTagging(endpoint, accessKeyId, secretAccessKey, useSSL, bucket, object, options?)
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>Параметр</th>
+<th>Тип</th>
+<th>Описание</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>bucket</code></td>
+<td>string</td>
+<td>Имя бакета.</td>
+</tr>
+<tr>
+<td><code>object</code></td>
+<td>string</td>
+<td>Ключ объекта (путь внутри бакета).</td>
+</tr>
+<tr>
+<td>опция <code>versionId</code></td>
+<td>string</td>
+<td>Версия объекта. По умолчанию текущая.</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Результат</strong> <code>ok</code> (boolean|nil): <code>true</code> при успехе.</p>
+<pre><code class="language-lua">local ok, err, code = s3.removeObjectTagging(&quot;minio.example.com:9000&quot;, &quot;ACCESS_KEY&quot;, &quot;SECRET_KEY&quot;, true, &quot;documents&quot;, &quot;2026/report.pdf&quot;)
+if code ~= 0 then
+  print(err)
+else
+  print(&quot;удалено&quot;)
+end
+</code></pre>
+<h3 id="getobjectacl">getObjectACL</h3>
+<p>Возвращает права на объект.</p>
+<pre><code class="language-lua">acl, err, code = s3.getObjectACL(endpoint, accessKeyId, secretAccessKey, useSSL, bucket, object, options?)
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>Параметр</th>
+<th>Тип</th>
+<th>Описание</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>bucket</code></td>
+<td>string</td>
+<td>Имя бакета.</td>
+</tr>
+<tr>
+<td><code>object</code></td>
+<td>string</td>
+<td>Ключ объекта (путь внутри бакета).</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Результат</strong> <code>acl</code> (table|nil): <code>{acl, owner, grants}</code>. <code>acl</code> — <code>private</code>, <code>public-read</code> …; <code>grants</code> — <code>{permission, id, name, uri}</code>.</p>
+<blockquote>
+<p>Изменения ACL нет: используйте <code>setBucketPolicy</code>.</p>
+</blockquote>
+<pre><code class="language-lua">local acl, err, code = s3.getObjectACL(&quot;minio.example.com:9000&quot;, &quot;ACCESS_KEY&quot;, &quot;SECRET_KEY&quot;, true, &quot;documents&quot;, &quot;2026/report.pdf&quot;)
+if code ~= 0 then
+  print(err)
+else
+  print(acl.acl, #acl.grants)
+end
+</code></pre>
+<h3 id="getobjectretention">getObjectRetention</h3>
+<p>Возвращает срок хранения объекта.</p>
+<pre><code class="language-lua">retention, err, code = s3.getObjectRetention(endpoint, accessKeyId, secretAccessKey, useSSL, bucket, object, options?)
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>Параметр</th>
+<th>Тип</th>
+<th>Описание</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>bucket</code></td>
+<td>string</td>
+<td>Имя бакета.</td>
+</tr>
+<tr>
+<td><code>object</code></td>
+<td>string</td>
+<td>Ключ объекта (путь внутри бакета).</td>
+</tr>
+<tr>
+<td>опция <code>versionId</code></td>
+<td>string</td>
+<td>Версия объекта. По умолчанию текущая.</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Результат</strong> <code>retention</code> (table|nil): <code>{mode, retainUntil}</code>; пустая таблица, если срока нет.</p>
+<pre><code class="language-lua">local retention, err, code = s3.getObjectRetention(&quot;minio.example.com:9000&quot;, &quot;ACCESS_KEY&quot;, &quot;SECRET_KEY&quot;, true, &quot;locked&quot;, &quot;contract.pdf&quot;)
+if code ~= 0 then
+  print(err)
+else
+  print(retention.mode, retention.retainUntil)
+end
+</code></pre>
+<h3 id="setobjectretention">setObjectRetention</h3>
+<p>Задаёт срок хранения объекта. Без <code>mode</code> снимает его.</p>
+<pre><code class="language-lua">ok, err, code = s3.setObjectRetention(endpoint, accessKeyId, secretAccessKey, useSSL, bucket, object, mode, retainUntil, options?)
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>Параметр</th>
+<th>Тип</th>
+<th>Описание</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>bucket</code></td>
+<td>string</td>
+<td>Имя бакета.</td>
+</tr>
+<tr>
+<td><code>object</code></td>
+<td>string</td>
+<td>Ключ объекта (путь внутри бакета).</td>
+</tr>
+<tr>
+<td><code>mode</code></td>
+<td>string|nil</td>
+<td><code>GOVERNANCE</code> или <code>COMPLIANCE</code>.</td>
+</tr>
+<tr>
+<td><code>retainUntil</code></td>
+<td>string|number|nil</td>
+<td>Дата в RFC3339, <code>ГГГГ-ММ-ДД</code> (UTC) или unix-время.</td>
+</tr>
+<tr>
+<td>опция <code>versionId</code></td>
+<td>string</td>
+<td>Версия объекта. По умолчанию текущая.</td>
+</tr>
+<tr>
+<td>опция <code>governanceBypass</code></td>
+<td>boolean</td>
+<td>Нужен, чтобы сократить или снять срок <code>GOVERNANCE</code>.</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Результат</strong> <code>ok</code> (boolean|nil): <code>true</code> при успехе.</p>
+<blockquote>
+<p>Бакет должен быть создан с <code>objectLocking = true</code>.</p>
+</blockquote>
+<pre><code class="language-lua">local ok, err, code = s3.setObjectRetention(&quot;minio.example.com:9000&quot;, &quot;ACCESS_KEY&quot;, &quot;SECRET_KEY&quot;, true, &quot;locked&quot;, &quot;contract.pdf&quot;, &quot;GOVERNANCE&quot;, &quot;2031-12-31&quot;)
+if code ~= 0 then
+  print(err)
+else
+  print(&quot;сохранено&quot;)
+end
+</code></pre>
+<h3 id="getobjectlegalhold">getObjectLegalHold</h3>
+<p>Проверяет юридическую блокировку объекта.</p>
+<pre><code class="language-lua">enabled, err, code = s3.getObjectLegalHold(endpoint, accessKeyId, secretAccessKey, useSSL, bucket, object, options?)
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>Параметр</th>
+<th>Тип</th>
+<th>Описание</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>bucket</code></td>
+<td>string</td>
+<td>Имя бакета.</td>
+</tr>
+<tr>
+<td><code>object</code></td>
+<td>string</td>
+<td>Ключ объекта (путь внутри бакета).</td>
+</tr>
+<tr>
+<td>опция <code>versionId</code></td>
+<td>string</td>
+<td>Версия объекта. По умолчанию текущая.</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Результат</strong> <code>enabled</code> (boolean|nil): <code>true</code>, если блокировка включена.</p>
+<pre><code class="language-lua">local enabled, err, code = s3.getObjectLegalHold(&quot;minio.example.com:9000&quot;, &quot;ACCESS_KEY&quot;, &quot;SECRET_KEY&quot;, true, &quot;locked&quot;, &quot;contract.pdf&quot;)
+if code ~= 0 then
+  print(err)
+else
+  print(enabled)
+end
+</code></pre>
+<h3 id="setobjectlegalhold">setObjectLegalHold</h3>
+<p>Включает или снимает юридическую блокировку: объект нельзя удалить, пока она включена.</p>
+<pre><code class="language-lua">ok, err, code = s3.setObjectLegalHold(endpoint, accessKeyId, secretAccessKey, useSSL, bucket, object, enabled, options?)
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>Параметр</th>
+<th>Тип</th>
+<th>Описание</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>bucket</code></td>
+<td>string</td>
+<td>Имя бакета.</td>
+</tr>
+<tr>
+<td><code>object</code></td>
+<td>string</td>
+<td>Ключ объекта (путь внутри бакета).</td>
+</tr>
+<tr>
+<td><code>enabled</code></td>
+<td>boolean</td>
+<td><code>true</code> — включить, <code>false</code> — снять.</td>
+</tr>
+<tr>
+<td>опция <code>versionId</code></td>
+<td>string</td>
+<td>Версия объекта. По умолчанию текущая.</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Результат</strong> <code>ok</code> (boolean|nil): <code>true</code> при успехе.</p>
+<pre><code class="language-lua">local ok, err, code = s3.setObjectLegalHold(&quot;minio.example.com:9000&quot;, &quot;ACCESS_KEY&quot;, &quot;SECRET_KEY&quot;, true, &quot;locked&quot;, &quot;contract.pdf&quot;, true)
+if code ~= 0 then
+  print(err)
+else
+  print(&quot;сохранено&quot;)
+end
+</code></pre>
+<h2 id="справочник-временные-ссылки">Справочник: временные ссылки</h2>
+<h3 id="presignedgetobject">presignedGetObject</h3>
+<p>Создаёт временную ссылку на скачивание. Доступна без ключей S3.</p>
+<pre><code class="language-lua">url, err, code = s3.presignedGetObject(endpoint, accessKeyId, secretAccessKey, useSSL, bucket, object, options?)
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>Параметр</th>
+<th>Тип</th>
+<th>Описание</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>bucket</code></td>
+<td>string</td>
+<td>Имя бакета.</td>
+</tr>
+<tr>
+<td><code>object</code></td>
+<td>string</td>
+<td>Ключ объекта (путь внутри бакета).</td>
+</tr>
+<tr>
+<td>опция <code>expires</code></td>
+<td>integer</td>
+<td>Срок действия, секунд: 1–604800. По умолчанию 3600.</td>
+</tr>
+<tr>
+<td>опция <code>versionId</code></td>
+<td>string</td>
+<td>Версия объекта. По умолчанию текущая.</td>
+</tr>
+<tr>
+<td>опция <code>fileName</code></td>
+<td>string</td>
+<td>Имя, под которым браузер сохранит файл.</td>
+</tr>
+<tr>
+<td>опция <code>inline</code></td>
+<td>boolean</td>
+<td>Открыть в браузере, а не скачивать.</td>
+</tr>
+<tr>
+<td>опция <code>contentType</code></td>
+<td>string</td>
+<td>MIME-тип в ответе.</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Результат</strong> <code>url</code> (string|nil): Ссылка.</p>
+<pre><code class="language-lua">local url, err, code = s3.presignedGetObject(&quot;minio.example.com:9000&quot;, &quot;ACCESS_KEY&quot;, &quot;SECRET_KEY&quot;, true, &quot;documents&quot;, &quot;2026/report.pdf&quot;, {expires = 600, fileName = &quot;Отчёт.pdf&quot;})
+if code ~= 0 then
+  print(err)
+else
+  print(url)
+end
+</code></pre>
+<h3 id="presignedputobject">presignedPutObject</h3>
+<p>Создаёт временную ссылку на загрузку методом PUT.</p>
+<pre><code class="language-lua">url, err, code = s3.presignedPutObject(endpoint, accessKeyId, secretAccessKey, useSSL, bucket, object, options?)
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>Параметр</th>
+<th>Тип</th>
+<th>Описание</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>bucket</code></td>
+<td>string</td>
+<td>Имя бакета.</td>
+</tr>
+<tr>
+<td><code>object</code></td>
+<td>string</td>
+<td>Ключ объекта (путь внутри бакета).</td>
+</tr>
+<tr>
+<td>опция <code>expires</code></td>
+<td>integer</td>
+<td>Срок действия, секунд: 1–604800. По умолчанию 3600.</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Результат</strong> <code>url</code> (string|nil): Ссылка.</p>
+<blockquote>
+<p>Размер и тип файла не ограничиваются. С ограничениями — <code>presignedPostPolicy</code>.</p>
+</blockquote>
+<pre><code class="language-lua">local url, err, code = s3.presignedPutObject(&quot;minio.example.com:9000&quot;, &quot;ACCESS_KEY&quot;, &quot;SECRET_KEY&quot;, true, &quot;documents&quot;, &quot;inbox/scan.pdf&quot;, {expires = 600})
+if code ~= 0 then
+  print(err)
+else
+  print(url)
+end
+</code></pre>
+<h3 id="presignedpostpolicy">presignedPostPolicy</h3>
+<p>Создаёт данные формы для загрузки из браузера с ограничением размера и типа.</p>
+<pre><code class="language-lua">post, err, code = s3.presignedPostPolicy(endpoint, accessKeyId, secretAccessKey, useSSL, bucket, object, options?)
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>Параметр</th>
+<th>Тип</th>
+<th>Описание</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>bucket</code></td>
+<td>string</td>
+<td>Имя бакета.</td>
+</tr>
+<tr>
+<td><code>object</code></td>
+<td>string</td>
+<td>Ключ объекта (путь внутри бакета).</td>
+</tr>
+<tr>
+<td>опция <code>expires</code></td>
+<td>integer</td>
+<td>Срок действия, секунд: 1–604800. По умолчанию 3600.</td>
+</tr>
+<tr>
+<td>опция <code>maxSize</code>, <code>minSize</code></td>
+<td>integer</td>
+<td>Допустимый размер, байт.</td>
+</tr>
+<tr>
+<td>опция <code>contentType</code></td>
+<td>string</td>
+<td>Точный MIME-тип.</td>
+</tr>
+<tr>
+<td>опция <code>contentTypePrefix</code></td>
+<td>string</td>
+<td>Начало MIME-типа, например <code>image/</code>.</td>
+</tr>
+<tr>
+<td>опция <code>keyIsPrefix</code></td>
+<td>boolean</td>
+<td><code>object</code> — начало ключа, полный ключ передаёт браузер.</td>
+</tr>
+<tr>
+<td>опция <code>metadata</code></td>
+<td>table</td>
+<td>Метаданные объекта.</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Результат</strong> <code>post</code> (table|nil): <code>{url, fields}</code>: адрес и поля формы.</p>
+<blockquote>
+<p>Поля <code>fields</code> отправляются в multipart-форме до файла, поле <code>file</code> — последним. При <code>keyIsPrefix</code> браузер сам задаёт <code>key</code>, при <code>contentTypePrefix</code> — <code>Content-Type</code>.</p>
+</blockquote>
+<pre><code class="language-lua">local post, err, code = s3.presignedPostPolicy(&quot;minio.example.com:9000&quot;, &quot;ACCESS_KEY&quot;, &quot;SECRET_KEY&quot;, true, &quot;documents&quot;, &quot;inbox/&quot;, {keyIsPrefix = true, maxSize = 10485760, contentTypePrefix = &quot;image/&quot;})
+if code ~= 0 then
+  print(err)
+else
+  print(post.url, JsonToString(post.fields))
+end
+</code></pre>
+<h2 id="справочник-незавершённые-загрузки">Справочник: незавершённые загрузки</h2>
+<h3 id="listincompleteuploads">listIncompleteUploads</h3>
+<p>Возвращает прерванные загрузки частями: они занимают место, но не видны в списке объектов.</p>
+<pre><code class="language-lua">uploads, err, code = s3.listIncompleteUploads(endpoint, accessKeyId, secretAccessKey, useSSL, bucket, prefix, options?)
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>Параметр</th>
+<th>Тип</th>
+<th>Описание</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>bucket</code></td>
+<td>string</td>
+<td>Имя бакета.</td>
+</tr>
+<tr>
+<td><code>prefix</code></td>
+<td>string|nil</td>
+<td>Начало ключа. <code>""</code> или <code>nil</code> — весь бакет.</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Результат</strong> <code>uploads</code> (table|nil): Список <code>{name, uploadID, size, initiated, storageClass}</code>.</p>
+<pre><code class="language-lua">local uploads, err, code = s3.listIncompleteUploads(&quot;minio.example.com:9000&quot;, &quot;ACCESS_KEY&quot;, &quot;SECRET_KEY&quot;, true, &quot;documents&quot;)
+if code ~= 0 then
+  print(err)
+else
+  for _, u in ipairs(uploads) do print(u.name, u.initiated, u.size) end
+end
+</code></pre>
+<h3 id="removeincompleteupload">removeIncompleteUpload</h3>
+<p>Удаляет все незавершённые загрузки объекта.</p>
+<pre><code class="language-lua">ok, err, code = s3.removeIncompleteUpload(endpoint, accessKeyId, secretAccessKey, useSSL, bucket, object, options?)
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>Параметр</th>
+<th>Тип</th>
+<th>Описание</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>bucket</code></td>
+<td>string</td>
+<td>Имя бакета.</td>
+</tr>
+<tr>
+<td><code>object</code></td>
+<td>string</td>
+<td>Ключ объекта (путь внутри бакета).</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Результат</strong> <code>ok</code> (boolean|nil): <code>true</code> при успехе.</p>
+<pre><code class="language-lua">local ok, err, code = s3.removeIncompleteUpload(&quot;minio.example.com:9000&quot;, &quot;ACCESS_KEY&quot;, &quot;SECRET_KEY&quot;, true, &quot;documents&quot;, &quot;2026/video.mp4&quot;)
+if code ~= 0 then
+  print(err)
+else
+  print(&quot;удалено&quot;)
+end
+</code></pre></article></div><script src="search-index.js"></script><script>
+(function(){
+var INDEX = window.SEARCH_INDEX || [];
+var input = document.getElementById('q'), box = document.getElementById('res'), sel = -1;
+function norm(s){return (s||'').toLowerCase().replace(/ё/g,'е');}
+function esc(s){return s.replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
+function snippet(text, q){var t=norm(text),i=t.indexOf(q);if(i<0)return esc(text.slice(0,120));var a=Math.max(0,i-50),s=text.slice(a,i+q.length+70);var j=norm(s).indexOf(q);return (a?'…':'')+esc(s.slice(0,j))+'<b>'+esc(s.slice(j,j+q.length))+'</b>'+esc(s.slice(j+q.length))+'…';}
+function search(){
+  var q=norm(input.value.trim());sel=-1;
+  if(q.length<2){box.classList.remove('open');box.innerHTML='';return;}
+  var words=q.split(/\s+/),out=[];
+  INDEX.forEach(function(s){var hay=norm(s.doc+' '+s.title+' '+s.text);if(words.every(function(w){return hay.indexOf(w)>=0;})){var sc=norm(s.title).indexOf(words[0])>=0?2:1;out.push({s:s,sc:sc});}});
+  out.sort(function(a,b){return b.sc-a.sc;});
+  box.innerHTML=out.length?out.slice(0,40).map(function(o){return '<a href="'+o.s.url+'?q='+encodeURIComponent(input.value.trim())+'#'+o.s.id+'">'+esc(o.s.title)+'<small>'+esc(o.s.doc)+' · '+snippet(o.s.text,words[0])+'</small></a>';}).join(''):'<div class="none">Ничего не найдено</div>';
+  box.classList.add('open');
+}
+input.addEventListener('input',search);
+input.addEventListener('keydown',function(e){var items=box.querySelectorAll('a');if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();sel=Math.max(0,Math.min(items.length-1,sel+(e.key==='ArrowDown'?1:-1)));items.forEach(function(a,i){a.classList.toggle('sel',i===sel);});if(items[sel])items[sel].scrollIntoView({block:'nearest'});}
+  if(e.key==='Enter'&&items.length){location.href=(items[sel>=0?sel:0]).href;}if(e.key==='Escape'){box.classList.remove('open');input.blur();}});
+document.addEventListener('click',function(e){if(!e.target.closest('.search'))box.classList.remove('open');});
+document.addEventListener('keydown',function(e){if(e.key==='/'&&document.activeElement!==input){e.preventDefault();input.focus();}});
+var art=document.querySelector('article');var pq=new URLSearchParams(location.search).get('q');
+if(art&&pq){input.value=pq;var w=norm(pq).split(/\s+/).filter(function(x){return x.length>1;});var walker=document.createTreeWalker(art,NodeFilter.SHOW_TEXT,null),nodes=[],n;while(n=walker.nextNode())nodes.push(n);var cnt=0,first=null;
+  nodes.forEach(function(node){var t=node.nodeValue,lt=norm(t),hits=[];w.forEach(function(x){var i=0;while((i=lt.indexOf(x,i))>=0){hits.push([i,i+x.length]);i+=x.length;}});if(!hits.length)return;hits.sort(function(a,b){return a[0]-b[0];});
+    var frag=document.createDocumentFragment(),pos=0;hits.forEach(function(h){if(h[0]<pos)return;frag.appendChild(document.createTextNode(t.slice(pos,h[0])));var m=document.createElement('mark');m.textContent=t.slice(h[0],h[1]);frag.appendChild(m);if(!first)first=m;cnt++;pos=h[1];});frag.appendChild(document.createTextNode(t.slice(pos)));node.parentNode.replaceChild(frag,node);});
+  var ph=document.getElementById('pagehits');if(ph)ph.textContent=cnt?('Совпадений на странице: '+cnt+' · «'+pq+'»'):'';
+  if(!location.hash&&first)first.scrollIntoView({block:'center'});}
+if(location.hash){var t=document.getElementById(decodeURIComponent(location.hash.slice(1)));if(t){t.classList.add('hit');setTimeout(function(){t.classList.remove('hit');},2500);}}
+})();
+</script></body></html>
